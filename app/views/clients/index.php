@@ -8,6 +8,10 @@
 
     <h1>Clients</h1>
 
+    <p>
+        <a class="button" href="/clients/create">Nouveau client</a>
+    </p>
+
     <form method="get" action="/clients">
         <label>Rechercher <input type="search" name="q" value="<?= e($q) ?>"></label>
         <input type="hidden" name="sort" value="<?= e($sort) ?>">
