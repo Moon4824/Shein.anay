@@ -5,15 +5,15 @@
 
 ## Identité du binôme
 
-| Champ                                       | Valeur                                                                           |
-| ------------------------------------------- | -------------------------------------------------------------------------------- |
-| Membre 1 (nom, prénom)                     | Iantra16                                                                         |
-| ETU 1 (numéro étudiant du membre 1)       | ETU003970                                                                        |
-| Membre 2 (nom, prénom)                     | Moon4824                                                                         |
-| ETU 2 (numéro étudiant du membre 2)       | ETU003967                                                                        |
-| Contexte choisi (gargote, papeterie, autre) | Vente en ligne                                                                   |
-| Nom du projet                               | Shein.anay                                                                       |
-| Adresse du dépôt Git                      | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git)  |
+| Champ                                       | Valeur                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| Membre 1 (nom, prénom)                     | Iantra16                                                                        |
+| ETU 1 (numéro étudiant du membre 1)       | ETU003970                                                                       |
+| Membre 2 (nom, prénom)                     | Moon4824                                                                        |
+| ETU 2 (numéro étudiant du membre 2)       | ETU003967                                                                       |
+| Contexte choisi (gargote, papeterie, autre) | Vente en ligne                                                                  |
+| Nom du projet                               | Shein.anay                                                                      |
+| Adresse du dépôt Git                      | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git) |
 
 **Entités à prévoir :** User, Customer, Category, Product, Order, OrderLine. Une entité AuditLog (journal des actions) est possible en niveau avancé. Dans notre modèle, `user` joue aussi le rôle de client (pas d'entité `Customer` séparée).
 
@@ -25,12 +25,12 @@
 
 | # | Étape                                                | Statut   | Date de fin      |
 | - | ----------------------------------------------------- | -------- | ---------------- |
-| 1 | Organisation du binôme                               | Terminé  | 07-12-26         |
-| 2 | Environnement installé                               | Terminé  | 07-12-26         |
-| 3 | Premier « Hello » avec Flight                       | Terminé  | 07-12-26 (10min) |
-| 4 | Cahier des charges lu et note de recherche commencée | Terminé  | 07-12-26 (1h)    |
-| 5 | Modèle de données et base SQLite                    | Terminé  | 07-12-26         |
-| 6 | Première entité de bout en bout (clients)           | À faire | …               |
+| 1 | Organisation du binôme                               | Terminé | 07-12-26         |
+| 2 | Environnement installé                               | Terminé | 07-12-26         |
+| 3 | Premier « Hello » avec Flight                       | Terminé | 07-12-26 (10min) |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07-12-26 (1h)    |
+| 5 | Modèle de données et base SQLite                    | Terminé | 07-12-26         |
+| 6 | Première entité de bout en bout (clients)           | Terminé | 08-12-26         |
 | 7 | Authentification et rôles                            | À faire | …               |
 | 8 | Maquettes et retours visuels                          | À faire | …               |
 | 9 | Jalon de fin de séance                               | À faire | …               |
@@ -91,9 +91,9 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 | --------------------------------- | -------- | ----------- | ------------ | -------------- |
 | consulter les listes des produits | oui      | oui         | oui          | oui            |
 | effectuer un achat                | non      | oui         | non          | non            |
-| nécessite une connexion           | non      | oui         | oui          | oui            |
+| nécessite une connexion          | non      | oui         | oui          | oui            |
 | ajout/modifie/supprimer produit   | non      | non         | oui          | oui            |
-| gérer les comptes et les rôles    | non      | non         | non          | oui            |
+| gérer les comptes et les rôles  | non      | non         | non          | oui            |
 
 **Pistes de recherche traitées :**
 
@@ -145,19 +145,27 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 
 ## Étape 6 : Première entité de bout en bout (clients)
 
-| Fonction                                               | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------ | ---- | ---- | ---------------------------------------- |
-| Liste                                                  | [ ]  | …   | …                                       |
-| Pagination                                             | [ ]  | …   | …                                       |
-| Détail                                                | [ ]  | …   | …                                       |
-| Page 404 pour un identifiant inexistant                | [ ]  | …   | …                                       |
-| Formulaire de création avec validation côté serveur | [ ]  | …   | …                                       |
-| Modification                                           | [ ]  | …   | …                                       |
-| Suppression avec confirmation                          | [ ]  | …   | …                                       |
+| Fonction                                               | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------ | ---- | -------- | ---------------------------------------- |
+| Liste                                                  | [x]  | 08-12-26 | ETU003970                                |
+| Pagination                                             | [x]  | 08-12-26 | ETU003970                                |
+| Détail                                                | [x]  | 08-12-26 | ETU003970                                |
+| Page 404 pour un identifiant inexistant                | [x]  | 08-12-26 | ETU003970                                |
+| Formulaire de création avec validation côté serveur | [x]  | 08-12-26 | ETU003970                                |
+| Modification                                           | [x]  | 08-12-26 | ETU003970                                |
+| Suppression avec confirmation                          | [x]  | 08-12-26 | ETU003970                                |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+Le code suit une organisation MVC stricte : `app/config/routes.php` associe une URL et une méthode HTTP à une méthode de contrôleur, `ClientController` orchestre la validation et les redirections, `UserModel` centralise toutes les requêtes SQL, et les vues `app/views/clients/*` ne font qu'afficher. Le chargeur automatique de Flight évite tout `require`. Toute sortie HTML passe par `e()` (`htmlspecialchars`) pour éviter les injections.
+
+La gestion des erreurs est séparée : un identifiant ou une adresse inexistante renvoie une page 404 personnalisée avec le code HTTP 404 ; les erreurs techniques (SQL, exceptions) restent dans Tracy (`app/log/`) et ne sont jamais affichées à l'écran. Les messages utilisateur passent par des messages flash en session, affichés une seule fois avec `role="status"` / `role="alert"` et une icône (pas la couleur seule).
+
+La validation est exclusivement côté serveur : longueurs du nom et du prénom, format de l'e-mail, unicité de l'e-mail (en excluant l'enregistrement courant en modification) et mot de passe d'au moins 8 caractères haché avec `password_hash()`. En cas d'erreur, le formulaire est réaffiché avec la saisie conservée (`$_SESSION['old']`) et un message par champ.
+
+Côté sécurité : le tri est limité à une liste blanche (`SORTABLE`), les identifiants sont castés en `int`, `role_id` et `estvalid` ne viennent jamais du formulaire (rôle « Utilisateur » lu en base, `estvalid = 1`), et la suppression est logique (`estvalid = 0`) pour conserver l'historique des commandes. Chaque formulaire porte un jeton CSRF roté et un jeton caché à usage unique anti double envoi, en plus du motif Post/Redirect/Get et de la désactivation du bouton.
+
+La liste est paginée en SQL (`LIMIT`/`OFFSET` + `COUNT(*)`), la recherche et le tri se font en base, et l'état (`page`, `sort`, `q`) reste dans l'URL. La fiche client et ses commandes sont chargées en 2 requêtes pour éviter le N+1. L'accessibilité est prise en compte : échappement systématique, fil d'Ariane, `aria-sort` sur les colonnes triables, `aria-invalid` sur les champs en erreur et messages annoncés aux lecteurs d'écran.
 
 ---
 
@@ -203,9 +211,9 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 
 Une ligne par séance de travail.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-| ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+| Date     | Durée | Réalisé                                                                                                                                               | Reste à faire                        | Blocages |
+| -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------- |
+| 08-12-26 | —     | Étape 6 : CRUD clients (liste paginée avec tri/recherche, détail + commandes, 404, création, modification, suppression logique) et feuille de style | Étape 7 : authentification et rôles | —       |
 
 ---
 
