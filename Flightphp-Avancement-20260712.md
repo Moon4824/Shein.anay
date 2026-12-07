@@ -15,7 +15,9 @@
 | Nom du projet                               | Shein.anay                                                                       |
 | Adresse du dépôt Git                      | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git)  |
 
-**Entités à prévoir : User, Customer, Category, Product, Order, OrderLine. Une entité AuditLog (journal desLégende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
+**Entités à prévoir :** User, Customer, Category, Product, Order, OrderLine. Une entité AuditLog (journal des actions) est possible en niveau avancé. Dans notre modèle, `user` joue aussi le rôle de client (pas d'entité `Customer` séparée).
+
+**Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
 ---
 
@@ -23,11 +25,11 @@
 
 | # | Étape                                                | Statut   | Date de fin      |
 | - | ----------------------------------------------------- | -------- | ---------------- |
-| 1 | Organisation du binôme                               | En cours | …               |
-| 2 | Environnement installé                               | Termine  | 07-12-26         |
-| 3 | Premier « Hello » avec Flight                       | Termine  | 07-12-26 (10min) |
-| 4 | Cahier des charges lu et note de recherche commencée | Termine  | 07-12-26 (1h)    |
-| 5 | Modèle de données et base SQLite                    | À faire | …               |
+| 1 | Organisation du binôme                               | Terminé  | 07-12-26         |
+| 2 | Environnement installé                               | Terminé  | 07-12-26         |
+| 3 | Premier « Hello » avec Flight                       | Terminé  | 07-12-26 (10min) |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé  | 07-12-26 (1h)    |
+| 5 | Modèle de données et base SQLite                    | Terminé  | 07-12-26         |
 | 6 | Première entité de bout en bout (clients)           | À faire | …               |
 | 7 | Authentification et rôles                            | À faire | …               |
 | 8 | Maquettes et retours visuels                          | À faire | …               |
@@ -89,9 +91,9 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 | --------------------------------- | -------- | ----------- | ------------ | -------------- |
 | consulter les listes des produits | oui      | oui         | oui          | oui            |
 | effectuer un achat                | non      | oui         | non          | non            |
-| necesssite une connexion          | non      | oui         | oui          | oui            |
+| nécessite une connexion           | non      | oui         | oui          | oui            |
 | ajout/modifie/supprimer produit   | non      | non         | oui          | oui            |
-| gerer les comptes et roles        | non      | non         | non          | oui            |
+| gérer les comptes et les rôles    | non      | non         | non          | oui            |
 
 **Pistes de recherche traitées :**
 
@@ -116,7 +118,7 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 | Retour visuel et états   | États à dessiner pour un composant : par défaut, survol (hover), focus clavier visible, actif (pressé), désactivé, chargement, erreur, succès. Ils informent l'utilisateur de ce qui se passe (visibilité de l'état du système).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | [NN/g : 10 heuristiques](https://www.nngroup.com/articles/ten-usability-heuristics/) · [Material 3 : states](https://m3.material.io/foundations/interaction/states/overview)                                                                                                                                |
 | Prototyper et tester      | **Outils de maquette :** Figma, Penpot (open source), Balsamiq, ou croquis sur papier. **Test avec peu d'utilisateurs :** environ 5 personnes suffisent pour repérer la majorité des problèmes d'un test qualitatif (Nielsen : environ 85 %). On donne des scénarios concrets (« créez une commande »), on observe sans aider, on note les blocages, on corrige puis on refait un test.                                                                                                                                                                                                                                                                                                                                  | [NN/g : tester avec 5 utilisateurs](https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/)                                                                                                                                                                                               |
 
-Étape 5 : Modèle de données et base SQLite
+## Étape 5 : Modèle de données et base SQLite
 
 - [X] Attributs, types, clés et contraintes définis pour chaque entité
 - [X] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)

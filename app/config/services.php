@@ -88,7 +88,16 @@ $dsn = 'sqlite:' . $config['database']['file_path'];
 // Register Flight::db() service
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
 $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-$app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+$app->register(
+	'db',
+	$pdoClass,
+	[ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ],
+	// SQLite ignores foreign keys by default: this PRAGMA must be set on every new connection,
+	// not only in schema.sql / seed.sql (which are run separately).
+	static function ($db): void {
+		$db->exec('PRAGMA foreign_keys = ON;');
+	}
+);
 
 /**********************************************
  *         Third-Party Integrations           *
