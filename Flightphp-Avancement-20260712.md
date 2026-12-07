@@ -21,17 +21,17 @@
 
 ## Vue d'ensemble
 
-| # | Étape                                                | Statut   | Date de fin |
-| - | ----------------------------------------------------- | -------- | ----------- |
-| 1 | Organisation du binôme                               | À faire | …          |
-| 2 | Environnement installé                               | À faire | 07-12-26    |
-| 3 | Premier « Hello » avec Flight                       | À faire | …          |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | …          |
-| 5 | Modèle de données et base SQLite                    | À faire | …          |
-| 6 | Première entité de bout en bout (clients)           | À faire | …          |
-| 7 | Authentification et rôles                            | À faire | …          |
-| 8 | Maquettes et retours visuels                          | À faire | …          |
-| 9 | Jalon de fin de séance                               | À faire | …          |
+| # | Étape                                                | Statut   | Date de fin      |
+| - | ----------------------------------------------------- | -------- | ---------------- |
+| 1 | Organisation du binôme                               | En cours | …               |
+| 2 | Environnement installé                               | Termine  | 07-12-26         |
+| 3 | Premier « Hello » avec Flight                       | Termine  | 07-12-26 (10min) |
+| 4 | Cahier des charges lu et note de recherche commencée | Termine  | 07-12-26 (1h)    |
+| 5 | Modèle de données et base SQLite                    | À faire | …               |
+| 6 | Première entité de bout en bout (clients)           | À faire | …               |
+| 7 | Authentification et rôles                            | À faire | …               |
+| 8 | Maquettes et retours visuels                          | À faire | …               |
+| 9 | Jalon de fin de séance                               | À faire | …               |
 
 ---
 
@@ -73,29 +73,41 @@ L'activation de l'extension , l'autre devaient chercher la ligne correspondant e
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+Une requete passe d'abord par le navigateur qui est transmit dans le route, et le route decrit quelle controller et quelle url est liee a la requete, et dit ou allez , ca passe dans le controller et prends les reponses, qui sont ensuite envoyer vers les routes et les affichent dans le navigateur.
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [X] Cahier des charges lu par les deux membres
+- [X] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
-| Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-| ------ | -------- | ----------- | ------------ | -------------- |
-| …     | …       | …          | …           | …             |
+| Action                            | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+| --------------------------------- | -------- | ----------- | ------------ | -------------- |
+| consulter les listes des produits | oui      | oui         | oui          | oui            |
+| effectuer un achat                | non      | oui         | non          | non            |
+| necesssite une connexion          | non      | oui         | oui          | oui            |
+| ajout/modifie/supprimer produit   | non      | non         | oui          | oui            |
+| gerer les comptes et roles        | non      | non         | non          | oui            |
 
 **Pistes de recherche traitées :**
 
-| Piste | Réponse en 3 à 5 lignes | Source consultée |
-| ----- | ------------------------- | ----------------- |
-| …    | …                        | …                |
+| Piste                | Réponse en 3 à 5 lignes                                                                                                                                                                                                                     | Source consultée |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Authentification     | On stocke les mdp en hash dans la bdd                                                                                                                                                                                                         | Cours             |
+| Autorisation         | authentification : pour se connecter, autorisation : depends des roles de chaque user connectes                                                                                                                                               | Cours             |
+| Navigation           | routes = 1 adresse par ecran , une adresse inexistante : afficher une page 404 personnalisee                                                                                                                                                  | Cours             |
+| Liste                | pagination cote serveur , sans tout charger, on trie et filtre en utilisant ajax                                                                                                                                                              | Cours             |
+| Detail               | N+1 = requetes multiples pour une page, face a un identifiant inexistant : afficher une page 404 personnalisee avec message d'erreur clair                                                                                                    | Cours             |
+| Formulaire           | On valide les donnees cote serveur, pour eviter un double envoi : mettre un champ caches pour verifier si c'est cliquer 2 fois : token cxfr                                                                                                  | Cours             |
+| Suppression          | suppression logique en utilisant une corbeille, une donnee liee doit aussi etre supprimer , delete on cascade                                                                                                                                 | Cours             |
+| Tableau de bord      | les indicateurs pour ce metier sont chiffre d'affaire, panier moyen, nbre de visiteurs, clients acquis. Pour les comparaison des donnees : diagrammes en barre, pour le suivi de l'evolution dans le temps : courbe, composition : camembert, | Google            |
+| Profil et parametres | Ce qui demande une verification supplementaire : modification des donnees de compte : mdp, email; modification des roles                                                                                                                      | Cours             |
+| Retour utilisateur   | Pour chaque ecran, on doit prevoir un message de succes, d'erreur; indicateur de chargement, etat liste vide, notifs<br />Pour presenter une erreur sans detail technique : decriver l'action plutot que le bug                               | Cours             |
 
----
 
 ## Étape 5 : Modèle de données et base SQLite
 
