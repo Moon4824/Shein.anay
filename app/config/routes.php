@@ -16,4 +16,8 @@ use flight\net\Router;
 
 $router->group('', function(Router $router) use ($app) {
 
+$router->get('/', function() use ($app) {
+    $app->render('hello');
+});
+
 }, [ SecurityHeadersMiddleware::class, CsrfMiddleware::class ]);
