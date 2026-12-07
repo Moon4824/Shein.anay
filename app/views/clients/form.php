@@ -1,8 +1,23 @@
 <?php include __DIR__ . '/../partials/header.php'; ?>
 <main>
+    <?php $crumbs = $client === null
+        ? [
+            ['label' => 'Accueil', 'url' => '/'],
+            ['label' => 'Clients', 'url' => '/clients'],
+            ['label' => 'Nouveau'],
+        ]
+        : [
+            ['label' => 'Accueil', 'url' => '/'],
+            ['label' => 'Clients', 'url' => '/clients'],
+            ['label' => $client['prenom'] . ' ' . $client['nom'], 'url' => '/clients/' . (int) $client['id']],
+            ['label' => 'Modifier'],
+        ]; ?>
+    <?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
+
     <h1><?= e($title) ?></h1>
     <form method="post" action="<?= e($action) ?>">
         <?= \app\security\Csrf::field() ?>
+        <?= form_token_field() ?>
 
         <?php foreach (['nom', 'prenom', 'email'] as $field): ?>
             <label><?= e(ucfirst($field)) ?>

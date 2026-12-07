@@ -65,6 +65,13 @@ class ClientController
     /** POST /clients */
     public function store(): void
     {
+        // Anti double envoi : le jeton caché n'est valable qu'une fois.
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Formulaire déjà envoyé. Aucune création supplémentaire.');
+            Flight::redirect('/clients');
+            return;
+        }
+
         [$data, $errors] = $this->validate($_POST);
 
         if ($errors !== []) {
@@ -107,6 +114,13 @@ class ClientController
     {
         if ($id <= 0 || UserModel::find($id) === null) { $this->notFound(); return; }
 
+        // Anti double envoi : le jeton caché n'est valable qu'une fois.
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Formulaire déjà envoyé. Aucune modification supplémentaire.');
+            Flight::redirect('/clients/' . $id);
+            return;
+        }
+
         [$data, $errors] = $this->validate($_POST, $id);
 
         if ($errors !== []) {
@@ -136,6 +150,7 @@ class ClientController
         Flight::render('clients/delete', [
             'title'  => 'Supprimer le client',
             'client' => $client,
+            'orders' => UserModel::ordersOf($id),
         ]);
     }
 
@@ -143,6 +158,13 @@ class ClientController
     public function destroy(int $id): void
     {
         if ($id <= 0 || UserModel::find($id) === null) { $this->notFound(); return; }
+
+        // Anti double envoi : le jeton caché n'est valable qu'une fois.
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Suppression déjà effectuée. Aucune action supplémentaire.');
+            Flight::redirect('/clients');
+            return;
+        }
 
         UserModel::deactivate($id); // estvalid = 0, aucune donnée liée effacée
         set_flash('success', 'Client désactivé.');

@@ -8,6 +8,7 @@ $title = $title ?? 'Shein.anay';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?></title>
     <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/app.js" nonce="<?= e(Flight::get('csp_nonce')) ?>" defer></script>
 </head>
 <body>
 <header class="site-header">
