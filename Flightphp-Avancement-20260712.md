@@ -5,15 +5,15 @@
 
 ## Identité du binôme
 
-| Champ                                       | Valeur         |
-| ------------------------------------------- | -------------- |
-| Membre 1 (nom, prénom)                     | Iantra16       |
-| ETU 1 (numéro étudiant du membre 1)       | ETU003970      |
-| Membre 2 (nom, prénom)                     | Moon4824       |
-| ETU 2 (numéro étudiant du membre 2)       | ETU003967      |
-| Contexte choisi (gargote, papeterie, autre) | Vente en ligne |
-| Nom du projet                               | Shein.anay     |
-| Adresse du dépôt Git                      | …             |
+| Champ                                       | Valeur                                                                           |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| Membre 1 (nom, prénom)                     | Iantra16                                                                         |
+| ETU 1 (numéro étudiant du membre 1)       | ETU003970                                                                        |
+| Membre 2 (nom, prénom)                     | Moon4824                                                                         |
+| ETU 2 (numéro étudiant du membre 2)       | ETU003967                                                                        |
+| Contexte choisi (gargote, papeterie, autre) | Vente en ligne                                                                   |
+| Nom du projet                               | Shein.anay                                                                       |
+| Adresse du dépôt Git                      | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git)  |
 
 **Entités à prévoir : User, Customer, Category, Product, Order, OrderLine. Une entité AuditLog (journal desLégende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -81,7 +81,7 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 
 - [X] Cahier des charges lu par les deux membres
 - [X] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [X] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -123,7 +123,7 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 - [X] Fichier `schema.sql` écrit
 - [X] Fichier `seed.sql` avec des données de démonstration
 - [X] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [X] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
