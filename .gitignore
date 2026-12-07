@@ -1,0 +1,13 @@
+/vendor/
+.vscode/
+.vagrant/
+.runway-creds.json
+
+# Généré à l'exécution
+/app/log/*
+!/app/log/.gitkeep
+/app/cache/*
+!/app/cache/.gitkeep
+/public/uploads/*
+!/public/uploads/.gitkeep
+
