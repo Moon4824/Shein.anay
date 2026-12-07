@@ -109,3 +109,5 @@ $app->register(
 // $app->register('redis', Redis::class, [ $config['redis']['host'], $config['redis']['port'] ]);
 
 // Add more service registrations below as needed
+
+require __DIR__ . '/../helpers.php';

@@ -1,23 +1,35 @@
 <?php
 
+use app\controllers\ClientController;
 use app\middlewares\CsrfMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
-/**
- * @var Router $router
- * @var Engine $app
- *
- * Toutes les routes sont enveloppées par les middleware de sécurité :
- * en-têtes CSP / X-Frame-Options / etc. et jeton CSRF sur les requêtes POST.
- * Ajoute ta route "hello" toi-même à l'intérieur du groupe.
- */
+/** @var Router $router */
+/** @var Engine $app */
 
-$router->group('', function(Router $router) use ($app) {
+$security = [ SecurityHeadersMiddleware::class, CsrfMiddleware::class ];
 
-$router->get('/', function() use ($app) {
-    $app->render('hello');
+// Page 404 personnalisee (adresse inexistante).
+$app->map('notFound', function () use ($app) {
+    Flight::response()->status(404);
+    $app->render('errors/404');
 });
 
-}, [ SecurityHeadersMiddleware::class, CsrfMiddleware::class ]);
+// --- Routes publiques ---
+$router->group('', function (Router $router) use ($app) {
+    $router->get('/', function () use ($app) { $app->render('hello'); });
+}, $security);
+
+// --- Clients ---
+$router->group('', function (Router $router) {
+    $router->get('/clients',                 [ClientController::class, 'index']);
+    $router->get('/clients/create',          [ClientController::class, 'create']);
+    $router->post('/clients',                [ClientController::class, 'store']);
+    $router->get('/clients/@id',             [ClientController::class, 'show']);
+    $router->get('/clients/@id/edit',        [ClientController::class, 'edit']);
+    $router->post('/clients/@id',            [ClientController::class, 'update']);
+    $router->get('/clients/@id/delete',      [ClientController::class, 'delete']);
+    $router->post('/clients/@id/delete',     [ClientController::class, 'destroy']);
+}, $security);

@@ -1,0 +1,179 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\UserModel;
+use Flight;
+
+class ClientController
+{
+    private function notFound(): void
+    {
+        Flight::response()->status(404);
+        Flight::render('errors/404');
+    }
+
+    /** GET /clients */
+    public function index(): void
+    {
+        $query = Flight::request()->query;
+        $page  = max(1, (int) ($query['page'] ?? 1));
+        $sort  = (string) ($query['sort'] ?? 'nom');
+        $q     = trim((string) ($query['q'] ?? ''));
+
+        $total   = UserModel::count($q);
+        $pages   = max(1, (int) ceil($total / UserModel::perPage()));
+        $page    = min($page, $pages);
+        $clients = UserModel::paginate($page, $sort, $q);
+
+        Flight::render('clients/index', [
+            'title'   => 'Clients',
+            'clients' => $clients,
+            'page'    => $page,
+            'pages'   => $pages,
+            'sort'    => $sort,
+            'q'       => $q,
+        ]);
+    }
+
+    /** GET /clients/{id} */
+    public function show(int $id): void
+    {
+        if ($id <= 0) { $this->notFound(); return; }
+
+        $client = UserModel::find($id);
+        if ($client === null) { $this->notFound(); return; }
+
+        Flight::render('clients/show', [
+            'title'  => 'Fiche client',
+            'client' => $client,
+            'orders' => UserModel::ordersOf($id), // 2 requetes au total
+        ]);
+    }
+
+    /** GET /clients/create */
+    public function create(): void
+    {
+        Flight::render('clients/form', [
+            'title'  => 'Nouveau client',
+            'client' => null,
+            'errors' => [],
+            'action' => '/clients',
+        ]);
+    }
+
+    /** POST /clients */
+    public function store(): void
+    {
+        [$data, $errors] = $this->validate($_POST);
+
+        if ($errors !== []) {
+            $_SESSION['old'] = $data;
+            set_flash('error', 'Corrigez les champs indiqués.');
+            Flight::render('clients/form', [
+                'title'  => 'Nouveau client',
+                'client' => null,
+                'errors' => $errors,
+                'action' => '/clients',
+            ]);
+            return;
+        }
+
+        $data['mot_de_passe'] = password_hash(input('mot_de_passe'), PASSWORD_DEFAULT);
+        $data['role_id']      = UserModel::utilisateurRoleId(); // jamais depuis le formulaire
+        UserModel::create($data);
+
+        unset($_SESSION['old']);
+        set_flash('success', 'Client créé.');
+        Flight::redirect('/clients'); // Post/Redirect/Get
+    }
+
+    /** GET /clients/{id}/edit */
+    public function edit(int $id): void
+    {
+        $client = $id > 0 ? UserModel::find($id) : null;
+        if ($client === null) { $this->notFound(); return; }
+
+        Flight::render('clients/form', [
+            'title'  => 'Modifier le client',
+            'client' => $client,
+            'errors' => [],
+            'action' => '/clients/' . $id,
+        ]);
+    }
+
+    /** POST /clients/{id} */
+    public function update(int $id): void
+    {
+        if ($id <= 0 || UserModel::find($id) === null) { $this->notFound(); return; }
+
+        [$data, $errors] = $this->validate($_POST, $id);
+
+        if ($errors !== []) {
+            $_SESSION['old'] = $data;
+            set_flash('error', 'Corrigez les champs indiqués.');
+            Flight::render('clients/form', [
+                'title'  => 'Modifier le client',
+                'client' => UserModel::find($id),
+                'errors' => $errors,
+                'action' => '/clients/' . $id,
+            ]);
+            return;
+        }
+
+        UserModel::update($id, $data); // role_id et estvalid intacts
+        unset($_SESSION['old']);
+        set_flash('success', 'Client modifié.');
+        Flight::redirect('/clients/' . $id);
+    }
+
+    /** GET /clients/{id}/delete : confirmation */
+    public function delete(int $id): void
+    {
+        $client = $id > 0 ? UserModel::find($id) : null;
+        if ($client === null) { $this->notFound(); return; }
+
+        Flight::render('clients/delete', [
+            'title'  => 'Supprimer le client',
+            'client' => $client,
+        ]);
+    }
+
+    /** POST /clients/{id}/delete */
+    public function destroy(int $id): void
+    {
+        if ($id <= 0 || UserModel::find($id) === null) { $this->notFound(); return; }
+
+        UserModel::deactivate($id); // estvalid = 0, aucune donnée liée effacée
+        set_flash('success', 'Client désactivé.');
+        Flight::redirect('/clients');
+    }
+
+    /** Validation serveur : retourne [donnees propres, erreurs par champ]. */
+    private function validate(array $post, ?int $excludeId = null): array
+    {
+        $data = [
+            'nom'    => input('nom'),
+            'prenom' => input('prenom'),
+            'email'  => input('email'),
+        ];
+        $errors = [];
+
+        if (mb_strlen($data['nom']) < 2 || mb_strlen($data['nom']) > 100) {
+            $errors['nom'] = 'Le nom doit faire entre 2 et 100 caractères.';
+        }
+        if (mb_strlen($data['prenom']) < 2 || mb_strlen($data['prenom']) > 100) {
+            $errors['prenom'] = 'Le prénom doit faire entre 2 et 100 caractères.';
+        }
+        if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false || mb_strlen($data['email']) > 255) {
+            $errors['email'] = 'Adresse e-mail invalide.';
+        } elseif (UserModel::emailExists($data['email'], $excludeId)) {
+            $errors['email'] = 'Cette adresse est déjà utilisée.';
+        }
+        if ($excludeId === null && mb_strlen(input('mot_de_passe')) < 8) {
+            $errors['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        }
+
+        return [$data, $errors];
+    }
+}
