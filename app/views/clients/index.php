@@ -23,27 +23,25 @@
         ]); ?>
         <table>
             <thead><tr>
-                <th <?= $sort === 'id' ? 'aria-sort="ascending"' : '' ?>>
-                    <a href="<?= e($sortUrl('id')) ?>">#</a>
-                </th>
                 <th <?= $sort === 'nom' ? 'aria-sort="ascending"' : '' ?>>
-                    <a href="<?= e($sortUrl('nom')) ?>">Nom</a>
+                    <a href="<?= e($sortUrl('nom')) ?>">
+                        Nom<?= $sort === 'nom' ? ' ▲' : '' ?>
+                    </a>
                 </th>
                 <th <?= $sort === 'email' ? 'aria-sort="ascending"' : '' ?>>
-                    <a href="<?= e($sortUrl('email')) ?>">Email</a>
+                    <a href="<?= e($sortUrl('email')) ?>">
+                        Email<?= $sort === 'email' ? ' ▲' : '' ?>
+                    </a>
                 </th>
                 <th>Actions</th>
             </tr></thead>
             <tbody>
             <?php foreach ($clients as $client): ?>
                 <tr>
-                    <td><?= e($client['id']) ?></td>
                     <td><?= e($client['prenom'] . ' ' . $client['nom']) ?></td>
                     <td><?= e($client['email']) ?></td>
                     <td>
                         <a href="/clients/<?= (int) $client['id'] ?>">Détail</a>
-                        <a href="/clients/<?= (int) $client['id'] ?>/edit">Modifier</a>
-                        <a href="/clients/<?= (int) $client['id'] ?>/delete">Supprimer</a>
                     </td>
                 </tr>
             <?php endforeach; ?>
