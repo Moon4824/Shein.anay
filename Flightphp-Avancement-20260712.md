@@ -108,19 +108,27 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 | Profil et parametres | Ce qui demande une verification supplementaire : modification des donnees de compte : mdp, email; modification des roles                                                                                                                      | Cours             |
 | Retour utilisateur   | Pour chaque ecran, on doit prevoir un message de succes, d'erreur; indicateur de chargement, etat liste vide, notifs<br />Pour presenter une erreur sans detail technique : decriver l'action plutot que le bug                               | Cours             |
 
-
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
-- [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
+- [X] Attributs, types, clés et contraintes définis pour chaque entité
+- [X] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
+- [X] Fichier `schema.sql` écrit
+- [X] Fichier `seed.sql` avec des données de démonstration
+- [X] Base SQLite créée à partir des scripts
 - [ ] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+| Entité | Clé primaire et contraintes principales | Suppression logique ou physique |
+|---|---|---|
+| `role` | `id`; `nom` obligatoire et unique. | Pas de suppression logique. Suppression physique interdite si des utilisateurs utilisent ce rôle (`RESTRICT`). |
+| `user` | `id`; nom, prénom, email, mot de passe et rôle obligatoires; email unique; `role_id` référence `role.id`; `estvalid` vaut `0` ou `1`. | Suppression logique avec `estvalid` : `1` signifie actif, `0` désactivé. Suppression physique interdite si l’utilisateur est lié à une commande (`RESTRICT`). |
+| `categorie` | `id`; nom obligatoire et unique. | Pas de suppression logique. Suppression physique interdite si des produits lui sont associés (`RESTRICT`). |
+| `product` | `id`; nom, prix et catégorie obligatoires; prix supérieur ou égal à zéro; `categorie_id` référence `categorie.id`. | Pas de suppression logique. Suppression physique interdite si le produit apparaît dans une ligne de commande (`RESTRICT`). Son historique de prix est supprimé en cascade. |
+| `historique_prix` | `id`; `product_id` et `PU` obligatoires; `PU` supérieur ou égal à zéro; `product_id` référence `product.id`. | Pas de suppression logique. Suppression physique en cascade avec le produit (`CASCADE`). |
+| `order` | `id`; utilisateur, montant et date obligatoires; montant supérieur ou égal à zéro; date définie par défaut à la date courante; `client_id` référence `user.id`. | Pas de suppression logique. La suppression physique entraîne celle des lignes associées (`CASCADE`). |
+| `orderline` | `id`; commande, produit, quantité et prix obligatoires; quantité supérieure à zéro; prix supérieur ou égal à zéro; références vers `order.id` et `product.id`. | Pas de suppression logique. Suppression physique en cascade avec la commande. Un produit référencé ne peut pas être supprimé (`RESTRICT`). |
+
 
 **Difficultés rencontrées :** …
 

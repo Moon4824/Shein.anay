@@ -1,0 +1,96 @@
+-- =====================================================
+-- Base de données : SQLite
+-- =====================================================
+
+PRAGMA foreign_keys = ON;
+
+-- =====================================================
+-- Table : role
+-- =====================================================
+CREATE TABLE role (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom  TEXT NOT NULL UNIQUE
+);
+
+-- =====================================================
+-- Table : user
+-- =====================================================
+CREATE TABLE user (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom           TEXT NOT NULL,
+    prenom        TEXT NOT NULL,
+    email         TEXT NOT NULL UNIQUE,
+    mot_de_passe  TEXT NOT NULL,
+    date_ajout    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    role_id       INTEGER NOT NULL,
+    estvalid INTEGER NOT NULL DEFAULT 1 CHECK (estvalid IN (0, 1)),
+    FOREIGN KEY (role_id) REFERENCES role(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+-- =====================================================
+-- Table : categorie
+-- =====================================================
+CREATE TABLE categorie (
+    id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom  TEXT NOT NULL UNIQUE
+);
+
+-- =====================================================
+-- Table : product
+-- =====================================================
+CREATE TABLE product (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom          TEXT NOT NULL,
+    prix_unit    REAL NOT NULL CHECK (prix_unit >= 0),
+    description       TEXT,
+    url_image    TEXT,
+    categorie_id INTEGER NOT NULL,
+    FOREIGN KEY (categorie_id) REFERENCES categorie(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+-- =====================================================
+-- Table : historique_prix
+-- =====================================================
+CREATE TABLE historique_prix (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    PU         REAL NOT NULL CHECK (PU >= 0),
+    date_fin   DATETIME,
+    FOREIGN KEY (product_id) REFERENCES product(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+-- =====================================================
+-- Table : order
+-- =====================================================
+CREATE TABLE "order" (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL,
+    montant  REAL NOT NULL CHECK (montant >= 0),
+    "date"   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (client_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+-- =====================================================
+-- Table : orderline
+-- =====================================================
+CREATE TABLE orderline (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id   INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,
+    qte        INTEGER NOT NULL CHECK (qte > 0),
+    prix       REAL NOT NULL CHECK (prix >= 0),
+    FOREIGN KEY (order_id) REFERENCES "order"(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES product(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
