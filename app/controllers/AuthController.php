@@ -1,0 +1,133 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\AuthModel;
+use app\models\UserModel;
+use Flight;
+
+class AuthController
+{
+    /** GET /login */
+    public function showLogin(): void
+    {
+        Flight::render('auth/login', [
+            'title' => 'Connexion',
+            'error' => null,
+        ]);
+    }
+
+    /** POST /login */
+    public function login(): void
+    {
+        // Pas de jeton anti double envoi ici : un echec de connexion doit pouvoir
+        // etre retrie directement. Le jeton CSRF est verifie par le middleware.
+        $email    = input('email');
+        $password = (string) ($_POST['mot_de_passe'] ?? '');
+        $user     = AuthModel::findByEmail($email);
+
+        // Message identique dans tous les cas : pas d'enumeration des comptes.
+        if ($user === null
+            || !password_verify($password, (string) $user['mot_de_passe'])
+            || (int) $user['estvalid'] !== 1) {
+            $_SESSION['old'] = ['email' => $email];
+            set_flash('error', 'Identifiants invalides.');
+            Flight::render('auth/login', [
+                'title' => 'Connexion',
+                'error' => 'Identifiants invalides.',
+            ]);
+            return;
+        }
+
+        session_regenerate_id(true); // evite la fixation de session
+        $_SESSION['user'] = [
+            'id'     => (int) $user['id'],
+            'prenom' => $user['prenom'],
+            'nom'    => $user['nom'],
+            'email'  => $user['email'],
+            'role'   => AuthModel::roleName((int) $user['role_id']), // minuscules
+        ];
+        unset($_SESSION['old']);
+        set_flash('success', 'Connexion réussie.');
+        Flight::redirect('/clients');
+    }
+
+    /** POST /logout */
+    public function logout(): void
+    {
+        // Double clic sans consequence : seul le jeton CSRF est necessaire.
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', [
+                'expires'  => time() - 42000,
+                'path'     => $params['path'],
+                'domain'   => $params['domain'],
+                'secure'   => $params['secure'],
+                'httponly' => $params['httponly'],
+                'samesite' => $params['samesite'],
+            ]);
+        }
+        session_destroy();
+        Flight::redirect('/login');
+    }
+
+    /** GET /register */
+    public function showRegister(): void
+    {
+        Flight::render('auth/register', [
+            'title'  => 'Inscription',
+            'errors' => [],
+        ]);
+    }
+
+    /** POST /register */
+    public function register(): void
+    {
+        // Creation de compte : pas de jeton anti double envoi, pour permettre
+        // de corriger directement les erreurs de validation et de resoumettre.
+        $data = [
+            'nom'    => input('nom'),
+            'prenom' => input('prenom'),
+            'email'  => input('email'),
+        ];
+        $errors = [];
+
+        if (mb_strlen($data['nom']) < 2 || mb_strlen($data['nom']) > 100) {
+            $errors['nom'] = 'Le nom doit faire entre 2 et 100 caractères.';
+        }
+        if (mb_strlen($data['prenom']) < 2 || mb_strlen($data['prenom']) > 100) {
+            $errors['prenom'] = 'Le prénom doit faire entre 2 et 100 caractères.';
+        }
+        if (filter_var($data['email'], FILTER_VALIDATE_EMAIL) === false || mb_strlen($data['email']) > 255) {
+            $errors['email'] = 'Adresse e-mail invalide.';
+        } elseif (UserModel::emailExists($data['email'])) {
+            $errors['email'] = 'Cette adresse est déjà utilisée.';
+        }
+        if (mb_strlen(input('mot_de_passe')) < 8) {
+            $errors['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        }
+
+        if ($errors !== []) {
+            $_SESSION['old'] = $data;
+            set_flash('error', 'Corrigez les champs indiqués.');
+            Flight::render('auth/register', [
+                'title'  => 'Inscription',
+                'errors' => $errors,
+            ]);
+            return;
+        }
+
+        UserModel::create([
+            'nom'           => $data['nom'],
+            'prenom'        => $data['prenom'],
+            'email'         => $data['email'],
+            'mot_de_passe'  => password_hash(input('mot_de_passe'), PASSWORD_DEFAULT),
+            'role_id'       => AuthModel::roleIdByName('Utilisateur'), // role force en base
+        ]);
+
+        unset($_SESSION['old']);
+        set_flash('success', 'Compte créé. Connecte-toi.');
+        Flight::redirect('/login');
+    }
+}

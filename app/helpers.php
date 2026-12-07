@@ -25,6 +25,56 @@ function old(string $key, string $default = ''): string
 }
 
 /**
+ * Vérifie le rôle d'un utilisateur.
+ * $user : tableau $_SESSION['user'] (ou null si personne n'est connecté).
+ * Les niveaux sont hiérarchiques : visiteur < utilisateur < gestionnaire < administrateur.
+ * Un rôle inconnu ou une personne non connectée est toujours refusé.
+ */
+function has_role(?array $user, string $role): bool
+{
+    $ranks = [
+        'visiteur'       => 0,
+        'utilisateur'    => 1,
+        'gestionnaire'   => 2,
+        'administrateur' => 3,
+    ];
+
+    if (empty($user['id'])) {
+        return false;
+    }
+
+    $current  = strtolower((string) ($user['role'] ?? 'visiteur'));
+    $required = strtolower($role);
+
+    return ($ranks[$current] ?? 0) >= ($ranks[$required] ?? 99);
+}
+
+/**
+ * Raccourcis lisibles pour les vues : aucun parametre, l'utilisateur connecte
+ * est lu directement dans la session. has_role() reste explicite (avec son
+ * parametre $user) pour les middlewares et les tests.
+ */
+function is_visiteur(): bool
+{
+    return !has_role($_SESSION['user'] ?? null, 'utilisateur');
+}
+
+function is_utilisateur(): bool
+{
+    return has_role($_SESSION['user'] ?? null, 'utilisateur');
+}
+
+function is_gestionnaire(): bool
+{
+    return has_role($_SESSION['user'] ?? null, 'gestionnaire');
+}
+
+function is_admin(): bool
+{
+    return has_role($_SESSION['user'] ?? null, 'administrateur');
+}
+
+/**
  * Jeton à usage unique anti double envoi.
  * Un jeton est généré à chaque affichage de formulaire et consommé au premier POST.
  * Le second clic (même formulaire, même jeton) est donc refusé.

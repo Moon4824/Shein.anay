@@ -31,7 +31,7 @@
 | 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07-12-26 (1h)    |
 | 5 | Modèle de données et base SQLite                    | Terminé | 07-12-26         |
 | 6 | Première entité de bout en bout (clients)           | Terminé | 08-12-26         |
-| 7 | Authentification et rôles                            | À faire | …               |
+| 7 | Authentification et rôles                            | Terminé  | 08-12-26         |
 | 8 | Maquettes et retours visuels                          | À faire | …               |
 | 9 | Jalon de fin de séance                               | À faire | …               |
 
@@ -173,15 +173,21 @@ La liste est paginée en SQL (`LIMIT`/`OFFSET` + `COUNT(*)`), la recherche et le
 
 | Fonction                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Inscription                           | [ ]  | …   | …                                       |
-| Connexion avec mot de passe haché    | [ ]  | …   | …                                       |
-| Déconnexion                          | [ ]  | …   | …                                       |
-| Protection des pages selon le rôle   | [ ]  | …   | …                                       |
-| Contrôle des droits sur chaque route | [ ]  | …   | …                                       |
+| Inscription                           | [x]  | 08-12-26 | …                                     |
+| Connexion avec mot de passe haché    | [x]  | 08-12-26 | …                                     |
+| Déconnexion                          | [x]  | 08-12-26 | …                                     |
+| Protection des pages selon le rôle   | [x]  | 08-12-26 | …                                     |
+| Contrôle des droits sur chaque route | [x]  | 08-12-26 | …                                     |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Trois tentatives ont été faites avec le serveur PHP intégré, comptes de démonstration du `seed.sql` :
+
+1. Un visiteur qui ouvre directement `/clients` est redirigé vers `/login` (code 303) avec un message flash : la page est bien protégée.
+2. Connecté avec le compte `utilisateur@example.com`, l'ouverture de `/admin/users` renvoie le **code 403** et la page « Accès refusé » personnalisée : le contrôle de rôle s'applique bien côté serveur, même si l'adresse est saisie à la main.
+3. Connecté avec `admin@example.com`, la même adresse `/admin/users` renvoie le code 200 : l'autorisation est bien accordée au rôle administrateur.
+
+Un quatrième essai avec des identifiants inexistants affiche « Identifiants invalides. », sans préciser si l'e-mail existe. Le rôle est lu en base à la connexion puis conservé en session : un champ `role_id` ajouté au formulaire d'inscription est ignoré (la valeur est forcée à « Utilisateur »). Le test consistant à changer l'identifiant dans l'adresse (`/clients/12` → `/clients/13`) n'est pas un refus attendu ici : un utilisateur est un employé qui gère tous les clients de la structure, le contrôle porte donc sur le rôle et non sur la propriété de la donnée.
 
 ---
 

@@ -1,6 +1,10 @@
 <?php
 
+use app\controllers\AdminController;
+use app\controllers\AuthController;
 use app\controllers\ClientController;
+use app\middlewares\AdminMiddleware;
+use app\middlewares\AuthMiddleware;
 use app\middlewares\CsrfMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -20,9 +24,14 @@ $app->map('notFound', function () use ($app) {
 // --- Routes publiques ---
 $router->group('', function (Router $router) use ($app) {
     $router->get('/', function () use ($app) { $app->render('hello'); });
+    $router->get('/login',      [AuthController::class, 'showLogin']);
+    $router->post('/login',     [AuthController::class, 'login']);
+    $router->get('/register',   [AuthController::class, 'showRegister']);
+    $router->post('/register',  [AuthController::class, 'register']);
+    $router->post('/logout',    [AuthController::class, 'logout']);
 }, $security);
 
-// --- Clients ---
+// --- Clients : acces reserve aux utilisateurs connectes ---
 $router->group('', function (Router $router) {
     $router->get('/clients',                 [ClientController::class, 'index']);
     $router->get('/clients/create',          [ClientController::class, 'create']);
@@ -32,4 +41,9 @@ $router->group('', function (Router $router) {
     $router->post('/clients/@id',            [ClientController::class, 'update']);
     $router->get('/clients/@id/delete',      [ClientController::class, 'delete']);
     $router->post('/clients/@id/delete',     [ClientController::class, 'destroy']);
-}, $security);
+}, array_merge($security, [ AuthMiddleware::class ]));
+
+// --- Administration : controle des droits sur chaque route ---
+$router->group('/admin', function (Router $router) {
+    $router->get('/users', [AdminController::class, 'index']);
+}, array_merge($security, [ AuthMiddleware::class, AdminMiddleware::class ]));

@@ -167,19 +167,19 @@ Statut dans le MD : **À faire**. 7 fonctions à cocher dans le tableau, plus le
 
 ## Étape 7 — Authentification et rôles
 
-Statut dans le MD : **À faire**. 5 fonctions à cocher.
+Statut dans le MD : **Terminé** (08-12-26). 5 fonctions cochées.
 
-- [ ] **Inscription** : formulaire, validation, `password_hash()` (Argon2id ou bcrypt, sel automatique), création du `user` — Réalisé : … / Date : …
-- [ ] **Connexion** : `password_verify()`, session PHP (identité côté serveur, cookie contenant seulement un identifiant aléatoire), cookie `HttpOnly` + `SameSite` (piste « Authentification ») — Réalisé : … / Date : …
-- [ ] Régénérer l'identifiant de session à la connexion (`session_regenerate_id(true)`) — Réalisé : … / Date : …
-- [ ] **Déconnexion** : `session_destroy()` et suppression du cookie — Réalisé : … / Date : …
-- [ ] **Protection des pages selon le rôle** : quatre rôles (visiteur, utilisateur, gestionnaire, administrateur), middleware sur chaque route, tout refusé par défaut sauf autorisation explicite (piste « Autorisation ») — Réalisé : … / Date : …
-- [ ] **Contrôle des droits sur chaque route** : le rôle est lu en base ou en session, jamais envoyé par le client ; contrôle supplémentaire sur la donnée demandée (propriété de la donnée) — Réalisé : … / Date : …
-- [ ] Page d'accès refusé (403) distincte de la 404 — Réalisé : … / Date : …
-- [ ] **Test de sécurité** : changer l'identifiant dans l'adresse (`/clients/12` → `/clients/13`) avec un autre compte → accès refusé ; consigner le résultat dans le MD (champ `…`) — Réalisé : … / Date : …
-- [ ] **Test de sécurité** : tentative de modification du rôle via un formulaire ou un paramètre POST → ignorée côté serveur — Réalisé : … / Date : …
-- [ ] Signaler la **réinitialisation du mot de passe par e-mail** comme niveau 3 hors périmètre (PDF §7) — Réalisé : … / Date : …
-- [ ] Cocher les 5 lignes du tableau de l'étape 7 avec dates et `ETU1` / `ETU2` / `LD` — Réalisé : … / Date : …
+- [x] **Inscription** : `AuthController::register()`, validation serveur, `UserModel::create()` avec `password_hash()` et `role_id` = « Utilisateur » lu en base — Réalisé : … / Date : 08-12-26
+- [x] **Connexion** : `AuthController::login()`, `password_verify()` via `AuthModel::findByEmail()`, session PHP, cookie `HttpOnly` + `SameSite=Lax` configuré dans `Csrf::startSession()` — Réalisé : … / Date : 08-12-26
+- [x] Régénérer l'identifiant de session à la connexion (`session_regenerate_id(true)`) — Réalisé : … / Date : 08-12-26
+- [x] **Déconnexion** : `logout()`, `$_SESSION = []`, expiration du cookie puis `session_destroy()` — Réalisé : … / Date : 08-12-26
+- [x] **Protection des pages selon le rôle** : `AuthMiddleware` sur toutes les routes `/clients`, `AdminMiddleware` (via `RoleMiddleware`) sur `/admin/users`. Les deux utilisent les fonctions `has_role($user, $role)` (explicite) et les raccourcis `is_utilisateur()` / `is_admin()` (sans paramètre : l'utilisateur est lu dans `$_SESSION`) définis dans `app/helpers.php` : plus aucune comparaison de rôle en dur dans les middlewares ni dans les vues — Réalisé : … / Date : 08-12-26
+- [ ] **Contrôle sur la donnée demandée (propriété)** : non retenu — un utilisateur est un employé qui gère les clients de la structure, il consulte donc les fiches de tous les clients. Le contrôle vérifié est celui du **rôle**, pas de l'appartenance — Réalisé : … / Date : …
+- [x] Page d'accès refusé (403) distincte de la 404 (`errors/403.php`, envoyée par `Flight::halt(403, ...)` dans le middleware ; `return false` écraserait la vue par un « Forbidden » brut) — Réalisé : … / Date : 08-12-26
+- [x] **Test de sécurité réalisé** : visiteur sur `/clients` → 303 vers `/login` ; utilisateur sur `/admin/users` → **403 avec la page personnalisée** ; administrateur sur `/admin/users` → 200 ; résultat consigné dans le MD — Réalisé : … / Date : 08-12-26
+- [x] **Test de sécurité** : tentative de modification du rôle via `$_POST` → ignorée, `AuthController::register()` force `role_id` avec `AuthModel::roleIdByName('Utilisateur')` et `ClientController` ne lit jamais `role_id` ni `estvalid` depuis le formulaire — Réalisé : … / Date : 08-12-26
+- [x] Signaler la **réinitialisation du mot de passe par e-mail** comme niveau 3 hors périmètre (PDF §7) — déjà dans la section « Niveau 3 » de cette todo — Réalisé : … / Date : 08-12-26
+- [x] Cocher les 5 lignes du tableau de l'étape 7 dans le MD avec la date du 08-12-26 (marqueurs ETU1/ETU2/LD à compléter par le binôme) — Réalisé : … / Date : 08-12-26
 
 ---
 
@@ -335,3 +335,16 @@ Ces éléments sont requis par le PDF §4 et §7 mais ne sont pas encore nommés
 - `README.md` (fichier vide) : section minimale « Base de données » avec les trois fichiers du modèle et les commandes d'import SQLite. Le reste du README reste prévu à l'étape 9.
 - Étape 5 de cette todo : cases vérifiées cochées ; choix enregistré pour l'incohérence `statut` (ajout ultérieur, base laissée intacte).
 - **Aucune modification de `app/database.sqlite`, de `db/schema.sql` ni de `db/seed.sql`.**
+
+## Travail réalisé sur l'étape 7 (08-12-26)
+
+Fichiers créés : `app/models/AuthModel.php`, `app/controllers/AuthController.php`, `app/controllers/AdminController.php`, `app/middlewares/AuthMiddleware.php`, `app/middlewares/RoleMiddleware.php`, `app/middlewares/AdminMiddleware.php`, `app/views/auth/login.php`, `app/views/auth/register.php`, `app/views/admin/users.php`.
+
+Fichiers modifiés : `app/config/routes.php` (routes publiques + groupes protégés + `notFound`), `app/views/partials/header.php` (liens Connexion/Inscription/Comptes et formulaire de déconnexion), `Flightphp-Avancement-20260712.md` (tableau étape 7 + test de sécurité).
+
+- Style aligné sur l'étape 6 pour les pages : `header.php` + `breadcrumb.php`, messages flash, `Flight::redirect()` après action, helpers globaux, `Csrf::field()` sur tous les POST.
+- Amélioration demandée : l'affichage du lien « Comptes et rôles » passe par `is_admin()` (aucun paramètre : la fonction lit `$_SESSION['user']` elle-même) au lieu de `($user['role'] ?? '') === 'administrateur'`. `has_role($user, $role)` garde son paramètre explicite et sert aux middlewares. La hiérarchie des rôles est définie une seule fois dans `has_role()` (`helpers.php`). Les requêtes `roleIdByName('Utilisateur')` / `utilisateurRoleId()` restent en base, comme demandé.
+- **Différence assumée avec l'étape 6** : les formulaires `login`, `register` et `logout` n'ont **pas** de jeton anti double envoi (`form_token_field()`). Il empêcherait de réessayer après un mot de passe erroné ou de corriger une validation ; un double clic sur « Déconnexion » est sans conséquence. Le `form_token_field()` reste réservé aux formulaires clients qui créent/modifient/suppriment des données.
+- `RoleMiddleware` refuse par défaut (rang 0) ; `AdminMiddleware` exige le rang `administrateur`.
+- Tests manuels effectués avec le serveur PHP intégré (aucune écriture en base) : `/login` 200, connexion utilisateur → 303 `/clients`, `/clients` 200, `/admin/users` en utilisateur → **403 personnalisé**, `/admin/users` en admin → 200, déconnexion → 303 `/login`, `/clients` après déconnexion → 303 `/login`, `/register` 200, route inexistante → 404 personnalisé, identifiants invalides → message « Identifiants invalides. ».
+- `README.md` reste à compléter au jalon final (étape 9).
