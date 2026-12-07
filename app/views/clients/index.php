@@ -15,27 +15,43 @@
     <form method="get" action="/clients">
         <label>Rechercher <input type="search" name="q" value="<?= e($q) ?>"></label>
         <input type="hidden" name="sort" value="<?= e($sort) ?>">
+        <input type="hidden" name="dir" value="<?= e($dir) ?>">
         <button type="submit">Filtrer</button>
     </form>
+
+    <?php
+    $sortLink = static function (string $col) use ($sort, $dir, $q): string {
+        $nextDir = ($sort === $col && $dir === 'asc') ? 'desc' : 'asc';
+        return '/clients?' . http_build_query([
+            'sort' => $col,
+            'dir'  => $nextDir,
+            'q'    => $q,
+        ]);
+    };
+    $arrow = static function (string $col) use ($sort, $dir): string {
+        if ($sort !== $col) {
+            return '';
+        }
+        return $dir === 'desc' ? ' ▼' : ' ▲';
+    };
+    $ariaSort = static function (string $col) use ($sort, $dir): string {
+        if ($sort !== $col) {
+            return '';
+        }
+        return $dir === 'desc' ? 'aria-sort="descending"' : 'aria-sort="ascending"';
+    };
+    ?>
 
     <?php if ($clients === []): ?>
         <p role="status">Aucun client ne correspond à cette recherche.</p>
     <?php else: ?>
-        <?php $sortUrl = static fn (string $col): string => '/clients?' . http_build_query([
-            'sort' => $col,
-            'q'    => $q,
-        ]); ?>
         <table>
             <thead><tr>
-                <th <?= $sort === 'nom' ? 'aria-sort="ascending"' : '' ?>>
-                    <a href="<?= e($sortUrl('nom')) ?>">
-                        Nom<?= $sort === 'nom' ? ' ▲' : '' ?>
-                    </a>
+                <th <?= $ariaSort('nom') ?>>
+                    <a href="<?= e($sortLink('nom')) ?>">Nom<?= $arrow('nom') ?></a>
                 </th>
-                <th <?= $sort === 'email' ? 'aria-sort="ascending"' : '' ?>>
-                    <a href="<?= e($sortUrl('email')) ?>">
-                        Email<?= $sort === 'email' ? ' ▲' : '' ?>
-                    </a>
+                <th <?= $ariaSort('email') ?>>
+                    <a href="<?= e($sortLink('email')) ?>">Email<?= $arrow('email') ?></a>
                 </th>
                 <th>Actions</th>
             </tr></thead>
@@ -56,6 +72,7 @@
     <?php $pageUrl = static fn (int $p): string => '/clients?' . http_build_query([
         'page' => $p,
         'sort' => $sort,
+        'dir'  => $dir,
         'q'    => $q,
     ]); ?>
     <nav aria-label="Pagination">

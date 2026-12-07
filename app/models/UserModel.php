@@ -20,13 +20,26 @@ class UserModel
         return 10;
     }
 
-    /** Retourne seulement les lignes de la page demandée. */
-    public static function paginate(int $page, string $sort, string $q): array
+    /** Ramène un tri demandé à une colonne autorisée (défaut : nom). */
+    public static function normalizeSort(string $sort): string
     {
-        $orderBy = self::SORTABLE[$sort] ?? 'nom';
-        $offset  = ($page - 1) * self::perPage();
-        $where   = 'WHERE estvalid = 1';
-        $params  = [];
+        return isset(self::SORTABLE[$sort]) ? $sort : 'nom';
+    }
+
+    /** Ramène un sens de tri demandé à asc ou desc (défaut : asc). */
+    public static function normalizeDir(string $dir): string
+    {
+        return strtolower($dir) === 'desc' ? 'desc' : 'asc';
+    }
+
+    /** Retourne seulement les lignes de la page demandée. */
+    public static function paginate(int $page, string $sort, string $q, string $dir = 'asc'): array
+    {
+        $orderBy   = self::SORTABLE[self::normalizeSort($sort)] ?? 'nom';
+        $direction = self::normalizeDir($dir) === 'desc' ? 'DESC' : 'ASC';
+        $offset    = ($page - 1) * self::perPage();
+        $where     = 'WHERE estvalid = 1';
+        $params    = [];
 
         if ($q !== '') {
             $where .= ' AND (nom LIKE :q OR prenom LIKE :q OR email LIKE :q)';
@@ -36,7 +49,7 @@ class UserModel
         $sql = "SELECT id, nom, prenom, email, role_id, estvalid, date_ajout
                 FROM user
                 $where
-                ORDER BY $orderBy ASC
+                ORDER BY $orderBy $direction
                 LIMIT :limit OFFSET :offset";
         $params['limit']  = self::perPage();
         $params['offset'] = $offset;

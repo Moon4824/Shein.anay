@@ -18,13 +18,14 @@ class ClientController
     {
         $query = Flight::request()->query;
         $page  = max(1, (int) ($query['page'] ?? 1));
-        $sort  = (string) ($query['sort'] ?? 'nom');
+        $sort  = UserModel::normalizeSort((string) ($query['sort'] ?? 'nom'));
+        $dir   = UserModel::normalizeDir((string) ($query['dir'] ?? 'asc'));
         $q     = trim((string) ($query['q'] ?? ''));
 
         $total   = UserModel::count($q);
         $pages   = max(1, (int) ceil($total / UserModel::perPage()));
         $page    = min($page, $pages);
-        $clients = UserModel::paginate($page, $sort, $q);
+        $clients = UserModel::paginate($page, $sort, $q, $dir);
 
         Flight::render('clients/index', [
             'title'   => 'Clients',
@@ -32,6 +33,7 @@ class ClientController
             'page'    => $page,
             'pages'   => $pages,
             'sort'    => $sort,
+            'dir'     => $dir,
             'q'       => $q,
         ]);
     }
