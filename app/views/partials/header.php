@@ -1,6 +1,5 @@
 <?php
 $title = $title ?? 'Shein.anay';
-$user  = $_SESSION['user'] ?? null;
 ?>
 <!doctype html>
 <html lang="fr">
@@ -8,32 +7,21 @@ $user  = $_SESSION['user'] ?? null;
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?></title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<header>
-    <a href="/">Shein.anay</a>
+<header class="site-header">
+    <a class="brand" href="/">Shein.anay</a>
     <nav>
-        <?php if ($user !== null): ?>
-            <a href="/clients">Clients</a>
-            <span><?= e($user['prenom'] . ' ' . $user['nom']) ?></span>
-            <?php if (($user['role'] ?? '') === 'administrateur'): ?>
-                <a href="/admin/users">Comptes</a>
-            <?php endif; ?>
-            <form method="post" action="/logout" style="display:inline">
-                <?= \app\security\Csrf::field() ?>
-                <button type="submit">Déconnexion</button>
-            </form>
-        <?php else: ?>
-            <a href="/login">Connexion</a>
-            <a href="/register">Inscription</a>
-        <?php endif; ?>
+        <a href="/clients">Clients</a>
     </nav>
 </header>
 
 <?php if (!empty($_SESSION['flash'])): ?>
-    <div id="messages">
+    <div id="messages" class="messages">
         <?php foreach ($_SESSION['flash'] as $flash): ?>
-            <div role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
+            <div class="message message--<?= $flash['type'] === 'error' ? 'error' : 'success' ?>"
+                 role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
                 <span aria-hidden="true"><?= $flash['type'] === 'error' ? '✖' : '✔' ?></span>
                 <?= e($flash['message']) ?>
             </div>
