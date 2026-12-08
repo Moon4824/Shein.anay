@@ -1,28 +1,66 @@
 # Shein.anay
 
-Application de gestion (vente en ligne) réalisée en binôme avec FlightPHP et SQLite.
+Application de gestion de vente en ligne réalisée avec FlightPHP et SQLite.
 
 ## Prérequis
 
-- PHP 8.3.6 (avec l'extension `pdo_sqlite`, à activer dans `php.ini` en décommentant la ligne correspondante)
-- Composer 2.7.1
+- PHP 8.3 ou supérieur, avec l'extension `pdo_sqlite` activée.
+- Composer 2.7 ou supérieur.
+
+Vérifier que l'extension PDO SQLite est activée :
+
+```bash
+php -m | grep -i pdo_sqlite
+```
+
+Si aucune ligne n'est affichée, activer `pdo_sqlite` dans la configuration PHP utilisée par le terminal, puis relancer la vérification.
+
+## Installation
+
+Depuis la racine du projet, installer les dépendances PHP :
+
+```bash
+composer install
+```
+
+Si Composer n'est pas installé sur Debian ou Ubuntu :
+
+```bash
+sudo apt install composer
+```
+
+La configuration `app/config/config.php` est déjà fournie et pointe vers la base SQLite `app/database.sqlite`.
 
 ## Base de données
 
-Le fichier SQLite est `app/database.sqlite`. Le modèle de données est décrit dans deux fichiers :
-
-- `db/schema.png` — schéma du modèle de données (7 tables : `role`, `user`, `categorie`, `product`, `historique_prix`, `order`, `orderline`).
-- `db/schema.sql` — création des tables, clés, contraintes et `PRAGMA foreign_keys = ON`.
-- `db/seed.sql` — jeu de données de démonstration (3 rôles, 3 comptes, 3 catégories, 5 produits, 2 commandes).
-
-Les deux scripts SQL activent `PRAGMA foreign_keys = ON` : sans cela, SQLite ignore les clés étrangères. Le même pragma est appliqué à chaque connexion PDO de l'application dans `app/config/services.php`.
-
-Pour (re)créer la base à partir des scripts :
+Le schéma est défini dans `db/schema.sql`. Les données de démonstration sont dans `db/seed.sql` : trois comptes, trois catégories, cinq produits et deux commandes. Après `composer install`, créez la base et chargez les données avec le script :
 
 ```bash
-rm -f app/database.sqlite
-sqlite3 app/database.sqlite < db/schema.sql
-sqlite3 app/database.sqlite < db/seed.sql
+composer db:init
 ```
 
-Le `README` sera complété avec le lancement de l'application et les comptes de démonstration au jalon final (étape 9).
+Le script crée `app/database.sqlite` et refuse d'écraser une base déjà présente. Pour repartir de zéro, supprimez d'abord `app/database.sqlite`, puis relancez `composer db:init`. Cette suppression efface toutes les données locales de la base.
+
+## Lancement
+
+Depuis la racine du projet :
+
+```bash
+composer start
+```
+
+Ouvrir ensuite [http://localhost:8000](http://localhost:8000). Pour arrêter le serveur, utiliser `Ctrl+C` dans le terminal.
+
+Le serveur PHP intégré est prévu pour le développement local, pas pour un déploiement en production.
+
+## Comptes de démonstration
+
+Le mot de passe des trois comptes est `pwd123` :
+
+| Rôle | Adresse e-mail |
+| --- | --- |
+| Utilisateur | `utilisateur@example.com` |
+| Gestionnaire | `gestionnaire@example.com` |
+| Administrateur | `admin@example.com` |
+
+Ces identifiants sont réservés au développement et ne doivent pas être utilisés en production.

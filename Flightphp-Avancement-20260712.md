@@ -238,11 +238,13 @@ Un quatrième essai avec des identifiants inexistants affiche « Identifiants in
 
 ## Journal de séance
 
-Une ligne par séance de travail.
+Une ligne par séance de travail. Les durées sont estimées à partir des horaires des commits (premier et dernier commit de la séance) ; les fusions de branches sont comptées dans la séance où elles ont eu lieu.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-| ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+| ---- | ----- | ------- | ------------- | -------- |
+| 07-12-26 (15:51 → 23:56) | ≈ 8 h (pauses incluses) | `ddd826a` initialisation du dépôt et du squelette Flight (Moon4824) ; `a706ab7` première route « Hello » (Iantra) ; `8600604`, `9172892`, `a96791e`, `4e3ccb6` organisation du binôme, environnement PHP 8.3.6 / Composer 2.7.1 / `pdo_sqlite`, cahier des charges lu, 18 pistes de recherche et tableau des droits (Iantra) ; `4de892e` fusion (Moon4824) ; `16b64f3`, `a7dec4e` schéma SQL, base SQLite, `seed.sql`, connexion PDO et audit de l'étape 5 (Moon4824) ; `1b2d28d` début de l'entité client (Iantra). | Terminer le CRUD clients (étape 6), puis installer l'authentification et les rôles (étape 7), vérifier le `PRAGMA` sur la connexion PDO et documenter le schéma dans le `README`. | Activation de `pdo_sqlite` chez l'un des deux membres (ligne à décommenter dans `php.ini`) : résolue en décommentant la ligne et en vérifiant avec `php -m`. |
+| 08-12-26, séance 1 (00:11 → 01:40) | ≈ 1 h 30 | `896e1a5`, `0d1f073`, `2f3fce0`, `378d71a`, `d04473b` CRUD clients complet : liste, pagination, tri ASC/DESC, recherche, détail avec 404, création, modification et suppression logique (Iantra) ; `a9097a5`, `cf0bdf5` mise à jour du suivi ; `1338850`, `0217688`, `b851aae` authentification et rôles (Moon4824) : inscription, connexion avec mot de passe haché, déconnexion, session, `AuthMiddleware` / `RoleMiddleware` / `AdminMiddleware`, page 403, lien admin conditionné par `is_admin()`. Revue finale : retrait du jeton anti double envoi sur les formulaires d'auth, fonctions de rôle sans paramètre lisant la session, correction du 500 sur `setcookie()`, tests réels login / 403 / déconnexion. | Réaliser les maquettes et la mise en forme (étape 8), puis faire le point sur le jalon final. | `PRAGMA foreign_keys` absent de la connexion PDO (présent seulement dans les scripts SQL) : corrigé dans `app/config/services.php`. Flight écrase une vue 403 par un « Forbidden » brut si un middleware renvoie `false` : contourné avec `Flight::halt(403, vue)` et `exit` après redirection. |
+| 08-12-26, séance 2 (09:38 → 10:05) | ≈ 30 min | `ab894bf`, `c6bce6f` maquettes, template et CSS (Iantra) ; `577bd0d`, `89cfdfb` corrections CSS et du header (Moon4824) ; `2497914`, `46ca472` fusions ; étape 8 cochée dans le MD avec palette, composants et états documentés. En cours (non commité) : `README.md` complété (installation, lancement, base), `scripts/init-db.php` et commande Composer `db:init`, amélioration du présent journal. | Commiter `README.md`, `composer.json` et `scripts/init-db.php` ; vérifier la liste des clients affichée depuis la base ; renseigner l'adresse du dernier commit ; remplir « Répartition globale » et « Bilan du binôme ». | Aucun blocage. |
 
 ---
 
