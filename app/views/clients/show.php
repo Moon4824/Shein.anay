@@ -1,31 +1,86 @@
 <?php include __DIR__ . '/../partials/header.php'; ?>
+
+<?php $crumbs = [
+    ['label' => 'Accueil', 'url' => '/'],
+    ['label' => 'Clients', 'url' => '/clients'],
+    ['label' => $client['prenom'] . ' ' . $client['nom']],
+]; ?>
+<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
+
 <main>
-    <?php $crumbs = [
-        ['label' => 'Accueil', 'url' => '/'],
-        ['label' => 'Clients', 'url' => '/clients'],
-        ['label' => $client['prenom'] . ' ' . $client['nom']],
-    ]; ?>
-    <?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
+    <div class="page-header">
+        <h1 class="page-title"><?= e($client['prenom'] . ' ' . $client['nom']) ?></h1>
+        <div class="page-actions">
+            <a class="btn btn-ghost" href="/clients">← Retour</a>
+            <a class="btn btn-secondary" href="/clients/<?= (int) $client['id'] ?>/edit">Modifier</a>
+            <a class="btn btn-danger" href="/clients/<?= (int) $client['id'] ?>/delete">Supprimer</a>
+        </div>
+    </div>
 
-    <h1><?= e($client['prenom'] . ' ' . $client['nom']) ?></h1>
-    <dl>
-        <dt>Email</dt><dd><?= e($client['email']) ?></dd>
-        <dt>Ajouté le</dt><dd><?= e($client['date_ajout']) ?></dd>
-    </dl>
+    <div class="detail-grid">
+        <div class="card">
+            <h2>Informations du client</h2>
+            <dl>
+                <div class="detail-item">
+                    <dt class="k">Nom complet</dt>
+                    <dd class="v"><?= e($client['prenom'] . ' ' . $client['nom']) ?></dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="k">Email</dt>
+                    <dd class="v"><?= e($client['email']) ?></dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="k">Ajouté le</dt>
+                    <dd class="v"><?= e($client['date_ajout']) ?></dd>
+                </div>
+            </dl>
 
-    <p>
-        <a class="button" href="/clients/<?= (int) $client['id'] ?>/edit">Modifier</a>
-        <a class="button button--danger" href="/clients/<?= (int) $client['id'] ?>/delete">Supprimer</a>
-    </p>
+            <h2>Commandes</h2>
+            <?php if ($orders === []): ?>
+                <p role="status">Aucune commande pour ce client.</p>
+            <?php else: ?>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N° commande</th>
+                                <th>Montant</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($orders as $order): ?>
+                            <tr>
+                                <td>#<?= e((string) $order['id']) ?></td>
+                                <td><?= e((string) $order['montant']) ?> €</td>
+                                <td><?= e((string) $order['date']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
 
-    <h2>Commandes</h2>
-    <?php if ($orders === []): ?>
-        <p role="status">Aucune commande pour ce client.</p>
-    <?php else: ?>
-        <ul><?php foreach ($orders as $order): ?>
-            <li>#<?= e($order['id']) ?> — <?= e($order['montant']) ?> € — <?= e($order['date']) ?></li>
-        <?php endforeach; ?></ul>
-    <?php endif; ?>
-    <a href="/clients">Retour à la liste</a>
+        <div>
+            <div class="card">
+                <h2>Actions</h2>
+                <div class="stack">
+                    <a class="btn btn-secondary" href="/clients/<?= (int) $client['id'] ?>/edit">Modifier le client</a>
+                    <a class="btn btn-danger" href="/clients/<?= (int) $client['id'] ?>/delete">Désactiver le client</a>
+                    <a class="btn btn-ghost" href="/clients">Retour à la liste</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Récapitulatif</h2>
+                <div class="detail-item">
+                    <div class="k">Nombre de commandes</div>
+                    <div class="v"><?= count($orders) ?></div>
+                </div>
+            </div>
+        </div>
+    </div>
 </main>
+
 <?php include __DIR__ . '/../partials/footer.php'; ?>
