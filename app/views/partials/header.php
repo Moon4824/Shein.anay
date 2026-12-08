@@ -43,7 +43,7 @@ if ($user !== null) {
     <?php if ($user !== null): ?>
         <div class="user-zone">
             <span class="badge <?= is_admin() ? 'badge-admin' : 'badge-user' ?>">
-                <?= e($_SESSION['user_role'] ?? 'Utilisateur') ?>
+                <?= e($_SESSION['user']['role']) ?>
             </span>
             <span class="avatar" aria-hidden="true"><?= e($initials) ?></span>
             <span class="user-name"><?= e($user['prenom'] . ' ' . $user['nom']) ?></span>
