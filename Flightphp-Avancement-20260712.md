@@ -21,17 +21,17 @@
 
 ## Vue d'ensemble
 
-| # | Étape                                                | Statut   | Date de fin |
-| - | ----------------------------------------------------- | -------- | ----------- |
-| 1 | Organisation du binôme                               | Termine  | 08-12-26    |
-| 2 | Environnement installé                               | Termine  | 08-12-26    |
-| 3 | Premier « Hello » avec Flight                       | Termine  | 08-12-26    |
-| 4 | Cahier des charges lu et note de recherche commencée | Termine  | 08-12-26    |
-| 5 | Modèle de données et base SQLite                    | Termine  | 08-12-26    |
-| 6 | Première entité de bout en bout (clients)           | Termine  | 08-12-26    |
-| 7 | Authentification et rôles                            | Termine  | 08-12-26    |
-| 8 | Maquettes et retours visuels                          | Termine  | 08-12-26    |
-| 9 | Jalon de fin de séance                               | En cours | …          |
+| # | Étape                                                | Statut  | Date de fin |
+| - | ----------------------------------------------------- | ------- | ----------- |
+| 1 | Organisation du binôme                               | Termine | 08-12-26    |
+| 2 | Environnement installé                               | Termine | 08-12-26    |
+| 3 | Premier « Hello » avec Flight                       | Termine | 08-12-26    |
+| 4 | Cahier des charges lu et note de recherche commencée | Termine | 08-12-26    |
+| 5 | Modèle de données et base SQLite                    | Termine | 08-12-26    |
+| 6 | Première entité de bout en bout (clients)           | Termine | 08-12-26    |
+| 7 | Authentification et rôles                            | Termine | 08-12-26    |
+| 8 | Maquettes et retours visuels                          | Termine | 08-12-26    |
+| 9 | Jalon de fin de séance                               | Termine | 08-12-26    |
 
 ---
 
@@ -255,17 +255,33 @@ Une ligne par séance de travail. Les durées sont estimées à partir des horai
 | Membre 1 — Iantra16 (ETU003970) | Organisation du binôme et règles de travail (branches, messages de commit), environnement PHP/Composer/`pdo_sqlite`, lecture du cahier des charges et rédaction de la note de recherche (18 pistes, droits par rôle). Première route « Hello » avec Flight. **Étape 6 complète** (`1b2d28d`, `896e1a5`, `0d1f073`, `2f3fce0`, `378d71a`, `d04473b`) : CRUD clients, pagination, tri ASC/DESC, recherche, page 404, validation serveur, suppression logique, CSRF et jeton anti double envoi. **Étape 8** (`ab894bf`, `c6bce6f`) : maquettes, template, palette CSS, fil d'Ariane, cartes, tableaux, pagination et composants.                                                     |
 | Membre 2 — Moon4824 (ETU003967) | Initialisation du dépôt, `.gitignore` et squelette (`ddd826a`). **Étape 5** (`16b64f3`, `a7dec4e`) : schéma SQL, base SQLite, `seed.sql`, connexion PDO, audit des contraintes, correction du `PRAGMA foreign_keys` sur la connexion et documentation du schéma dans le `README`. **Étape 7** (`0217688`, `b851aae`) : inscription, connexion avec mot de passe haché, déconnexion, session PHP, `AuthMiddleware` / `RoleMiddleware` / `AdminMiddleware`, page 403, fonctions de rôle `is_admin()` et tests de sécurité. Suivi d'avancement (`TODO.md`, MD), corrections du header et de la navigation (`89cfdfb`), script `db:init` et `README` final en cours. |
 
-
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :**
 
-**Difficultés principales du projet :**  jeton et token , 
+- Mise en place d’un CRUD clients complet de bout en bout (liste paginée, recherche, tri asc/desc, détail, création, modification, suppression logique) avec une page 404 quand l’identifiant n’existe pas.
+- Organisation claire du code en MVC (routes → contrôleur → modèle → vues) avec validation côté serveur, messages flash et redirection après envoi (PRG).
+- Base SQLite reproductible (`schema.sql`, `seed.sql`, script `db:init`) et connexion PDO fonctionnelle.
+- Interface harmonisée à partir d’une maquette (palette, cartes, tableaux, formulaires, états vide/erreur/succès).
 
-	
+**Difficultés principales du projet :**
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+- Mise en place des bases de sécurité : requêtes préparées, échappement HTML (`e()`), mots de passe hachés, jetons CSRF, contrôle d’accès.
+- Comprendre la différence entre le **jeton CSRF** (empêche l’envoi d’un formulaire depuis un autre site) et le **jeton anti double envoi** (évite qu’un même formulaire soit soumis deux fois). Il a fallu décider où les stocker en session, quand les vérifier et quand les régénérer.
+- Gérer les cas limites autour des formulaires : réafficher les valeurs saisies en cas d’erreur, afficher un message par champ, et éviter les doublons après un rafraîchissement (PRG).
 
-**Points à reprendre avec l'enseignant :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :**
+
+- Une route associe une URL et une méthode HTTP (GET/POST) à une action du contrôleur ; le contrôleur lit la requête, appelle le modèle, puis affiche une vue ou redirige.
+- Les données viennent du client (paramètres GET dans l’URL, champs POST du formulaire) : elles doivent toujours être validées côté serveur, sans faire confiance au HTML.
+- L’accès à la base se fait avec PDO et des requêtes préparées (paramètres nommés) pour éviter les injections SQL ; la base SQLite peut être recréée avec les scripts Composer/`db:init`.
+- Les middlewares permettent de filtrer les requêtes avant le contrôleur (sécurité/headers, CSRF, vérification de connexion, contrôle du rôle administrateur) pour protéger les routes.
+
+**Points à reprendre avec l'enseignant :**
+
+- La bonne stratégie pour les jetons : différence d’usage CSRF vs anti double soumission, durée de vie, rotation, et cas où le formulaire est réaffiché.
+- La différence entre contrôle d’accès par **rôle** (middleware) et contrôle par **propriété** de la donnée (un utilisateur ne peut agir que sur ses propres ressources).
+- Les bonnes pratiques pour tester une application web (tests manuels structurés, et éventuellement tests automatisés avec FlightPHP/PDO).
+- La gestion des erreurs SQL en production (messages utilisateurs vs logs) et le choix suppression logique / suppression physique selon les contraintes.
