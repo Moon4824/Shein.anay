@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Commandes — shein.anay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">shein<span>.anay</span></div>
+    <nav class="main-menu">
+      <a href="dashboard.html">Tableau de bord</a>
+      <a href="liste.html" class="active">Commandes</a>
+      <a href="detail.html">Détail</a>
+      <a href="formulaire.html">Formulaire</a>
+      <a href="parametres.html">Paramètres</a>
+    </nav>
+    <div class="user-zone">
+      <span class="badge badge-admin">Admin</span>
+      <div class="avatar">SA</div>
+      <a href="login.html" style="color:var(--creme);text-decoration:none;">Déconnexion</a>
+    </div>
+  </header>
+
+  <div class="breadcrumb"><a href="dashboard.html">Accueil</a> › Commandes</div>
+
+  <main>
+    <h1 class="page-title">Commandes</h1>
+
+    <div class="alert alert-success">Filtre sauvegardé : statut « En cours » — <a href="#" style="color:inherit;font-weight:700;">Réinitialiser</a></div>
+
+    <div class="card">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div class="form-group" style="flex:1;min-width:200px;margin:0;">
+          <label for="search">Recherche (client, n° commande)</label>
+          <input type="search" id="search" placeholder="Ex : CMD-1024 ou Marie Dupont">
+        </div>
+        <div class="form-group" style="min-width:160px;margin:0;">
+          <label for="statut">Statut</label>
+          <select id="statut">
+            <option>Tous</option>
+            <option>En cours</option>
+            <option>Expédiée</option>
+            <option>Livrée</option>
+            <option>Annulée</option>
+          </select>
+        </div>
+        <div class="form-group" style="min-width:160px;margin:0;">
+          <label for="periode">Période</label>
+          <select id="periode">
+            <option>30 derniers jours</option>
+            <option>7 derniers jours</option>
+            <option>Cette année</option>
+          </select>
+        </div>
+        <button class="btn btn-primary">Appliquer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>N° commande ▲</th>
+              <th>Client</th>
+              <th>Date</th>
+              <th>Montant</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CMD-1024</td><td>Marie Dupont</td><td>10/06/2025</td><td>89,90 €</td>
+              <td><span class="badge badge-ok">Livrée</span></td>
+              <td class="actions">
+                <a href="detail.html" class="btn btn-ghost" style="padding:4px 10px;font-size:.8rem;">Voir</a>
+                <a href="formulaire.html" class="btn btn-secondary" style="padding:4px 10px;font-size:.8rem;">Éditer</a>
+              </td>
+            </tr>
+            <tr>
+              <td>CMD-1025</td><td>Thomas Martin</td><td>11/06/2025</td><td>45,00 €</td>
+              <td><span class="badge badge-user">En cours</span></td>
+              <td class="actions">
+                <a href="detail.html" class="btn btn-ghost" style="padding:4px 10px;font-size:.8rem;">Voir</a>
+                <a href="formulaire.html" class="btn btn-secondary" style="padding:4px 10px;font-size:.8rem;">Éditer</a>
+              </td>
+            </tr>
+            <tr>
+              <td>CMD-1026</td><td>Sophie Bernard</td><td>12/06/2025</td><td>120,50 €</td>
+              <td><span class="badge badge-ko">Annulée</span></td>
+              <td class="actions">
+                <a href="detail.html" class="btn btn-ghost" style="padding:4px 10px;font-size:.8rem;">Voir</a>
+                <a href="formulaire.html" class="btn btn-secondary" style="padding:4px 10px;font-size:.8rem;">Éditer</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <button>‹ Précédent</button>
+        <button class="active">1</button>
+        <button>2</button>
+        <button>3</button>
+        <button>Suivant ›</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">© 2025 shein.anay — Tous droits réservés</footer>
+</body>
+</html>

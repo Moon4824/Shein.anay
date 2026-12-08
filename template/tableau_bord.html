@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Tableau de bord — shein.anay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">shein<span>.anay</span></div>
+    <nav class="main-menu">
+      <a href="dashboard.html" class="active">Tableau de bord</a>
+      <a href="liste.html">Commandes</a>
+      <a href="detail.html">Détail</a>
+      <a href="formulaire.html">Formulaire</a>
+      <a href="parametres.html">Paramètres</a>
+    </nav>
+    <div class="user-zone">
+      <span class="badge badge-admin">Admin</span>
+      <div class="avatar">SA</div>
+      <a href="login.html" style="color:var(--creme);text-decoration:none;">Déconnexion</a>
+    </div>
+  </header>
+
+  <div class="breadcrumb"><a href="dashboard.html">Accueil</a> › Tableau de bord</div>
+
+  <main>
+    <h1 class="page-title">Tableau de bord</h1>
+
+    <div class="alert alert-info">
+      Données actualisées le <strong>12/06/2025 à 09:30</strong> — source : base shein.anay
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Chiffre d'affaires</div><div class="value">42 350 €</div><div class="trend">▲ +12 % ce mois</div></div>
+      <div class="kpi"><div class="label">Commandes</div><div class="value">318</div><div class="trend">▲ +8 % ce mois</div></div>
+      <div class="kpi"><div class="label">Clients actifs</div><div class="value">1 204</div><div class="trend">▲ +3 % ce mois</div></div>
+      <div class="kpi"><div class="label">Taux de retour</div><div class="value">2,4 %</div><div class="trend">▼ -0,5 pt</div></div>
+    </div>
+
+    <div class="card">
+      <h2 style="color:var(--bleu);margin-bottom:12px;font-size:1.1rem;">Évolution des ventes — 30 derniers jours</h2>
+      <div class="chart-placeholder">📈 Graphique (période sélectionnable)</div>
+    </div>
+
+    <div class="card">
+      <h2 style="color:var(--bleu);margin-bottom:12px;font-size:1.1rem;">Raccourcis</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="liste.html" class="btn btn-secondary">📦 Voir les commandes</a>
+        <a href="formulaire.html" class="btn btn-secondary">➕ Nouvelle commande</a>
+        <a href="parametres.html" class="btn btn-secondary">⚙️ Paramètres</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">© 2025 shein.anay — Tous droits réservés</footer>
+</body>
+</html>

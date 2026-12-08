@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Paramètres — shein.anay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">shein<span>.anay</span></div>
+    <nav class="main-menu">
+      <a href="dashboard.html">Tableau de bord</a>
+      <a href="liste.html">Commandes</a>
+      <a href="detail.html">Détail</a>
+      <a href="formulaire.html">Formulaire</a>
+      <a href="parametres.html" class="active">Paramètres</a>
+    </nav>
+    <div class="user-zone">
+      <span class="badge badge-admin">Admin</span>
+      <div class="avatar">SA</div>
+      <a href="login.html" style="color:var(--creme);text-decoration:none;">Déconnexion</a>
+    </div>
+  </header>
+
+  <div class="breadcrumb"><a href="dashboard.html">Accueil</a> › Paramètres</div>
+
+  <main>
+    <h1 class="page-title">Paramètres du compte</h1>
+
+    <div class="detail-grid">
+      <div class="card">
+        <h2 style="color:var(--bleu);font-size:1.1rem;margin-bottom:16px;">Profil</h2>
+        <div class="form-group">
+          <label>Nom complet</label>
+          <input type="text" value="Sophie Admin">
+        </div>
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" value="sophie@shein.anay">
+        </div>
+        <div class="form-group">
+          <label>Rôle</label>
+          <input type="text" value="Administrateur" disabled>
+          <div class="help-text">Le rôle ne peut être modifié que par un super-administrateur.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2 style="color:var(--bleu);font-size:1.1rem;margin-bottom:16px;">Sécurité</h2>
+          <div class="form-group">
+            <label>Ancien mot de passe</label>
+            <input type="password" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label>Nouveau mot de passe</label>
+            <input type="password" placeholder="••••••••">
+            <div class="help-text">8 caractères min., 1 majuscule, 1 chiffre.</div>
+          </div>
+          <button class="btn btn-primary">Mettre à jour</button>
+        </div>
+
+        <div class="card">
+          <h2 style="color:var(--bleu);font-size:1.1rem;margin-bottom:16px;">Préférences</h2>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <span>Notifications par e-mail</span>
+            <label class="switch"><input type="checkbox" checked><span class="slider"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+           

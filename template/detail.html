@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Détail commande — shein.anay</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">shein<span>.anay</span></div>
+    <nav class="main-menu">
+      <a href="dashboard.html">Tableau de bord</a>
+      <a href="liste.html" class="active">Commandes</a>
+      <a href="detail.html">Détail</a>
+      <a href="formulaire.html">Formulaire</a>
+      <a href="parametres.html">Paramètres</a>
+    </nav>
+    <div class="user-zone">
+      <span class="badge badge-admin">Admin</span>
+      <div class="avatar">SA</div>
+      <a href="login.html" style="color:var(--creme);text-decoration:none;">Déconnexion</a>
+    </div>
+  </header>
+
+  <div class="breadcrumb">
+    <a href="dashboard.html">Accueil</a> › <a href="liste.html">Commandes</a> › CMD-1024
+  </div>
+
+  <main>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h1 class="page-title" style="margin:0;">Commande CMD-1024</h1>
+      <div style="display:flex;gap:10px;">
+        <a href="liste.html" class="btn btn-ghost">← Retour</a>
+        <a href="formulaire.html" class="btn btn-secondary">Éditer</a>
+        <button class="btn btn-danger" onclick="if(confirm('Confirmer la suppression logique ?')) alert('Corbeille : restauration possible');">Supprimer</button>
+      </div>
+    </div>
+
+    <div class="detail-grid" style="margin-top:20px;">
+      <div class="card">
+        <h2 style="color:var(--bleu);font-size:1.1rem;margin-bottom:16px;">Informations principales</h2>
+        <div class="detail-item"><div class="k">Client</div><div class="v">Marie Dupont</div></div>
+        <div class="detail-item"><div class="k">Date de commande</div><div class="v">10/06/2025 14:32</div></div>
+        <div class="detail-item"><div class="k">Montant total</div><div class="v">89,90 €</div></div>
+        <div class="detail-item"><div class="k">Statut</div><div class="v"><span class="badge badge-ok">Livrée</span></div></div>
+
+        <h2 style="color:var(--bleu);font-size:1.1rem;margin:24px 0 12px;">Articles liés</h2>
+        <table>
+          <thead><tr><th>Produit</th><th>Qté</th><th>Prix unitaire</th></tr></thead>
+          <tbody>
+            <tr><td>Robe fleurie</td><td>1</td><td>49,90 €</td></tr>
+            <tr><td>Sac à main</td><td>2</td><td>20,00 €</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2 style="color:var(--bleu);font-size:1.1rem;margin-bottom:12px;">Historique</h2>
+          <div class="detail-item"><div class="k">12/06/2025 — 09:12</div><div class="v" style="font-weight:400;font-size:.9rem;">Statut passé à « Livrée » par admin</div></div>
+          <div class="detail-item"><div class="k">11/06/2025 — 16:40</div><div class="v" style="font-weight:400;font-size:.9rem;">Statut passé à « Expédiée »</div></div>
+          <div class="detail-item"><div class="k">10/06/2025 — 14:32</div><div class="v" style="font-weight:400;font-size:.9rem;">Commande créée</div></div>
+        </div>
+
+        <div class="card">
+          <h2 style="color:var(--bleu);font-size:1.1rem;margin-bottom:12px;">Actions</h2>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn btn-primary">Imprimer la facture</button>
+            <button class="btn btn-secondary">Dupliquer</button>
+            <a href="liste.html" class="btn btn-ghost">Retour à la liste</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">© 2025 shein.anay — Tous droits réservés</footer>
+</body>
+</html>
