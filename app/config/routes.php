@@ -7,6 +7,7 @@ use app\middlewares\AdminMiddleware;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\CsrfMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\middlewares\SessionGuard;
 use flight\Engine;
 use flight\net\Router;
 
@@ -14,6 +15,11 @@ use flight\net\Router;
 /** @var Engine $app */
 
 $security = [ SecurityHeadersMiddleware::class, CsrfMiddleware::class ];
+
+// Listes centralisées : toute route protégée passe par SessionGuard avant
+// AuthMiddleware, pour ne jamais utiliser un rôle périmé.
+$user  = array_merge($security, [ SessionGuard::class, AuthMiddleware::class ]);
+$admin = array_merge($user, [ AdminMiddleware::class ]);
 
 // Page 404 personnalisee (adresse inexistante).
 $app->map('notFound', function () use ($app) {
@@ -41,9 +47,9 @@ $router->group('', function (Router $router) {
     $router->post('/clients/@id',            [ClientController::class, 'update']);
     $router->get('/clients/@id/delete',      [ClientController::class, 'delete']);
     $router->post('/clients/@id/delete',     [ClientController::class, 'destroy']);
-}, array_merge($security, [ AuthMiddleware::class, AdminMiddleware::class ]));
+}, $admin);
 
 // --- Administration : controle des droits sur chaque route ---
 $router->group('/admin', function (Router $router) {
     $router->get('/users', [AdminController::class, 'index']);
-}, array_merge($security, [ AuthMiddleware::class, AdminMiddleware::class ]));
+}, $admin);

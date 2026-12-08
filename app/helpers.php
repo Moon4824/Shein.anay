@@ -75,6 +75,37 @@ function is_admin(): bool
 }
 
 /**
+ * Protection contre les tentatives de connexion repetees (5 essais / 15 min).
+ * Le compteur vit dans la session : acceptable pour le projet, mais contournable
+ * en supprimant le cookie (a documenter dans la note de recherche).
+ */
+function login_is_blocked(int $max = 5, int $window = 900): bool
+{
+    $failures = $_SESSION['login_failed'] ?? [];
+
+    $failures = array_values(array_filter(
+        $failures,
+        static fn (int $time): bool => time() - $time < $window
+    ));
+
+    $_SESSION['login_failed'] = $failures;
+
+    return count($failures) >= $max;
+}
+
+/** Enregistre un echec de connexion. */
+function login_record_failure(): void
+{
+    $_SESSION['login_failed'][] = time();
+}
+
+/** Appele apres une connexion reussie. */
+function login_clear_failures(): void
+{
+    unset($_SESSION['login_failed']);
+}
+
+/**
  * Jeton à usage unique anti double envoi.
  * Un jeton est généré à chaque affichage de formulaire et consommé au premier POST.
  * Le second clic (même formulaire, même jeton) est donc refusé.

@@ -11,9 +11,15 @@ class AuthController
     /** GET /login */
     public function showLogin(): void
     {
+        $this->renderLogin(null);
+    }
+
+    /** Rendu unique de la page de connexion (succès ou erreur). */
+    private function renderLogin(?string $error): void
+    {
         Flight::render('auth/login', [
             'title' => 'Connexion',
-            'error' => null,
+            'error' => $error,
         ]);
     }
 
@@ -22,23 +28,37 @@ class AuthController
     {
         // Pas de jeton anti double envoi ici : un echec de connexion doit pouvoir
         // etre retrie directement. Le jeton CSRF est verifie par le middleware.
-        $email    = input('email');
-        $password = (string) ($_POST['mot_de_passe'] ?? '');
-        $user     = AuthModel::findByEmail($email);
-
-        // Message identique dans tous les cas : pas d'enumeration des comptes.
-        if ($user === null
-            || !password_verify($password, (string) $user['mot_de_passe'])
-            || (int) $user['estvalid'] !== 1) {
-            $_SESSION['old'] = ['email' => $email];
-            set_flash('error', 'Identifiants invalides.');
-            Flight::render('auth/login', [
-                'title' => 'Connexion',
-                'error' => 'Identifiants invalides.',
-            ]);
+        if (login_is_blocked()) {
+            set_flash('error', 'Trop de tentatives. Réessayez dans quelques minutes.');
+            $this->renderLogin('Trop de tentatives. Réessayez dans quelques minutes.');
             return;
         }
 
+        $email    = input('email');
+        $password = (string) ($_POST['mot_de_passe'] ?? '');
+        $user     = AuthModel::findByEmail($email);
+        $hash     = $user === null ? '' : (string) $user['mot_de_passe'];
+
+        // Message identique dans tous les cas : pas d'enumeration des comptes.
+        if ($user === null
+            || !password_verify($password, $hash)
+            || (int) $user['estvalid'] !== 1) {
+            login_record_failure();
+            $_SESSION['old'] = ['email' => $email];
+            set_flash('error', 'Identifiants invalides.');
+            $this->renderLogin('Identifiants invalides.');
+            return;
+        }
+
+        // Si l'algorithme par defaut de PHP a change, on met a jour le hash.
+        if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
+            AuthModel::updatePassword(
+                (int) $user['id'],
+                password_hash($password, PASSWORD_DEFAULT)
+            );
+        }
+
+        login_clear_failures();
         session_regenerate_id(true); // evite la fixation de session
         $_SESSION['user'] = [
             'id'     => (int) $user['id'],
