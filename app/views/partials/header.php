@@ -16,8 +16,8 @@ $user  = $_SESSION['user'] ?? null;
     <a class="brand" href="/">Shein.anay</a>
     <nav>
         <?php if ($user !== null): ?>
-            <a href="/clients">Clients</a>
             <?php if (is_admin()): ?>
+                <a href="/clients">Clients</a>
                 <a href="/admin/users">Comptes et rôles</a>
             <?php endif; ?>
             <span class="user-identity"><?= e($user['prenom'] . ' ' . $user['nom']) ?></span>
