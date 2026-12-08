@@ -31,7 +31,7 @@ $router->group('', function (Router $router) use ($app) {
     $router->post('/logout',    [AuthController::class, 'logout']);
 }, $security);
 
-// --- Clients : acces reserve aux utilisateurs connectes ---
+// --- Gestion des clients : acces reserve aux administrateurs ---
 $router->group('', function (Router $router) {
     $router->get('/clients',                 [ClientController::class, 'index']);
     $router->get('/clients/create',          [ClientController::class, 'create']);
@@ -41,7 +41,7 @@ $router->group('', function (Router $router) {
     $router->post('/clients/@id',            [ClientController::class, 'update']);
     $router->get('/clients/@id/delete',      [ClientController::class, 'delete']);
     $router->post('/clients/@id/delete',     [ClientController::class, 'destroy']);
-}, array_merge($security, [ AuthMiddleware::class ]));
+}, array_merge($security, [ AuthMiddleware::class, AdminMiddleware::class ]));
 
 // --- Administration : controle des droits sur chaque route ---
 $router->group('/admin', function (Router $router) {
