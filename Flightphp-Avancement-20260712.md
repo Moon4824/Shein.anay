@@ -15,25 +15,23 @@
 | Nom du projet                               | Shein.anay                                                                      |
 | Adresse du dépôt Git                      | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git) |
 
-**Entités à prévoir :** User, Customer, Category, Product, Order, OrderLine. Une entité AuditLog (journal des actions) est possible en niveau avancé. Dans notre modèle, `user` joue aussi le rôle de client (pas d'entité `Customer` séparée).
-
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
 ---
 
 ## Vue d'ensemble
 
-| # | Étape                                                | Statut   | Date de fin      |
-| - | ----------------------------------------------------- | -------- | ---------------- |
-| 1 | Organisation du binôme                               | Terminé | 07-12-26         |
-| 2 | Environnement installé                               | Terminé | 07-12-26         |
-| 3 | Premier « Hello » avec Flight                       | Terminé | 07-12-26 (10min) |
-| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07-12-26 (1h)    |
-| 5 | Modèle de données et base SQLite                    | Terminé | 07-12-26         |
-| 6 | Première entité de bout en bout (clients)           | Terminé | 08-12-26         |
-| 7 | Authentification et rôles                            | Terminé  | 08-12-26         |
-| 8 | Maquettes et retours visuels                          | À faire | …               |
-| 9 | Jalon de fin de séance                               | À faire | …               |
+| # | Étape                                                | Statut   | Date de fin |
+| - | ----------------------------------------------------- | -------- | ----------- |
+| 1 | Organisation du binôme                               | Termine  | 08-12-26    |
+| 2 | Environnement installé                               | Termine  | 08-12-26    |
+| 3 | Premier « Hello » avec Flight                       | Termine  | 08-12-26    |
+| 4 | Cahier des charges lu et note de recherche commencée | Termine  | 08-12-26    |
+| 5 | Modèle de données et base SQLite                    | Termine  | 08-12-26    |
+| 6 | Première entité de bout en bout (clients)           | Termine  | 08-12-26    |
+| 7 | Authentification et rôles                            | Termine  | 08-12-26    |
+| 8 | Maquettes et retours visuels                          | Termine  | 08-12-26    |
+| 9 | Jalon de fin de séance                               | En cours | …          |
 
 ---
 
@@ -42,27 +40,35 @@
 - [X] Contexte et nom du projet choisis
 - [X] Dépôt Git partagé créé, les deux membres y ont accès
 - [X] `.gitignore` en place (au minimum `vendor/`)
-- [X] Règles de travail écrites (branches, messages de commit) : nom fonctionnalites, fait / wip
+- [X] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape : ...**
+**Répartition du travail pour cette étape :**
 
-1. Recherche
-2. Conception
+1. Recherche : ETU1 (Iantra16) a comparé les contextes possibles (vente en ligne,
+   papeterie, gargote) et vérifié leur faisabilité avec les entités du cahier des
+   charges ; ETU2 (Moon4824) a recherché des noms et des exemples d'applications
+   de vente en ligne, ce qui a conduit au nom « Shein.anay ».
+2. Conception : les deux ont validé le contexte, le nom et les règles de travail
+   (branches, messages de commit `nom fonctionnalité`, `fait` / `wip`) ; ETU2 a
+   créé le dépôt Git partagé et le `.gitignore` (`vendor/`) ; ETU2 a vérifié
+   l'accès des deux membres et testé le premier commit.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :**
+
+Aucune difficulté majeure ; le principal travail a été de se mettre d'accord sur le contexte et le nom.
 
 ---
 
 ## Étape 2 : Environnement
 
-- [X] PHP installé (version : 8.3.6 )
+- [X] PHP installé (version : 8.3.6)
 - [X] Composer installé (version : 2.7.1)
 - [X] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [X] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :**
 
-L'activation de l'extension , l'autre devaient chercher la ligne correspondant et la decomenter
+Aucune autre difficulté rencontrée
 
 ---
 
@@ -87,13 +93,15 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 
 **Droits par rôle :**
 
-| Action                            | Visiteur | Utilisateur | Gestionnaire | Administrateur |
-| --------------------------------- | -------- | ----------- | ------------ | -------------- |
-| consulter les listes des produits | oui      | oui         | oui          | oui            |
-| effectuer un achat                | non      | oui         | non          | non            |
-| nécessite une connexion          | non      | oui         | oui          | oui            |
-| ajout/modifie/supprimer produit   | non      | non         | oui          | oui            |
-| gérer les comptes et les rôles  | non      | non         | non          | oui            |
+| Action                                     | Visiteur | Utilisateur | Gestionnaire | Administrateur |
+| ------------------------------------------ | -------- | ----------- | ------------ | -------------- |
+| consulter la liste des produits            | oui      | oui         | oui          | oui            |
+| accéder à son espace (connexion requise) | non      | oui         | oui          | oui            |
+| effectuer un achat                         | non      | oui         | non          | non            |
+| ajouter/modifier/supprimer un produit      | non      | non         | oui          | oui            |
+| gérer les comptes et les rôles           | non      | non         | non          | oui            |
+
+> Le rôle **Utilisateur** est le rôle « client » : c'est lui qui passe les commandes. Les rôles **Gestionnaire** et **Administrateur** sont des comptes internes de gestion : ils ne passent pas de commande dans le cadre du projet, ce qui justifie le « non » pour l'achat.
 
 **Pistes de recherche traitées :**
 
@@ -118,6 +126,8 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 | Retour visuel et états   | États à dessiner pour un composant : par défaut, survol (hover), focus clavier visible, actif (pressé), désactivé, chargement, erreur, succès. Ils informent l'utilisateur de ce qui se passe (visibilité de l'état du système).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | [NN/g : 10 heuristiques](https://www.nngroup.com/articles/ten-usability-heuristics/) · [Material 3 : states](https://m3.material.io/foundations/interaction/states/overview)                                                                                                                                |
 | Prototyper et tester      | **Outils de maquette :** Figma, Penpot (open source), Balsamiq, ou croquis sur papier. **Test avec peu d'utilisateurs :** environ 5 personnes suffisent pour repérer la majorité des problèmes d'un test qualitatif (Nielsen : environ 85 %). On donne des scénarios concrets (« créez une commande »), on observe sans aider, on note les blocages, on corrige puis on refait un test.                                                                                                                                                                                                                                                                                                                                  | [NN/g : tester avec 5 utilisateurs](https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/)                                                                                                                                                                                               |
 
+---
+
 ## Étape 5 : Modèle de données et base SQLite
 
 - [X] Attributs, types, clés et contraintes définis pour chaque entité
@@ -139,7 +149,18 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 | `order`           | `id`; utilisateur, montant et date obligatoires; montant supérieur ou égal à zéro; date définie par défaut à la date courante; `client_id` référence `user.id`.  | Pas de suppression logique. La suppression physique entraîne celle des lignes associées (`CASCADE`).                                                                       |
 | `orderline`       | `id`; commande, produit, quantité et prix obligatoires; quantité supérieure à zéro; prix supérieur ou égal à zéro; références vers `order.id` et `product.id`. | Pas de suppression logique. Suppression physique en cascade avec la commande. Un produit référencé ne peut pas être supprimé (`RESTRICT`).                              |
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :**
+
+1. SQLite ignore les clés étrangères par défaut : les contraintes RESTRICT et
+   CASCADE du schéma ne s'appliquaient pas. Nous avons ajouté
+   PRAGMA foreign_keys = ON dans le callback de connexion PDO
+   (app/config/services.php) pour qu'il s'exécute à chaque connexion, et pas
+   seulement dans schema.sql.
+2. « order » est un mot réservé SQL : il a fallu écrire le nom de table entre
+   guillemets ("order") dans le schéma et dans les requêtes.
+3. Le cahier des charges prévoit des « commandes par statut » alors que la table
+   order n'a pas de colonne statut : nous avons décidé de ne pas modifier la base
+   maintenant, de garder l'indicateur et de prévoir l'ajout de la colonne plus tard.
 
 ---
 
@@ -147,37 +168,35 @@ Une requete passe d'abord par le navigateur qui est transmit dans le route, et l
 
 | Fonction                                               | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------ | ---- | -------- | ---------------------------------------- |
-| Liste                                                  | [x]  | 08-12-26 | ETU003970                                |
-| Pagination                                             | [x]  | 08-12-26 | ETU003970                                |
-| Détail                                                | [x]  | 08-12-26 | ETU003970                                |
-| Page 404 pour un identifiant inexistant                | [x]  | 08-12-26 | ETU003970                                |
-| Formulaire de création avec validation côté serveur | [x]  | 08-12-26 | ETU003970                                |
-| Modification                                           | [x]  | 08-12-26 | ETU003970                                |
-| Suppression avec confirmation                          | [x]  | 08-12-26 | ETU003970                                |
+| Liste                                                  | [x]  | 08-12-26 | ETU 1                                    |
+| Pagination                                             | [x]  | 08-12-26 | ETU 1                                    |
+| Détail                                                | [x]  | 08-12-26 | ETU 1                                    |
+| Page 404 pour un identifiant inexistant                | [x]  | 08-12-26 | ETU 1                                    |
+| Formulaire de création avec validation côté serveur | [x]  | 08-12-26 | ETU 1                                    |
+| Modification                                           | [x]  | 08-12-26 | ETU 1                                    |
+| Suppression avec confirmation                          | [x]  | 08-12-26 | ETU 1                                    |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-Le code suit une organisation MVC stricte : `app/config/routes.php` associe une URL et une méthode HTTP à une méthode de contrôleur, `ClientController` orchestre la validation et les redirections, `UserModel` centralise toutes les requêtes SQL, et les vues `app/views/clients/*` ne font qu'afficher. Le chargeur automatique de Flight évite tout `require`. Toute sortie HTML passe par `e()` (`htmlspecialchars`) pour éviter les injections.
-
-La gestion des erreurs est séparée : un identifiant ou une adresse inexistante renvoie une page 404 personnalisée avec le code HTTP 404 ; les erreurs techniques (SQL, exceptions) restent dans Tracy (`app/log/`) et ne sont jamais affichées à l'écran. Les messages utilisateur passent par des messages flash en session, affichés une seule fois avec `role="status"` / `role="alert"` et une icône (pas la couleur seule).
-
-La validation est exclusivement côté serveur : longueurs du nom et du prénom, format de l'e-mail, unicité de l'e-mail (en excluant l'enregistrement courant en modification) et mot de passe d'au moins 8 caractères haché avec `password_hash()`. En cas d'erreur, le formulaire est réaffiché avec la saisie conservée (`$_SESSION['old']`) et un message par champ.
-
-Côté sécurité : le tri est limité à une liste blanche (`SORTABLE`), les identifiants sont castés en `int`, `role_id` et `estvalid` ne viennent jamais du formulaire (rôle « Utilisateur » lu en base, `estvalid = 1`), et la suppression est logique (`estvalid = 0`) pour conserver l'historique des commandes. Chaque formulaire porte un jeton CSRF roté et un jeton caché à usage unique anti double envoi, en plus du motif Post/Redirect/Get et de la désactivation du bouton.
-
-La liste est paginée en SQL (`LIMIT`/`OFFSET` + `COUNT(*)`), la recherche et le tri se font en base, et l'état (`page`, `sort`, `q`) reste dans l'URL. La fiche client et ses commandes sont chargées en 2 requêtes pour éviter le N+1. L'accessibilité est prise en compte : échappement systématique, fil d'Ariane, `aria-sort` sur les colonnes triables, `aria-invalid` sur les champs en erreur et messages annoncés aux lecteurs d'écran.
+| Puce                          | Idée en une ligne                                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **Organisation (MVC)**  | routes → contrôleur → modèle → vues, pas de `require`, `e()` échappe le HTML                                  |
+| **Gestion des erreurs** | 404 pour un id/URL inexistant, erreurs techniques dans Tracy, messages flash affichés une fois                         |
+| **Validation**          | uniquement côté serveur, formulaire réaffiché avec les valeurs saisies                                              |
+| **Sécurité**          | liste blanche de tri, `int`, `role_id`/`estvalid` hors formulaire, suppression logique, CSRF + jeton unique + PRG |
+| **Liste et détail**    | pagination/recherche/tri en SQL, état dans l'URL, 2 requêtes, accessibilité                                          |
 
 ---
 
 ## Étape 7 : Authentification et rôles
 
-| Fonction                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Inscription                           | [x]  | 08-12-26 | …                                     |
-| Connexion avec mot de passe haché    | [x]  | 08-12-26 | …                                     |
-| Déconnexion                          | [x]  | 08-12-26 | …                                     |
-| Protection des pages selon le rôle   | [x]  | 08-12-26 | …                                     |
-| Contrôle des droits sur chaque route | [x]  | 08-12-26 | …                                     |
+| Fonction                              | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Inscription                           | [x]  | 08-12-26 | ETU 2                                    |
+| Connexion avec mot de passe haché    | [x]  | 08-12-26 | ETU 2                                    |
+| Déconnexion                          | [x]  | 08-12-26 | ETU 2                                    |
+| Protection des pages selon le rôle   | [x]  | 08-12-26 | ETU 2                                    |
+| Contrôle des droits sur chaque route | [x]  | 08-12-26 | ETU 2                                    |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
@@ -193,12 +212,16 @@ Un quatrième essai avec des identifiants inexistants affiche « Identifiants in
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [X] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [X] Messages de succès et d'erreur présents
+- [X] État « liste vide » présent
+- [X] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :**
+
+- Palette : bleu #0d3b66, crème #faf0ca, jaune #f4d35e (variables CSS)
+- Structure : topbar, fil d’Ariane, cartes, boutons, tableaux, badges, alertes, pagination, footer
+- Composants adaptés au projet : formulaires, messages flash, états vides, détail client, auth, pages d’erreur
 
 ---
 
@@ -209,7 +232,7 @@ Un quatrième essai avec des identifiants inexistants affiche « Identifiants in
 - [ ] Base SQLite créée par script
 - [ ] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : …** 
 
 ---
 
@@ -217,9 +240,9 @@ Un quatrième essai avec des identifiants inexistants affiche « Identifiants in
 
 Une ligne par séance de travail.
 
-| Date     | Durée | Réalisé                                                                                                                                               | Reste à faire                        | Blocages |
-| -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------- |
-| 08-12-26 | —     | Étape 6 : CRUD clients (liste paginée avec tri/recherche, détail + commandes, 404, création, modification, suppression logique) et feuille de style | Étape 7 : authentification et rôles | —       |
+| Date | Durée | Réalisé | Reste à faire | Blocages |
+| ---- | ------ | --------- | -------------- | -------- |
+| …   | …     | …        | …             | …       |
 
 ---
 
