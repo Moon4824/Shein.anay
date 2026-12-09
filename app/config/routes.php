@@ -3,9 +3,11 @@
 use app\controllers\AdminController;
 use app\controllers\AuthController;
 use app\controllers\ClientController;
+use app\controllers\ProductController;
 use app\middlewares\AdminMiddleware;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\CsrfMiddleware;
+use app\middlewares\GestionnaireMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\SessionGuard;
 use flight\Engine;
@@ -18,8 +20,9 @@ $security = [ SecurityHeadersMiddleware::class, CsrfMiddleware::class ];
 
 // Listes centralisées : toute route protégée passe par SessionGuard avant
 // AuthMiddleware, pour ne jamais utiliser un rôle périmé.
-$user  = array_merge($security, [ SessionGuard::class, AuthMiddleware::class ]);
-$admin = array_merge($user, [ AdminMiddleware::class ]);
+$user     = array_merge($security, [ SessionGuard::class, AuthMiddleware::class ]);
+$manager  = array_merge($user, [ GestionnaireMiddleware::class ]);
+$admin    = array_merge($user, [ AdminMiddleware::class ]);
 
 // Page 404 personnalisee (adresse inexistante).
 $app->map('notFound', function () use ($app) {
@@ -53,3 +56,22 @@ $router->group('', function (Router $router) {
 $router->group('/admin', function (Router $router) {
     $router->get('/users', [AdminController::class, 'index']);
 }, $admin);
+
+// --- Produits : écriture réservée aux gestionnaires et administrateurs ---
+// Les routes spécifiques sont enregistrées avant /products/@id pour ne pas être
+// confondues avec un identifiant.
+$router->group('', function (Router $router) {
+    $router->get('/products/create',          [ProductController::class, 'create']);
+    $router->post('/products',                [ProductController::class, 'store']);
+    $router->get('/products/@id/edit',        [ProductController::class, 'edit']);
+    $router->post('/products/@id',            [ProductController::class, 'update']);
+    $router->get('/products/@id/delete',      [ProductController::class, 'delete']);
+    $router->post('/products/@id/delete',     [ProductController::class, 'destroy']);
+    $router->post('/products/@id/restore',    [ProductController::class, 'restore']);
+}, $manager);
+
+// --- Produits : lecture pour tout utilisateur connecté ---
+$router->group('', function (Router $router) {
+    $router->get('/products',                 [ProductController::class, 'index']);
+    $router->get('/products/@id',             [ProductController::class, 'show']);
+}, $user);

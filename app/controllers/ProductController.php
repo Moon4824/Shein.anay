@@ -1,0 +1,255 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\CategoryModel;
+use app\models\ProductModel;
+use Flight;
+
+class ProductController
+{
+    private function notFound(): void
+    {
+        Flight::response()->status(404);
+        Flight::render('errors/404');
+    }
+
+    /** GET /products */
+    public function index(): void
+    {
+        $query = Flight::request()->query;
+        $page  = max(1, (int) ($query['page'] ?? 1));
+        $sort  = ProductModel::normalizeSort((string) ($query['sort'] ?? 'nom'));
+        $dir   = ProductModel::normalizeDir((string) ($query['dir'] ?? 'asc'));
+
+        $total    = ProductModel::count();
+        $pages    = max(1, (int) ceil($total / ProductModel::perPage()));
+        $page     = min($page, $pages);
+        $products = ProductModel::paginate($page, $sort, $dir);
+
+        Flight::render('products/index', [
+            'title'    => 'Produits',
+            'products' => $products,
+            'page'     => $page,
+            'pages'    => $pages,
+            'sort'     => $sort,
+            'dir'      => $dir,
+        ]);
+    }
+
+    /** GET /products/{id} */
+    public function show(int $id): void
+    {
+        if ($id <= 0) { $this->notFound(); return; }
+
+        $product = ProductModel::withCategory($id);
+        if ($product === null) { $this->notFound(); return; }
+
+        Flight::render('products/show', [
+            'title'   => $product['nom'],
+            'product' => $product,
+            'images'  => ProductModel::imagesOf($id),
+            'history' => is_gestionnaire() ? ProductModel::historiquePrix($id) : [],
+            'canEdit' => is_gestionnaire(),
+        ]);
+    }
+
+    /** GET /products/create */
+    public function create(): void
+    {
+        Flight::render('products/form', [
+            'title'      => 'Nouveau produit',
+            'product'    => null,
+            'images'     => [],
+            'categories' => CategoryModel::all(),
+            'errors'     => [],
+            'action'     => '/products',
+        ]);
+    }
+
+    /** POST /products */
+    public function store(): void
+    {
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Formulaire déjà envoyé. Aucune création supplémentaire.');
+            Flight::redirect('/products');
+            return;
+        }
+
+        [$data, $errors] = $this->validate($_POST);
+
+        if ($errors !== []) {
+            $_SESSION['old'] = $data;
+            set_flash('error', 'Corrigez les champs indiqués.');
+            Flight::render('products/form', [
+                'title'      => 'Nouveau produit',
+                'product'    => null,
+                'images'     => $data['images'],
+                'categories' => CategoryModel::all(),
+                'errors'     => $errors,
+                'action'     => '/products',
+            ]);
+            return;
+        }
+
+        $id = ProductModel::create($data);
+        $this->saveImages($id, $data['images']);
+
+        unset($_SESSION['old']);
+        set_flash('success', 'Produit créé.');
+        Flight::redirect('/products/' . $id);
+    }
+
+    /** GET /products/{id}/edit */
+    public function edit(int $id): void
+    {
+        $product = $id > 0 ? ProductModel::withCategory($id) : null;
+        if ($product === null) { $this->notFound(); return; }
+
+        Flight::render('products/form', [
+            'title'      => 'Modifier le produit',
+            'product'    => $product,
+            'images'     => ProductModel::imagesOf($id),
+            'categories' => CategoryModel::all(),
+            'errors'     => [],
+            'action'     => '/products/' . $id,
+        ]);
+    }
+
+    /** POST /products/{id} */
+    public function update(int $id): void
+    {
+        if ($id <= 0 || ProductModel::find($id) === null) { $this->notFound(); return; }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Formulaire déjà envoyé. Aucune modification supplémentaire.');
+            Flight::redirect('/products/' . $id);
+            return;
+        }
+
+        [$data, $errors] = $this->validate($_POST);
+
+        if ($errors !== []) {
+            $_SESSION['old'] = $data;
+            set_flash('error', 'Corrigez les champs indiqués.');
+            Flight::render('products/form', [
+                'title'      => 'Modifier le produit',
+                'product'    => ProductModel::withCategory($id),
+                'images'     => $data['images'],
+                'categories' => CategoryModel::all(),
+                'errors'     => $errors,
+                'action'     => '/products/' . $id,
+            ]);
+            return;
+        }
+
+        ProductModel::update($id, $data);
+        $this->saveImages($id, $data['images']);
+
+        unset($_SESSION['old']);
+        set_flash('success', 'Produit modifié.');
+        Flight::redirect('/products/' . $id);
+    }
+
+    /** GET /products/{id}/delete : confirmation */
+    public function delete(int $id): void
+    {
+        $product = $id > 0 ? ProductModel::withCategory($id) : null;
+        if ($product === null) { $this->notFound(); return; }
+
+        Flight::render('products/delete', [
+            'title'   => 'Supprimer le produit',
+            'product' => $product,
+        ]);
+    }
+
+    /** POST /products/{id}/delete : suppression logique */
+    public function destroy(int $id): void
+    {
+        if ($id <= 0 || ProductModel::find($id) === null) { $this->notFound(); return; }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Suppression déjà effectuée. Aucune action supplémentaire.');
+            Flight::redirect('/products');
+            return;
+        }
+
+        ProductModel::softDelete($id);
+        set_flash('success', 'Produit supprimé (il reste dans l’historique).');
+        Flight::redirect('/products');
+    }
+
+    /** POST /products/{id}/restore */
+    public function restore(int $id): void
+    {
+        if ($id <= 0 || ProductModel::find($id, true) === null) { $this->notFound(); return; }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Action déjà effectuée.');
+            Flight::redirect('/products');
+            return;
+        }
+
+        ProductModel::restore($id);
+        set_flash('success', 'Produit restauré.');
+        Flight::redirect('/products');
+    }
+
+    /** Validation serveur + nettoyage des liens d'images. */
+    private function validate(array $post): array
+    {
+        $data = [
+            'nom'          => input('nom'),
+            'prix_unit'    => input('prix_unit'),
+            'stock'        => input('stock'),
+            'description'  => input('description'),
+            'categorie_id' => input('categorie_id'),
+            'images'       => $post['images'] ?? [],
+        ];
+        $errors = [];
+
+        if (mb_strlen($data['nom']) < 2 || mb_strlen($data['nom']) > 100) {
+            $errors['nom'] = 'Le nom doit faire entre 2 et 100 caractères.';
+        }
+        if (!is_numeric($data['prix_unit']) || (float) $data['prix_unit'] < 0) {
+            $errors['prix_unit'] = 'Le prix doit être un nombre positif ou nul.';
+        }
+        if (ctype_digit((string) $data['stock']) === false || (int) $data['stock'] < 0) {
+            $errors['stock'] = 'Le stock doit être un entier positif ou nul.';
+        }
+        if (CategoryModel::find((int) $data['categorie_id']) === null) {
+            $errors['categorie_id'] = 'Choisissez une catégorie existante.';
+        }
+
+        $images = [];
+        foreach ((array) $data['images'] as $lien) {
+            $lien = trim((string) $lien);
+            if ($lien === '') {
+                continue; // champ vide : l'image est supprimée
+            }
+            if (filter_var($lien, FILTER_VALIDATE_URL) === false) {
+                $errors['images'] = 'Chaque lien d’image doit être une URL valide.';
+                continue;
+            }
+            $images[] = $lien;
+        }
+        $data['images'] = $images;
+
+        return [$data, $errors];
+    }
+
+    /** Remplace les images du produit par celles envoyées dans le formulaire. */
+    private function saveImages(int $productId, array $images): void
+    {
+        $db = Flight::db();
+        $db->runQuery('DELETE FROM image_produit WHERE product_id = :id', ['id' => $productId]);
+
+        $rang = 1;
+        foreach ($images as $lien) {
+            $db->runQuery(
+                'INSERT INTO image_produit (product_id, lien, rang) VALUES (:id, :lien, :rang)',
+                ['id' => $productId, 'lien' => $lien, 'rang' => $rang++]
+            );
+        }
+    }
+}
