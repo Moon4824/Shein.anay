@@ -44,12 +44,26 @@ CREATE TABLE product (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     nom          TEXT NOT NULL,
     prix_unit    REAL NOT NULL CHECK (prix_unit >= 0),
-    description       TEXT,
-    url_image    TEXT,
+    description  TEXT,
+    stock        INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     categorie_id INTEGER NOT NULL,
+    deleted_at   DATETIME NULL,
     FOREIGN KEY (categorie_id) REFERENCES categorie(id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
+);
+
+-- =====================================================
+-- Table : image_produit
+-- =====================================================
+CREATE TABLE image_produit (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL,
+    lien       TEXT NOT NULL,
+    rang       INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY (product_id) REFERENCES product(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
 );
 
 -- =====================================================

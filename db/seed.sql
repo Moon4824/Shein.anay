@@ -34,19 +34,41 @@ INSERT OR IGNORE INTO categorie (id, nom) VALUES
     (2, 'Hauts'),
     (3, 'Accessoires');
 
+-- Le produit 5 est supprimé logiquement (deleted_at) pour tester la corbeille.
 INSERT OR IGNORE INTO product
-    (id, nom, prix_unit, description, url_image, categorie_id)
+    (id, nom, prix_unit, description, stock, categorie_id, deleted_at)
 VALUES
-    (1, 'Robe fluide', 29.90, 'Robe legere pour la saison estivale.', 'https://placehold.co/600x800?text=Robe', 1),
-    (2, 'T-shirt coton', 14.50, 'T-shirt basique en coton.', 'https://placehold.co/600x800?text=T-shirt', 2),
-    (3, 'Sac a main', 24.00, 'Sac a main compact pour tous les jours.', 'https://placehold.co/600x800?text=Sac', 3),
-    (4, 'Chemise oversize', 32.00, 'Chemise ample a manches longues.', 'https://placehold.co/600x800?text=Chemise', 2),
-    (5, 'Jupe plisee', 27.50, 'Jupe plisee taille haute.', 'https://placehold.co/600x800?text=Jupe', 1);
+    (1, 'Robe fluide', 29.90, 'Robe legere pour la saison estivale.', 12, 1, NULL),
+    (2, 'T-shirt coton', 14.50, 'T-shirt basique en coton.', 30, 2, NULL),
+    (3, 'Sac a main', 24.00, 'Sac a main compact pour tous les jours.', 8, 3, NULL),
+    (4, 'Chemise oversize', 32.00, 'Chemise ample a manches longues.', 5, 2, NULL),
+    (5, 'Jupe plisee', 27.50, 'Jupe plisee taille haute.', 7, 1, '2026-11-30 09:00:00');
 
+INSERT OR IGNORE INTO image_produit (id, product_id, lien, rang) VALUES
+    (1, 1, 'https://placehold.co/600x800?text=Robe+1', 1),
+    (2, 1, 'https://placehold.co/600x800?text=Robe+2', 2),
+    (3, 1, 'https://placehold.co/600x800?text=Robe+3', 3),
+    (4, 2, 'https://placehold.co/600x800?text=Tshirt+1', 1),
+    (5, 2, 'https://placehold.co/600x800?text=Tshirt+2', 2),
+    (6, 3, 'https://placehold.co/600x800?text=Sac+1', 1),
+    (7, 3, 'https://placehold.co/600x800?text=Sac+2', 2),
+    (8, 3, 'https://placehold.co/600x800?text=Sac+3', 3),
+    (9, 4, 'https://placehold.co/600x800?text=Chemise+1', 1),
+    (10, 4, 'https://placehold.co/600x800?text=Chemise+2', 2),
+    (11, 5, 'https://placehold.co/600x800?text=Jupe+1', 1),
+    (12, 5, 'https://placehold.co/600x800?text=Jupe+2', 2);
+
+-- Une ligne « prix courant » (date_fin NULL) par produit, pour que update()
+-- puisse clore le prix en cours avant d'en insérer un nouveau.
 INSERT OR IGNORE INTO historique_prix (id, product_id, PU, date_fin) VALUES
     (1, 1, 34.90, '2026-10-31 23:59:59'),
     (2, 2, 16.00, '2026-11-15 23:59:59'),
-    (3, 3, 22.00, '2026-11-20 23:59:59');
+    (3, 3, 22.00, '2026-11-20 23:59:59'),
+    (4, 1, 29.90, NULL),
+    (5, 2, 14.50, NULL),
+    (6, 3, 24.00, NULL),
+    (7, 4, 32.00, NULL),
+    (8, 5, 27.50, NULL);
 
 INSERT INTO "order" (id, client_id, montant, "date") VALUES
     (1, 1, 44.40, '2026-12-01 10:30:00'),
