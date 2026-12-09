@@ -75,11 +75,11 @@ function is_admin(): bool
 }
 
 /**
- * Protection contre les tentatives de connexion repetees (5 essais / 15 min).
+ * Protection contre les tentatives de connexion repetees (5 essais / 1 min).
  * Le compteur vit dans la session : acceptable pour le projet, mais contournable
  * en supprimant le cookie (a documenter dans la note de recherche).
  */
-function login_is_blocked(int $max = 5, int $window = 900): bool
+function login_is_blocked(int $max = 5, int $window = 60): bool
 {
     $failures = $_SESSION['login_failed'] ?? [];
 
@@ -91,6 +91,24 @@ function login_is_blocked(int $max = 5, int $window = 900): bool
     $_SESSION['login_failed'] = $failures;
 
     return count($failures) >= $max;
+}
+
+/**
+ * Secondes restantes avant de pouvoir réessayer (0 si le blocage est levé).
+ * Le blocage porte sur le plus ancien essai encore dans la fenêtre de 1 min.
+ */
+function login_blocked_for(int $max = 5, int $window = 60): int
+{
+    $failures = array_values(array_filter(
+        $_SESSION['login_failed'] ?? [],
+        static fn (int $time): bool => time() - $time < $window
+    ));
+
+    if (count($failures) < $max) {
+        return 0;
+    }
+
+    return max(1, $window - (time() - min($failures)));
 }
 
 /** Enregistre un echec de connexion. */

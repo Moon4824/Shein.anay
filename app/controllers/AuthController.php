@@ -29,8 +29,10 @@ class AuthController
         // Pas de jeton anti double envoi ici : un echec de connexion doit pouvoir
         // etre retrie directement. Le jeton CSRF est verifie par le middleware.
         if (login_is_blocked()) {
-            set_flash('error', 'Trop de tentatives. Réessayez dans quelques minutes.');
-            $this->renderLogin('Trop de tentatives. Réessayez dans quelques minutes.');
+            $minutes = max(1, (int) ceil(login_blocked_for() / 60));
+            $message = 'Trop de tentatives, réessayez plus tard. Temps d’attente estimé : ' . $minutes . ' min.';
+            set_flash('error', $message);
+            $this->renderLogin($message);
             return;
         }
 
