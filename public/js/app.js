@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var input = document.createElement('input');
         input.type = 'url';
         input.name = 'images[]';
-        input.placeholder = 'https://exemple.com/image.jpg';
+        input.placeholder = '/assets/images/products/mon-image.svg';
         container.appendChild(input);
         input.focus();
     });

@@ -96,11 +96,11 @@ $selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string)
                 <label>Images (URL)</label>
                 <div id="images" class="stack">
                     <?php foreach ($imageValues as $lien): ?>
-                        <input type="url" name="images[]" value="<?= e($lien) ?>"
-                               placeholder="https://exemple.com/image.jpg">
+                        <input type="text" name="images[]" value="<?= e($lien) ?>"
+                               placeholder="/assets/images/products/robe-fluide-1.svg">
                     <?php endforeach; ?>
                 </div>
-                <p class="help-text">Laissez un champ vide pour supprimer l’image correspondante.</p>
+                <p class="help-text">Chemin local sous <code>/assets/images/products/</code> (fichier existant) ou URL complète. Laissez un champ vide pour supprimer l’image correspondante.</p>
                 <button type="button" class="btn btn-ghost" data-add-image data-target="images">+ Ajouter une image</button>
                 <?php if (isset($errors['images'])): ?>
                     <p class="error-text" role="alert"><?= e($errors['images']) ?></p>

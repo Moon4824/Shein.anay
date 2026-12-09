@@ -230,8 +230,11 @@ class ProductController
             if ($lien === '') {
                 continue; // champ vide : l'image est supprimée
             }
-            if (filter_var($lien, FILTER_VALIDATE_URL) === false) {
-                $errors['images'] = 'Chaque lien d’image doit être une URL valide.';
+            // Une URL complète ou un chemin local déjà présent dans public/assets/images/products/.
+            $local = preg_match('#^/assets/images/products/[A-Za-z0-9._-]+$#', $lien) === 1
+                && is_file(dirname(__DIR__, 2) . '/public' . $lien);
+            if (filter_var($lien, FILTER_VALIDATE_URL) === false && $local === false) {
+                $errors['images'] = 'Indiquez une URL valide ou un chemin local existant dans /assets/images/products/.';
                 continue;
             }
             $images[] = $lien;

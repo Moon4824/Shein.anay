@@ -44,19 +44,20 @@ VALUES
     (4, 'Chemise oversize', 32.00, 'Chemise ample a manches longues.', 5, 2, NULL),
     (5, 'Jupe plisee', 27.50, 'Jupe plisee taille haute.', 7, 1, '2026-11-30 09:00:00');
 
+-- Images locales servies par le serveur web depuis public/assets/images/products/.
 INSERT OR IGNORE INTO image_produit (id, product_id, lien, rang) VALUES
-    (1, 1, 'https://placehold.co/600x800?text=Robe+1', 1),
-    (2, 1, 'https://placehold.co/600x800?text=Robe+2', 2),
-    (3, 1, 'https://placehold.co/600x800?text=Robe+3', 3),
-    (4, 2, 'https://placehold.co/600x800?text=Tshirt+1', 1),
-    (5, 2, 'https://placehold.co/600x800?text=Tshirt+2', 2),
-    (6, 3, 'https://placehold.co/600x800?text=Sac+1', 1),
-    (7, 3, 'https://placehold.co/600x800?text=Sac+2', 2),
-    (8, 3, 'https://placehold.co/600x800?text=Sac+3', 3),
-    (9, 4, 'https://placehold.co/600x800?text=Chemise+1', 1),
-    (10, 4, 'https://placehold.co/600x800?text=Chemise+2', 2),
-    (11, 5, 'https://placehold.co/600x800?text=Jupe+1', 1),
-    (12, 5, 'https://placehold.co/600x800?text=Jupe+2', 2);
+    (1, 1, '/assets/images/products/robe-fluide-1.svg', 1),
+    (2, 1, '/assets/images/products/robe-fluide-2.svg', 2),
+    (3, 1, '/assets/images/products/robe-fluide-3.svg', 3),
+    (4, 2, '/assets/images/products/t-shirt-coton-1.svg', 1),
+    (5, 2, '/assets/images/products/t-shirt-coton-2.svg', 2),
+    (6, 3, '/assets/images/products/sac-a-main-1.svg', 1),
+    (7, 3, '/assets/images/products/sac-a-main-2.svg', 2),
+    (8, 3, '/assets/images/products/sac-a-main-3.svg', 3),
+    (9, 4, '/assets/images/products/chemise-oversize-1.svg', 1),
+    (10, 4, '/assets/images/products/chemise-oversize-2.svg', 2),
+    (11, 5, '/assets/images/products/jupe-plisee-1.svg', 1),
+    (12, 5, '/assets/images/products/jupe-plisee-2.svg', 2);
 
 -- Une ligne « prix courant » (date_fin NULL) par produit, pour que update()
 -- puisse clore le prix en cours avant d'en insérer un nouveau.
