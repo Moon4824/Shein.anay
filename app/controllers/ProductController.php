@@ -21,19 +21,22 @@ class ProductController
         $page  = max(1, (int) ($query['page'] ?? 1));
         $sort  = ProductModel::normalizeSort((string) ($query['sort'] ?? 'nom'));
         $dir   = ProductModel::normalizeDir((string) ($query['dir'] ?? 'asc'));
+        $cat   = max(0, (int) ($query['cat'] ?? 0));
 
-        $total    = ProductModel::count();
+        $total    = ProductModel::count($cat);
         $pages    = max(1, (int) ceil($total / ProductModel::perPage()));
         $page     = min($page, $pages);
-        $products = ProductModel::paginate($page, $sort, $dir);
+        $products = ProductModel::paginate($page, $sort, $dir, $cat);
 
         Flight::render('products/index', [
-            'title'    => 'Produits',
-            'products' => $products,
-            'page'     => $page,
-            'pages'    => $pages,
-            'sort'     => $sort,
-            'dir'      => $dir,
+            'title'      => 'Produits',
+            'products'   => $products,
+            'page'       => $page,
+            'pages'      => $pages,
+            'sort'       => $sort,
+            'dir'        => $dir,
+            'cat'        => $cat,
+            'categories' => CategoryModel::all(),
         ]);
     }
 
