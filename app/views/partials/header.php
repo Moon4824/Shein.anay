@@ -30,6 +30,9 @@ if ($user !== null) {
 
     <nav class="main-menu" aria-label="Navigation principale">
         <a href="/"<?= $isActive('/') ?>>Accueil</a>
+        <?php if ($user !== null): ?>
+            <a href="/products"<?= $isActive('/products') ?>>Produits</a>
+        <?php endif; ?>
         <?php if (is_admin()): ?>
         <a href="/clients"<?= $isActive('/clients') ?>>Clients</a>
             <a href="/admin/users"<?= $isActive('/admin') ?>>Administration</a>

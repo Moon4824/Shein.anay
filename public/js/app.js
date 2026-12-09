@@ -14,4 +14,23 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 0);
         });
     });
+
+    // Ajout de champs d'image dans le formulaire produit (amélioration progressive).
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-add-image]');
+        if (!button) {
+            return;
+        }
+        event.preventDefault();
+        var container = document.getElementById(button.getAttribute('data-target') || 'images');
+        if (!container) {
+            return;
+        }
+        var input = document.createElement('input');
+        input.type = 'url';
+        input.name = 'images[]';
+        input.placeholder = 'https://exemple.com/image.jpg';
+        container.appendChild(input);
+        input.focus();
+    });
 });
