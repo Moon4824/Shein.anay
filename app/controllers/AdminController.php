@@ -9,7 +9,7 @@ class AdminController
     /** GET /admin/users — page minimale reservee aux administrateurs. */
     public function index(): void
     {
-        Flight::render('admin/users', [
+        render('admin/users', [
             'title' => 'Comptes et rôles',
         ]);
     }

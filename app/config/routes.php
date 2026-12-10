@@ -28,9 +28,9 @@ $manager  = array_merge($user, [ GestionnaireMiddleware::class ]);
 $admin    = array_merge($user, [ AdminMiddleware::class ]);
 
 // Page 404 personnalisee (adresse inexistante).
-$app->map('notFound', function () use ($app) {
+$app->map('notFound', function () {
     Flight::response()->status(404);
-    $app->render('errors/404');
+    render('errors/404', ['title' => 'Page introuvable']);
 });
 
 // --- Routes publiques ---

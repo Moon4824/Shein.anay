@@ -10,7 +10,7 @@ class CartController
     /** GET /cart */
     public function index(): void
     {
-        Flight::render('cart/index', [
+        render('cart/index', [
             'title' => 'Mon panier',
             'items' => Cart::items(),
             'total' => Cart::total(),

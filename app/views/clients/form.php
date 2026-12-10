@@ -1,5 +1,3 @@
-<?php include __DIR__ . '/../partials/header.php'; ?>
-
 <?php $crumbs = $client === null
     ? [
         ['label' => 'Accueil', 'url' => '/products'],
@@ -82,4 +80,3 @@
     </div>
 </main>
 
-<?php include __DIR__ . '/../partials/footer.php'; ?>

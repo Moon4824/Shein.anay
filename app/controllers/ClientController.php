@@ -10,7 +10,7 @@ class ClientController
     private function notFound(): void
     {
         Flight::response()->status(404);
-        Flight::render('errors/404');
+        render('errors/404');
     }
 
     /** GET /clients */
@@ -27,7 +27,7 @@ class ClientController
         $page    = min($page, $pages);
         $clients = UserModel::paginate($page, $sort, $q, $dir);
 
-        Flight::render('clients/index', [
+        render('clients/index', [
             'title'   => 'Clients',
             'clients' => $clients,
             'page'    => $page,
@@ -46,7 +46,7 @@ class ClientController
         $client = UserModel::find($id);
         if ($client === null) { $this->notFound(); return; }
 
-        Flight::render('clients/show', [
+        render('clients/show', [
             'title'  => 'Fiche client',
             'client' => $client,
             'orders' => UserModel::ordersOf($id), // 2 requetes au total
@@ -56,7 +56,7 @@ class ClientController
     /** GET /clients/create */
     public function create(): void
     {
-        Flight::render('clients/form', [
+        render('clients/form', [
             'title'  => 'Nouveau client',
             'client' => null,
             'errors' => [],
@@ -79,7 +79,7 @@ class ClientController
         if ($errors !== []) {
             $_SESSION['old'] = $data;
             set_flash('error', 'Corrigez les champs indiqués.');
-            Flight::render('clients/form', [
+            render('clients/form', [
                 'title'  => 'Nouveau client',
                 'client' => null,
                 'errors' => $errors,
@@ -103,7 +103,7 @@ class ClientController
         $client = $id > 0 ? UserModel::find($id) : null;
         if ($client === null) { $this->notFound(); return; }
 
-        Flight::render('clients/form', [
+        render('clients/form', [
             'title'  => 'Modifier le client',
             'client' => $client,
             'errors' => [],
@@ -128,7 +128,7 @@ class ClientController
         if ($errors !== []) {
             $_SESSION['old'] = $data;
             set_flash('error', 'Corrigez les champs indiqués.');
-            Flight::render('clients/form', [
+            render('clients/form', [
                 'title'  => 'Modifier le client',
                 'client' => UserModel::find($id),
                 'errors' => $errors,
@@ -149,7 +149,7 @@ class ClientController
         $client = $id > 0 ? UserModel::find($id) : null;
         if ($client === null) { $this->notFound(); return; }
 
-        Flight::render('clients/delete', [
+        render('clients/delete', [
             'title'  => 'Supprimer le client',
             'client' => $client,
             'orders' => UserModel::ordersOf($id),

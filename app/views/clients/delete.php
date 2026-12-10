@@ -1,5 +1,3 @@
-<?php include __DIR__ . '/../partials/header.php'; ?>
-
 <?php $crumbs = [
     ['label' => 'Accueil', 'url' => '/products'],
     ['label' => 'Clients', 'url' => '/clients'],
@@ -40,4 +38,3 @@
     </div>
 </main>
 
-<?php include __DIR__ . '/../partials/footer.php'; ?>

@@ -18,7 +18,7 @@ class AuthController
     private function renderLogin(?string $error): void
     {
         $redirect = safe_redirect((string) (Flight::request()->query['redirect'] ?? $_POST['redirect'] ?? ''), '/products');
-        Flight::render('auth/login', [
+        render('auth/login', [
             'title'    => 'Connexion',
             'error'    => $error,
             'redirect' => $redirect,
@@ -102,7 +102,7 @@ class AuthController
     public function showRegister(): void
     {
         $redirect = safe_redirect((string) (Flight::request()->query['redirect'] ?? ''), '/products');
-        Flight::render('auth/register', [
+        render('auth/register', [
             'title'    => 'Inscription',
             'errors'   => [],
             'redirect' => $redirect,
@@ -139,7 +139,7 @@ class AuthController
         if ($errors !== []) {
             $_SESSION['old'] = $data;
             set_flash('error', 'Corrigez les champs indiqués.');
-            Flight::render('auth/register', [
+            render('auth/register', [
                 'title'  => 'Inscription',
                 'errors' => $errors,
             ]);

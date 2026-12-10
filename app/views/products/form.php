@@ -10,7 +10,6 @@ if ($imageValues === []) {
 }
 $selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string) $product['categorie_id']);
 ?>
-<?php include __DIR__ . '/../partials/header.php'; ?>
 
 <?php $crumbs = [
     ['label' => 'Accueil', 'url' => '/products'],
@@ -115,4 +114,3 @@ $selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string)
     </div>
 </main>
 
-<?php include __DIR__ . '/../partials/footer.php'; ?>

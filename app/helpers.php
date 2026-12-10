@@ -137,6 +137,13 @@ function safe_redirect(string $value, string $fallback = '/products'): string
     return $value;
 }
 
+/** Rend une vue dans le layout principal (header + contenu + footer). */
+function render(string $view, array $data = []): void
+{
+    $data['body'] = Flight::view()->fetch($view, $data);
+    Flight::render('layout', $data);
+}
+
 /** Petite icône SVG inline (pas d'emoji, pas de dépendance externe). */
 function icon(string $name, string $class = 'icon'): string
 {

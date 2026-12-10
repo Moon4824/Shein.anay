@@ -11,7 +11,7 @@ class ProductController
     private function notFound(): void
     {
         Flight::response()->status(404);
-        Flight::render('errors/404');
+        render('errors/404');
     }
 
     /** GET /products */
@@ -19,7 +19,7 @@ class ProductController
     {
         $params = $this->listParams();
 
-        Flight::render('products/index', $params + [
+        render('products/index', $params + [
             'title'      => 'Produits',
             'categories' => CategoryModel::all(),
         ]);
@@ -77,7 +77,7 @@ class ProductController
         $product = ProductModel::withCategory($id);
         if ($product === null) { $this->notFound(); return; }
 
-        Flight::render('products/show', [
+        render('products/show', [
             'title'   => $product['nom'],
             'product' => $product,
             'images'  => ProductModel::imagesOf($id),
@@ -89,7 +89,7 @@ class ProductController
     /** GET /products/create */
     public function create(): void
     {
-        Flight::render('products/form', [
+        render('products/form', [
             'title'      => 'Nouveau produit',
             'product'    => null,
             'images'     => [],
@@ -113,7 +113,7 @@ class ProductController
         if ($errors !== []) {
             $_SESSION['old'] = $data;
             set_flash('error', 'Corrigez les champs indiqués.');
-            Flight::render('products/form', [
+            render('products/form', [
                 'title'      => 'Nouveau produit',
                 'product'    => null,
                 'images'     => $data['images'],
@@ -138,7 +138,7 @@ class ProductController
         $product = $id > 0 ? ProductModel::withCategory($id) : null;
         if ($product === null) { $this->notFound(); return; }
 
-        Flight::render('products/form', [
+        render('products/form', [
             'title'      => 'Modifier le produit',
             'product'    => $product,
             'images'     => ProductModel::imagesOf($id),
@@ -164,7 +164,7 @@ class ProductController
         if ($errors !== []) {
             $_SESSION['old'] = $data;
             set_flash('error', 'Corrigez les champs indiqués.');
-            Flight::render('products/form', [
+            render('products/form', [
                 'title'      => 'Modifier le produit',
                 'product'    => ProductModel::withCategory($id),
                 'images'     => $data['images'],
@@ -189,7 +189,7 @@ class ProductController
         $product = $id > 0 ? ProductModel::withCategory($id) : null;
         if ($product === null) { $this->notFound(); return; }
 
-        Flight::render('products/delete', [
+        render('products/delete', [
             'title'   => 'Supprimer le produit',
             'product' => $product,
         ]);

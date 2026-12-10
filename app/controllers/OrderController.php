@@ -13,7 +13,7 @@ class OrderController
     private function notFound(): void
     {
         Flight::response()->status(404);
-        Flight::render('errors/404');
+        render('errors/404');
     }
 
     private function forbidden(): void
@@ -26,7 +26,7 @@ class OrderController
     {
         $params = $this->listParams();
 
-        Flight::render('orders/index', $params + [
+        render('orders/index', $params + [
             'title' => 'Commandes',
         ]);
     }
@@ -86,7 +86,7 @@ class OrderController
             $this->forbidden();
         }
 
-        Flight::render('orders/show', [
+        render('orders/show', [
             'title'     => 'Commande #' . $id,
             'order'     => $order,
             'lines'     => OrderModel::lines($id),
@@ -289,7 +289,7 @@ class OrderController
         string $title = 'Nouvelle commande',
         bool $isEdit = false
     ): void {
-        Flight::render('orders/form', [
+        render('orders/form', [
             'title'    => $title,
             'lines'    => $lines,
             'clientId' => $clientId,
