@@ -8,7 +8,6 @@
         <a class="btn btn-ghost" href="/products">Réinitialiser les filtres</a>
     </div>
 <?php else: ?>
-    <p class="muted" role="status"><?= (int) $total ?> produit(s) trouvé(s).</p>
 
     <div class="product-grid">
         <?php foreach ($products as $product): ?>

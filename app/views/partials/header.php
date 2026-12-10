@@ -80,8 +80,10 @@ $cartBadge = static function () use ($cartCount): string {
 
     <form class="topbar-search" method="get" action="/products" role="search">
         <label class="sr-only" for="nav-q">Rechercher un produit</label>
-        <input type="search" id="nav-q" name="q" placeholder="Rechercher un produit..." value="<?= e((string) (Flight::request()->query['q'] ?? '')) ?>">
-        <button type="submit" class="btn btn-secondary">Rechercher</button>
+        <input type="search" id="nav-q" name="q" placeholder="Rechercher..." value="<?= e((string) (Flight::request()->query['q'] ?? '')) ?>">
+        <button type="submit" class="topbar-search-btn" aria-label="Rechercher">
+            <?= icon('search') ?>
+        </button>
     </form>
 
     <nav class="main-menu" aria-label="Navigation principale">

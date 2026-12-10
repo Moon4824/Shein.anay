@@ -607,3 +607,112 @@ body.layout-admin { display:block; min-height:100vh; }
   .footer-inner { grid-template-columns:1fr; }
   .topbar-search { order:3; max-width:none; width:100%; }
 }
+
+/* ===== Barre recherche topbar ===== */
+.topbar-search {
+  max-width: 320px;
+}
+.topbar-search input {
+  padding: 9px 12px;
+  font-size: .9rem;
+}
+.topbar-search-btn {
+  border: 0;
+  background: var(--jaune);
+  color: var(--bleu);
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 0 8px 8px 0;
+  font-size: 1rem;
+  min-width: 44px;
+}
+.topbar-search-btn:hover {
+  background: #e6c84f;
+}
+.topbar-search-btn .icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== Filtres produits ===== */
+.filter-card {
+  padding: 18px 20px;
+}
+.filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  max-width: none;
+}
+.filter-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) minmax(140px, 1.2fr) minmax(100px, 0.8fr) minmax(100px, 0.8fr) minmax(130px, 1fr) minmax(130px, 1fr);
+  gap: 12px 14px;
+  align-items: end;
+}
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: .85rem;
+  color: #555;
+}
+.filter-label {
+  font-weight: 600;
+  color: var(--bleu);
+  font-size: .8rem;
+  letter-spacing: .01em;
+}
+.filter-field input,
+.filter-field select {
+  margin-top: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #d8dee6;
+  border-radius: 8px;
+  background: #fbfcfd;
+  color: #222;
+}
+.filter-field input:focus,
+.filter-field select:focus {
+  border-color: #9fb3c8;
+  box-shadow: 0 0 0 3px rgba(13,59,102,.08);
+}
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.filter-actions .list-loading {
+  margin: 0;
+  min-height: 1.2em;
+}
+
+@media (max-width: 1100px) {
+  .filter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .filter-grid {
+    grid-template-columns: 1fr;
+  }
+  .filter-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .topbar-search {
+    max-width: none;
+  }
+}
