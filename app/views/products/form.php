@@ -13,7 +13,7 @@ $selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string)
 <?php include __DIR__ . '/../partials/header.php'; ?>
 
 <?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/'],
+    ['label' => 'Accueil', 'url' => '/products'],
     ['label' => 'Produits', 'url' => '/products'],
 ]; ?>
 <?php if ($product === null): ?>

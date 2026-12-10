@@ -147,11 +147,16 @@ class OrderModel
             $innerWhere .= ' AND (u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q OR CAST(o.id AS TEXT) LIKE :q)';
             $params['q'] = '%' . $q . '%';
         }
-        if ($from !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) {
+        $validFrom = $from !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $from);
+        $validTo   = $to !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $to);
+        if ($validFrom && $validTo) {
+            $innerWhere .= ' AND date(o."date") BETWEEN date(:from) AND date(:to)';
+            $params['from'] = $from;
+            $params['to']   = $to;
+        } elseif ($validFrom) {
             $innerWhere .= ' AND date(o."date") >= date(:from)';
             $params['from'] = $from;
-        }
-        if ($to !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+        } elseif ($validTo) {
             $innerWhere .= ' AND date(o."date") <= date(:to)';
             $params['to'] = $to;
         }

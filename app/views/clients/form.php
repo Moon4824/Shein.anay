@@ -2,12 +2,12 @@
 
 <?php $crumbs = $client === null
     ? [
-        ['label' => 'Accueil', 'url' => '/'],
+        ['label' => 'Accueil', 'url' => '/products'],
         ['label' => 'Clients', 'url' => '/clients'],
         ['label' => 'Nouveau client'],
     ]
     : [
-        ['label' => 'Accueil', 'url' => '/'],
+        ['label' => 'Accueil', 'url' => '/products'],
         ['label' => 'Clients', 'url' => '/clients'],
         ['label' => $client['prenom'] . ' ' . $client['nom'], 'url' => '/clients/' . (int) $client['id']],
         ['label' => 'Modifier'],

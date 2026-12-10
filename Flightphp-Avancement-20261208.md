@@ -38,7 +38,7 @@
 | -- | ---------------------------------------------- | -------- | ----------- |
 | 1  | Produits et catégories                        | Terminé  | 09-12-26   |
 | 2  | Commandes et lignes de commande                | À faire | …          |
-| 3  | Tri, recherche et filtres                      | À faire | …          |
+| 3  | Tri, recherche et filtres                      | Terminé  | 10-12-26   |
 | 4  | Formulaires complets                           | À faire | …          |
 | 5  | Suppression logique et suppression définitive | À faire | …          |
 | 6  | Tableau de bord                                | À faire | …          |
@@ -93,19 +93,19 @@ Avec le compte `utilisateur@example.com`, l'ouverture de `/orders/1` après avoi
 
 ## Étape 3 : Tri, recherche et filtres
 
-| Fonction                                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ----------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Tri par colonne sur l'ensemble des données (côté serveur)            | [ ]  | …   | …                                       |
-| Recherche textuelle avec délai de déclenchement                       | [ ]  | …   | …                                       |
-| Filtres (statut, date, catégorie)                                      | [ ]  | …   | …                                       |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ]  | …   | …                                       |
-| Message clair quand aucun résultat ne correspond                       | [ ]  | …   | …                                       |
+| Fonction                                                                | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ----------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Tri par colonne sur l'ensemble des données (côté serveur)            | [x]  | 10-12-26 | …                                       |
+| Recherche textuelle avec délai de déclenchement                       | [x]  | 10-12-26 | …                                       |
+| Filtres (statut, date, catégorie)                                      | [x]  | 10-12-26 | …                                       |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x]  | 10-12-26 | …                                       |
+| Message clair quand aucun résultat ne correspond                       | [x]  | 10-12-26 | …                                       |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Le formulaire GET (`/products` ou `/orders`) envoie les paramètres dans l'URL (`q`, `cat`/`statut`, `from`, `to`, `sort`, `dir`, `page`). Le contrôleur les lit, les normalise (tri via liste blanche `SORTABLE`, bornes/page) puis appelle `Model::count()` et `Model::paginate()`. Le modèle construit un `WHERE` préparé (`LIKE :q`, `BETWEEN :from AND :to` / bornes de date, filtre catégorie/statut) et exécute le `SELECT ... ORDER BY <colonne blanche> LIMIT :limit OFFSET :offset` ; sans JS la page se recharge, avec JS l'API `/api/...` renvoie le HTML déjà rendu.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 204 produits actifs (200 produits de test + 4 existants) dans une copie SQLite temporaire ; même requête que la liste (COUNT + SELECT avec JOIN catégorie, LIKE, filtre catégorie/prix, tri, LIMIT 12) exécutée 20 fois : moyenne **0,94 ms** par itération.
 
 ---
 

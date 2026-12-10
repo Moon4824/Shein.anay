@@ -117,6 +117,26 @@ function login_record_failure(): void
     $_SESSION['login_failed'][] = time();
 }
 
+/** Nombre d'articles dans le panier (session). */
+function cart_count(): int
+{
+    $count = 0;
+    foreach ($_SESSION['cart'] ?? [] as $qty) {
+        $count += max(0, (int) $qty);
+    }
+    return $count;
+}
+
+/** URL de redirection sûre (chemin local uniquement). */
+function safe_redirect(string $value, string $fallback = '/products'): string
+{
+    $value = trim($value);
+    if ($value === '' || !str_starts_with($value, '/') || str_starts_with($value, '//')) {
+        return $fallback;
+    }
+    return $value;
+}
+
 /** Petite icône SVG inline (pas d'emoji, pas de dépendance externe). */
 function icon(string $name, string $class = 'icon'): string
 {

@@ -17,9 +17,11 @@ class AuthController
     /** Rendu unique de la page de connexion (succès ou erreur). */
     private function renderLogin(?string $error): void
     {
+        $redirect = safe_redirect((string) (Flight::request()->query['redirect'] ?? $_POST['redirect'] ?? ''), '/products');
         Flight::render('auth/login', [
-            'title' => 'Connexion',
-            'error' => $error,
+            'title'    => 'Connexion',
+            'error'    => $error,
+            'redirect' => $redirect,
         ]);
     }
 
@@ -71,7 +73,9 @@ class AuthController
         ];
         unset($_SESSION['old']);
         set_flash('success', 'Connexion réussie.');
-        Flight::redirect('/clients');
+        $fallback = is_gestionnaire() ? '/products' : '/products';
+        $redirect = safe_redirect((string) ($_POST['redirect'] ?? ''), $fallback);
+        Flight::redirect($redirect);
     }
 
     /** POST /logout */
@@ -97,9 +101,11 @@ class AuthController
     /** GET /register */
     public function showRegister(): void
     {
+        $redirect = safe_redirect((string) (Flight::request()->query['redirect'] ?? ''), '/products');
         Flight::render('auth/register', [
-            'title'  => 'Inscription',
-            'errors' => [],
+            'title'    => 'Inscription',
+            'errors'   => [],
+            'redirect' => $redirect,
         ]);
     }
 
@@ -150,6 +156,7 @@ class AuthController
 
         unset($_SESSION['old']);
         set_flash('success', 'Compte créé. Connecte-toi.');
-        Flight::redirect('/login');
+        $redirect = safe_redirect((string) ($_POST['redirect'] ?? ''), '/products');
+        Flight::redirect('/login' . ($redirect !== '/products' ? '?redirect=' . urlencode($redirect) : ''));
     }
 }

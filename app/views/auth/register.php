@@ -1,7 +1,7 @@
 <?php include __DIR__ . '/../partials/header.php'; ?>
 
 <?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/'],
+    ['label' => 'Accueil', 'url' => '/products'],
     ['label' => 'Inscription'],
 ]; ?>
 <?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
@@ -16,6 +16,7 @@
 
             <form method="post" action="/register" novalidate>
                 <?= \app\security\Csrf::field() ?>
+                <input type="hidden" name="redirect" value="<?= e($redirect ?? '/products') ?>">
 
                 <div class="form-group">
                     <label for="nom">Nom *</label>

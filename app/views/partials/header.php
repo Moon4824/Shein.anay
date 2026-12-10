@@ -2,6 +2,9 @@
 $title = $title ?? 'Shein.anay';
 $user  = $_SESSION['user'] ?? null;
 $path  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$role  = (string) ($_SESSION['user']['role'] ?? 'visiteur');
+$isBackOffice = is_gestionnaire();
+$cartCount = cart_count();
 
 $isActive = static function (string $prefix) use ($path): string {
     if ($prefix === '/') {
@@ -14,6 +17,13 @@ $initials = '';
 if ($user !== null) {
     $initials = mb_strtoupper(mb_substr((string) $user['prenom'], 0, 1) . mb_substr((string) $user['nom'], 0, 1));
 }
+
+$cartBadge = static function () use ($cartCount): string {
+    if ($cartCount <= 0) {
+        return '';
+    }
+    return '<span class="cart-badge" aria-label="' . e((string) $cartCount) . ' article(s)">' . e((string) $cartCount) . '</span>';
+};
 ?>
 <!doctype html>
 <html lang="fr">
@@ -24,23 +34,69 @@ if ($user !== null) {
     <link rel="stylesheet" href="/css/style.css">
     <script src="/js/app.js" nonce="<?= e(Flight::get('csp_nonce')) ?>" defer></script>
 </head>
-<body>
+<body class="<?= $isBackOffice ? 'layout-admin' : 'layout-shop' ?>">
+<?php if ($isBackOffice): ?>
+<div class="admin-shell">
+    <aside class="sidebar" aria-label="Menu gestion">
+        <a class="brand sidebar-brand" href="/products">shein<span>.anay</span></a>
+
+        <nav class="sidebar-menu" aria-label="Navigation gestion">
+            <p class="sidebar-section">Boutique</p>
+            <a href="/products"<?= $isActive('/products') ?>>Produits</a>
+            <a href="/orders"<?= $isActive('/orders') ?>>Commandes</a>
+
+            <?php if (is_admin()): ?>
+                <p class="sidebar-section">Administration</p>
+                <a href="/clients"<?= $isActive('/clients') ?>>Clients</a>
+                <a href="/admin/users"<?= $isActive('/admin') ?>>Comptes et rôles</a>
+            <?php endif; ?>
+        </nav>
+
+        <div class="sidebar-user">
+            <div class="sidebar-user-info">
+                <span class="avatar" aria-hidden="true"><?= e($initials) ?></span>
+                <div>
+                    <div class="user-name"><?= e($user['prenom'] . ' ' . $user['nom']) ?></div>
+                    <span class="badge <?= is_admin() ? 'badge-admin' : 'badge-user' ?>"><?= e($role) ?></span>
+                </div>
+            </div>
+            <form method="post" action="/logout" class="logout-form">
+                <?= \app\security\Csrf::field() ?>
+                <button type="submit">Déconnexion</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-topbar-title">
+                <span class="muted">Espace <?= e(is_admin() ? 'administration' : 'gestion') ?></span>
+            </div>
+            <a class="btn btn-ghost" href="/products">Voir la boutique</a>
+        </header>
+<?php else: ?>
 <header class="topbar">
-    <a class="brand" href="/">shein<span>.anay</span></a>
+    <a class="brand" href="/products">shein<span>.anay</span></a>
+
+    <form class="topbar-search" method="get" action="/products" role="search">
+        <label class="sr-only" for="nav-q">Rechercher un produit</label>
+        <input type="search" id="nav-q" name="q" placeholder="Rechercher un produit..." value="<?= e((string) (Flight::request()->query['q'] ?? '')) ?>">
+        <button type="submit" class="btn btn-secondary">Rechercher</button>
+    </form>
 
     <nav class="main-menu" aria-label="Navigation principale">
-        <a href="/"<?= $isActive('/') ?>>Accueil</a>
-        <?php if ($user !== null): ?>
-            <a href="/products"<?= $isActive('/products') ?>>Produits</a>
-            <?php if (is_utilisateur() && !is_gestionnaire()): ?>
-                <a href="/cart"<?= $isActive('/cart') ?>>Panier (<?= \app\models\Cart::count() ?>)</a>
-            <?php endif; ?>
-            <a href="/orders"<?= $isActive('/orders') ?>>Commandes</a>
+        <a href="/products"<?= $isActive('/products') ?>>Produits</a>
+
+        <?php if (is_utilisateur()): ?>
+            <a href="/orders"<?= $isActive('/orders') ?>>Mes commandes</a>
         <?php endif; ?>
-        <?php if (is_admin()): ?>
-        <a href="/clients"<?= $isActive('/clients') ?>>Clients</a>
-            <a href="/admin/users"<?= $isActive('/admin') ?>>Administration</a>
-        <?php endif; ?>
+
+        <a href="<?= is_utilisateur() ? '/cart' : '/login?redirect=' . e(urlencode('/cart')) ?>" class="cart-link<?= str_starts_with($path, '/cart') ? ' active' : '' ?>">
+            <?= icon('cart') ?>
+            <span>Panier</span>
+            <?= $cartBadge() ?>
+        </a>
+
         <?php if ($user === null): ?>
             <a href="/login"<?= $isActive('/login') ?>>Connexion</a>
             <a href="/register"<?= $isActive('/register') ?>>Inscription</a>
@@ -49,11 +105,8 @@ if ($user !== null) {
 
     <?php if ($user !== null): ?>
         <div class="user-zone">
-            <span class="badge <?= is_admin() ? 'badge-admin' : 'badge-user' ?>">
-                <?= e($_SESSION['user']['role']) ?>
-            </span>
             <span class="avatar" aria-hidden="true"><?= e($initials) ?></span>
-            <span class="user-name"><?= e($user['prenom'] . ' ' . $user['nom']) ?></span>
+            <span class="user-name"><?= e($user['prenom']) ?></span>
             <form method="post" action="/logout" class="logout-form">
                 <?= \app\security\Csrf::field() ?>
                 <button type="submit">Déconnexion</button>
@@ -61,6 +114,7 @@ if ($user !== null) {
         </div>
     <?php endif; ?>
 </header>
+<?php endif; ?>
 
 <?php if (!empty($_SESSION['flash'])): ?>
     <div id="messages" class="messages" aria-live="polite">
@@ -74,3 +128,4 @@ if ($user !== null) {
         <?php unset($_SESSION['flash']); ?>
     </div>
 <?php endif; ?>
+

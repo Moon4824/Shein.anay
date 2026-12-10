@@ -1,7 +1,7 @@
 <?php include __DIR__ . '/../partials/header.php'; ?>
 
 <?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/'],
+    ['label' => 'Accueil', 'url' => '/products'],
     ['label' => 'Connexion'],
 ]; ?>
 <?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
@@ -20,6 +20,7 @@
 
             <form method="post" action="/login" novalidate>
                 <?= \app\security\Csrf::field() ?>
+                <input type="hidden" name="redirect" value="<?= e($redirect ?? '/products') ?>">
 
                 <div class="form-group">
                     <label for="email">Adresse e-mail</label>
@@ -32,7 +33,7 @@
                 </div>
 
                 <div class="form-actions" style="justify-content: space-between;">
-                    <a class="btn btn-ghost" href="/register">Créer un compte</a>
+                    <a class="btn btn-ghost" href="/register<?= !empty($redirect) && $redirect !== '/products' ? '?redirect=' . e(urlencode($redirect)) : '' ?>">Créer un compte</a>
                     <button type="submit" class="btn btn-primary">Se connecter</button>
                 </div>
             </form>

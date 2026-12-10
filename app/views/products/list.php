@@ -29,16 +29,22 @@
                     <p class="product-price"><?= e($price) ?> €</p>
                     <p class="product-stock">Stock disponible : <?= (int) $product['stock'] ?></p>
 
-                    <?php if (is_utilisateur() && !is_gestionnaire()): ?>
+                    <?php if (!is_gestionnaire()): ?>
                         <?php if ((int) $product['stock'] > 0): ?>
-                            <form method="post" action="/cart/add/<?= (int) $product['id'] ?>" class="product-cart">
-                                <?= \app\security\Csrf::field() ?>
-                                <?= form_token_field() ?>
-                                <label class="cart-qty-label">Quantité
-                                    <input type="number" name="qte" min="1" max="<?= (int) $product['stock'] ?>" value="1">
-                                </label>
-                                <button type="submit" class="btn btn-secondary">Ajouter au panier</button>
-                            </form>
+                            <?php if (is_utilisateur()): ?>
+                                <form method="post" action="/cart/add/<?= (int) $product['id'] ?>" class="product-cart">
+                                    <?= \app\security\Csrf::field() ?>
+                                    <?= form_token_field() ?>
+                                    <label class="cart-qty-label">Quantité
+                                        <input type="number" name="qte" min="1" max="<?= (int) $product['stock'] ?>" value="1">
+                                    </label>
+                                    <button type="submit" class="btn btn-secondary">Ajouter au panier</button>
+                                </form>
+                            <?php else: ?>
+                                <div class="product-cart">
+                                    <a class="btn btn-secondary" href="/login?redirect=<?= e(urlencode('/products/' . (int) $product['id'])) ?>">Ajouter au panier</a>
+                                </div>
+                            <?php endif; ?>
                         <?php else: ?>
                             <p class="help-text" role="status">Rupture de stock.</p>
                         <?php endif; ?>

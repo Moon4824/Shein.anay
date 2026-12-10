@@ -35,7 +35,11 @@ $app->map('notFound', function () use ($app) {
 
 // --- Routes publiques ---
 $router->group('', function (Router $router) use ($app) {
-    $router->get('/', function () use ($app) { $app->render('hello'); });
+    $router->get('/', function () {
+        Flight::redirect('/products');
+    });
+    $router->get('/products',   [ProductController::class, 'index']);
+    $router->get('/products/@id', [ProductController::class, 'show']);
     $router->get('/login',      [AuthController::class, 'showLogin']);
     $router->post('/login',     [AuthController::class, 'login']);
     $router->get('/register',   [AuthController::class, 'showRegister']);
@@ -73,11 +77,7 @@ $router->group('', function (Router $router) {
     $router->post('/products/@id/restore',    [ProductController::class, 'restore']);
 }, $manager);
 
-// --- Produits : lecture pour tout utilisateur connecté ---
-$router->group('', function (Router $router) {
-    $router->get('/products',                 [ProductController::class, 'index']);
-    $router->get('/products/@id',             [ProductController::class, 'show']);
-}, $user);
+// (lecture produits déplacée dans les routes publiques)
 
 // --- Panier : réservé au rôle utilisateur (client) ---
 $router->group('/cart', function (Router $router) {
@@ -103,5 +103,8 @@ $router->group('/orders', function (Router $router) {
 // --- API JSON pour les filtres AJAX (même droits que les listes) ---
 $router->group('/api', function (Router $router) {
     $router->get('/products', [ProductController::class, 'apiIndex']);
-    $router->get('/orders',   [OrderController::class, 'apiIndex']);
+}, $security);
+
+$router->group('/api', function (Router $router) {
+    $router->get('/orders', [OrderController::class, 'apiIndex']);
 }, $user);

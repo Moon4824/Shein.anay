@@ -1,7 +1,7 @@
 <?php include __DIR__ . '/../partials/header.php'; ?>
 
 <?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/'],
+    ['label' => 'Accueil', 'url' => '/products'],
     ['label' => 'Clients', 'url' => '/clients'],
     ['label' => $client['prenom'] . ' ' . $client['nom']],
 ]; ?>
