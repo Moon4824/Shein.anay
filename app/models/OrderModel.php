@@ -15,6 +15,29 @@ class OrderModel
         'cancelled' => [],
     ];
 
+    private const SORTABLE = [
+        'id'      => 't.id',
+        'date'    => 't."date"',
+        'montant' => 't.montant',
+        'client'  => 't.nom',
+        'statut'  => 't.statut',
+    ];
+
+    public static function perPage(): int
+    {
+        return 10;
+    }
+
+    public static function normalizeSort(string $sort): string
+    {
+        return isset(self::SORTABLE[$sort]) ? $sort : 'date';
+    }
+
+    public static function normalizeDir(string $dir): string
+    {
+        return strtolower($dir) === 'asc' ? 'asc' : 'desc';
+    }
+
     /** Statut courant = dernière ligne de l'historique (date puis id). */
     public static function currentStatus(int $id): string
     {
@@ -45,19 +68,99 @@ class OrderModel
     /** Liste des commandes : celles du client ou toutes pour gestionnaire/admin. */
     public static function allFor(int $userId, bool $all): array
     {
-        $sql = 'SELECT o.id, o.client_id, o.montant, o."date", u.nom, u.prenom,
+        return self::paginate(1, 'date', 'desc', '', '', '', $userId, $all, 1000);
+    }
+
+    /** Liste paginée avec filtres. */
+    public static function paginate(
+        int $page,
+        string $sort,
+        string $dir,
+        string $q,
+        string $status,
+        string $from,
+        string $to,
+        int $userId,
+        bool $all,
+        ?int $perPage = null
+    ): array {
+        $perPage   = $perPage ?? self::perPage();
+        $orderBy   = self::SORTABLE[self::normalizeSort($sort)];
+        $direction = self::normalizeDir($dir) === 'desc' ? 'DESC' : 'ASC';
+        $offset    = max(0, ($page - 1) * $perPage);
+        [$innerWhere, $outerWhere, $params] = self::filters($q, $status, $from, $to, $userId, $all);
+        $params['limit']  = $perPage;
+        $params['offset'] = $offset;
+
+        return Flight::db()->fetchAll(
+            "SELECT * FROM (
+                SELECT o.id, o.client_id, o.montant, o.\"date\", u.nom, u.prenom, u.email,
                        (SELECT status FROM orders_status s
-                        WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut
-                FROM "order" o
-                JOIN user u ON u.id = o.client_id';
-        $params = [];
+                        WHERE s.order_id = o.id ORDER BY s.\"date\" DESC, s.id DESC LIMIT 1) AS statut
+                FROM \"order\" o
+                JOIN user u ON u.id = o.client_id
+                $innerWhere
+             ) t
+             $outerWhere
+             ORDER BY $orderBy $direction, t.id DESC
+             LIMIT :limit OFFSET :offset",
+            $params
+        );
+    }
+
+    /** Nombre de commandes correspondant aux filtres. */
+    public static function count(
+        string $q,
+        string $status,
+        string $from,
+        string $to,
+        int $userId,
+        bool $all
+    ): int {
+        [$innerWhere, $outerWhere, $params] = self::filters($q, $status, $from, $to, $userId, $all);
+
+        return (int) Flight::db()->fetchField(
+            "SELECT COUNT(*) FROM (
+                SELECT o.id,
+                       (SELECT status FROM orders_status s
+                        WHERE s.order_id = o.id ORDER BY s.\"date\" DESC, s.id DESC LIMIT 1) AS statut
+                FROM \"order\" o
+                JOIN user u ON u.id = o.client_id
+                $innerWhere
+             ) t
+             $outerWhere",
+            $params
+        );
+    }
+
+    private static function filters(string $q, string $status, string $from, string $to, int $userId, bool $all): array
+    {
+        $innerWhere = 'WHERE 1 = 1';
+        $outerWhere = '';
+        $params     = [];
+
         if ($all === false) {
-            $sql .= ' WHERE o.client_id = :uid';
+            $innerWhere .= ' AND o.client_id = :uid';
             $params['uid'] = $userId;
         }
-        $sql .= ' ORDER BY o."date" DESC, o.id DESC';
+        if ($q !== '') {
+            $innerWhere .= ' AND (u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q OR CAST(o.id AS TEXT) LIKE :q)';
+            $params['q'] = '%' . $q . '%';
+        }
+        if ($from !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) {
+            $innerWhere .= ' AND date(o."date") >= date(:from)';
+            $params['from'] = $from;
+        }
+        if ($to !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+            $innerWhere .= ' AND date(o."date") <= date(:to)';
+            $params['to'] = $to;
+        }
+        if ($status !== '' && in_array($status, ['draft', 'validated', 'delivered', 'cancelled'], true)) {
+            $outerWhere .= 'WHERE t.statut = :status';
+            $params['status'] = $status;
+        }
 
-        return Flight::db()->fetchAll($sql, $params);
+        return [$innerWhere, $outerWhere, $params];
     }
 
     /** Lignes d'une commande avec le nom du produit (1 requête). */

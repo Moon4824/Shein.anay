@@ -1,18 +1,20 @@
 // Anti double envoi : on désactive le bouton de soumission dès l'envoi du formulaire.
 // La désactivation est différée d'un tick pour ne pas annuler la soumission en cours.
 document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('form[method="post"]').forEach(function (form) {
-        form.addEventListener('submit', function () {
-            var button = form.querySelector('button[type="submit"]');
-            if (!button) {
-                return;
-            }
-            window.setTimeout(function () {
-                button.disabled = true;
-                button.setAttribute('aria-busy', 'true');
-                button.textContent = 'Envoi…';
-            }, 0);
-        });
+    document.addEventListener('submit', function (event) {
+        var form = event.target.closest('form[method="post"]');
+        if (!form) {
+            return;
+        }
+        var button = form.querySelector('button[type="submit"]');
+        if (!button || button.disabled) {
+            return;
+        }
+        window.setTimeout(function () {
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+            button.textContent = 'Envoi…';
+        }, 0);
     });
 
     // Ajout de champs d'image dans le formulaire produit (amélioration progressive).
@@ -77,4 +79,120 @@ document.addEventListener('DOMContentLoaded', function () {
         orderForm.addEventListener('change', refreshTotal);
         refreshTotal();
     }
+
+    // Filtres AJAX (progressive enhancement) : recherche avec debounce + fetch JSON.
+    function debounce(fn, delay) {
+        var timer = null;
+        return function () {
+            var args = arguments;
+            var context = this;
+            window.clearTimeout(timer);
+            timer = window.setTimeout(function () {
+                fn.apply(context, args);
+            }, delay);
+        };
+    }
+
+    document.querySelectorAll('form[data-ajax-list][data-api]').forEach(function (form) {
+        var container = document.querySelector(form.getAttribute('data-ajax-list'));
+        var api = form.getAttribute('data-api');
+        if (!container || !api) {
+            return;
+        }
+
+        var loading = form.querySelector('.list-loading');
+        var pageInput = form.querySelector('input[name="page"]');
+
+        function setLoading(isLoading) {
+            container.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+            if (loading) {
+                loading.textContent = isLoading ? 'Chargement…' : '';
+            }
+        }
+
+        function paramsFromForm() {
+            var params = new URLSearchParams(new FormData(form));
+            // On retire les paramètres vides pour garder une URL propre.
+            Array.from(params.keys()).forEach(function (key) {
+                if ((params.get(key) || '').trim() === '') {
+                    params.delete(key);
+                }
+            });
+            return params;
+        }
+
+        function loadList(params, pushUrl) {
+            if (pageInput && params.has('page')) {
+                pageInput.value = params.get('page');
+            }
+            var url = api + '?' + params.toString();
+            setLoading(true);
+            fetch(url, { headers: { 'Accept': 'application/json' } })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error('HTTP ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function (data) {
+                    container.innerHTML = data.html;
+                    if (pageInput) {
+                        pageInput.value = String(data.page || 1);
+                    }
+                    window.history.replaceState(null, '', pushUrl);
+                })
+                .catch(function () {
+                    if (loading) {
+                        loading.textContent = 'Impossible de charger la liste. Réessayez.';
+                    }
+                })
+                .finally(function () {
+                    setLoading(false);
+                });
+        }
+
+        var debouncedSearch = debounce(function () {
+            if (pageInput) {
+                pageInput.value = '1';
+            }
+            var params = paramsFromForm();
+            loadList(params, form.action + '?' + params.toString());
+        }, 300);
+
+        form.addEventListener('input', function (event) {
+            if (event.target && event.target.name === 'q') {
+                debouncedSearch();
+            }
+        });
+
+        form.addEventListener('change', function (event) {
+            if (event.target && event.target.name !== 'q') {
+                if (pageInput) {
+                    pageInput.value = '1';
+                }
+                var params = paramsFromForm();
+                loadList(params, form.action + '?' + params.toString());
+            }
+        });
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (pageInput) {
+                pageInput.value = '1';
+            }
+            var params = paramsFromForm();
+            loadList(params, form.action + '?' + params.toString());
+        });
+
+        container.addEventListener('click', function (event) {
+            var link = event.target.closest('.pagination a[href]');
+            if (!link) {
+                return;
+            }
+            event.preventDefault();
+            var linkUrl = new URL(link.href, window.location.origin);
+            var params = linkUrl.searchParams;
+            loadList(params, form.action + '?' + params.toString());
+        });
+    });
 });

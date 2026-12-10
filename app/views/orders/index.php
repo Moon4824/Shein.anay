@@ -16,44 +16,49 @@
         </div>
     </div>
 
-    <?php if ($orders === []): ?>
-        <div class="empty-state" role="status">
-            <span class="icon" aria-hidden="true">📦</span>
-            <p>Aucune commande à afficher.</p>
-            <p class="muted">Créez une commande depuis votre panier pour la voir apparaître ici.</p>
-        </div>
-    <?php else: ?>
-        <div class="card">
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>N°</th>
-                            <th>Date</th>
-                            <?php if (is_gestionnaire()): ?><th>Client</th><?php endif; ?>
-                            <th>Montant</th>
-                            <th>Statut</th>
-                            <th>Détail</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($orders as $order): ?>
-                            <tr>
-                                <td>#<?= (int) $order['id'] ?></td>
-                                <td><?= e($order['date']) ?></td>
-                                <?php if (is_gestionnaire()): ?>
-                                    <td><?= e($order['prenom'] . ' ' . $order['nom']) ?></td>
-                                <?php endif; ?>
-                                <td><?= e(number_format((float) $order['montant'], 2, ',', ' ')) ?> €</td>
-                                <td><span class="badge"><?= e($order['statut']) ?></span></td>
-                                <td><a href="/orders/<?= (int) $order['id'] ?>">Ouvrir</a></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    <?php endif; ?>
+    <div class="card">
+        <form method="get" action="/orders" class="filter-form" id="order-filters"
+              aria-label="Filtrer les commandes" data-ajax-list="#order-results" data-api="/api/orders">
+            <label for="q">Recherche
+                <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Client ou n° de commande">
+            </label>
+            <label for="statut">Statut
+                <select id="statut" name="statut">
+                    <option value="">Tous les statuts</option>
+                    <?php foreach (['draft' => 'Brouillon', 'validated' => 'Validée', 'delivered' => 'Livrée', 'cancelled' => 'Annulée'] as $value => $label): ?>
+                        <option value="<?= e($value) ?>"<?= $statut === $value ? ' selected' : '' ?>><?= e($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label for="from">Du
+                <input type="date" id="from" name="from" value="<?= e($from) ?>">
+            </label>
+            <label for="to">Au
+                <input type="date" id="to" name="to" value="<?= e($to) ?>">
+            </label>
+            <label for="sort">Trier par
+                <select id="sort" name="sort">
+                    <?php foreach (['date' => 'Date', 'id' => 'Numéro', 'montant' => 'Montant', 'client' => 'Client', 'statut' => 'Statut'] as $value => $label): ?>
+                        <option value="<?= e($value) ?>"<?= $sort === $value ? ' selected' : '' ?>><?= e($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label for="dir">Ordre
+                <select id="dir" name="dir">
+                    <option value="desc"<?= $dir === 'desc' ? ' selected' : '' ?>>Décroissant</option>
+                    <option value="asc"<?= $dir === 'asc' ? ' selected' : '' ?>>Croissant</option>
+                </select>
+            </label>
+            <input type="hidden" name="page" value="<?= (int) $page ?>">
+            <button type="submit" class="btn btn-primary">Filtrer</button>
+            <a class="btn btn-ghost" href="/orders">Réinitialiser</a>
+            <p class="help-text list-loading" id="order-loading" aria-live="polite"></p>
+        </form>
+    </div>
+
+    <div id="order-results" data-list-container>
+        <?php include __DIR__ . '/_list.php'; ?>
+    </div>
 </main>
 
 <?php include __DIR__ . '/../partials/footer.php'; ?>

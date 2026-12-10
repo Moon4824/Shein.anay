@@ -34,19 +34,22 @@ class ProductModel
         return strtolower($dir) === 'desc' ? 'desc' : 'asc';
     }
 
-    /** Produits actifs de la page, avec catégorie et première image. */
-    public static function paginate(int $page, string $sort = 'nom', string $dir = 'asc', int $cat = 0): array
-    {
+    /** Produits actifs de la page, avec catégorie, recherche et fourchette de prix. */
+    public static function paginate(
+        int $page,
+        string $sort = 'nom',
+        string $dir = 'asc',
+        int $cat = 0,
+        string $q = '',
+        string $minPrice = '',
+        string $maxPrice = ''
+    ): array {
         $orderBy   = self::SORTABLE[self::normalizeSort($sort)];
         $direction = self::normalizeDir($dir) === 'desc' ? 'DESC' : 'ASC';
         $offset    = max(0, ($page - 1) * self::perPage());
-        $where     = 'WHERE p.deleted_at IS NULL';
-        $params    = ['limit' => self::perPage(), 'offset' => $offset];
-
-        if ($cat > 0) {
-            $where .= ' AND p.categorie_id = :cat';
-            $params['cat'] = $cat;
-        }
+        [$where, $params] = self::filters($cat, $q, $minPrice, $maxPrice);
+        $params['limit']  = self::perPage();
+        $params['offset'] = $offset;
 
         return Flight::db()->fetchAll(
             "SELECT p.id, p.nom, p.prix_unit, p.description, p.stock, p.categorie_id,
@@ -72,17 +75,44 @@ class ProductModel
         );
     }
 
-    /** Nombre total de produits actifs, éventuellement limités à une catégorie. */
-    public static function count(int $cat = 0): int
+    /** Nombre total de produits actifs correspondant aux filtres. */
+    public static function count(int $cat = 0, string $q = '', string $minPrice = '', string $maxPrice = ''): int
     {
-        $where  = 'WHERE deleted_at IS NULL';
+        [$where, $params] = self::filters($cat, $q, $minPrice, $maxPrice);
+
+        return (int) Flight::db()->fetchField(
+            "SELECT COUNT(*)
+             FROM product p
+             JOIN categorie c ON c.id = p.categorie_id
+             $where",
+            $params
+        );
+    }
+
+    /** Construit le WHERE commun (préparé) pour la liste et le COUNT. */
+    private static function filters(int $cat, string $q, string $minPrice, string $maxPrice): array
+    {
+        $where  = 'WHERE p.deleted_at IS NULL';
         $params = [];
+
         if ($cat > 0) {
-            $where .= ' AND categorie_id = :cat';
+            $where .= ' AND p.categorie_id = :cat';
             $params['cat'] = $cat;
         }
+        if ($q !== '') {
+            $where .= ' AND (p.nom LIKE :q OR p.description LIKE :q OR c.nom LIKE :q)';
+            $params['q'] = '%' . $q . '%';
+        }
+        if ($minPrice !== '' && is_numeric($minPrice)) {
+            $where .= ' AND p.prix_unit >= :min_price';
+            $params['min_price'] = (float) $minPrice;
+        }
+        if ($maxPrice !== '' && is_numeric($maxPrice)) {
+            $where .= ' AND p.prix_unit <= :max_price';
+            $params['max_price'] = (float) $maxPrice;
+        }
 
-        return (int) Flight::db()->fetchField("SELECT COUNT(*) FROM product $where", $params);
+        return [$where, $params];
     }
 
     /** Produit actif, ou null. $includeDeleted sert à la corbeille (étape 5). */

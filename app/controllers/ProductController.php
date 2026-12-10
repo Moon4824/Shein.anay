@@ -17,27 +17,56 @@ class ProductController
     /** GET /products */
     public function index(): void
     {
-        $query = Flight::request()->query;
-        $page  = max(1, (int) ($query['page'] ?? 1));
-        $sort  = ProductModel::normalizeSort((string) ($query['sort'] ?? 'nom'));
-        $dir   = ProductModel::normalizeDir((string) ($query['dir'] ?? 'asc'));
-        $cat   = max(0, (int) ($query['cat'] ?? 0));
+        $params = $this->listParams();
 
-        $total    = ProductModel::count($cat);
-        $pages    = max(1, (int) ceil($total / ProductModel::perPage()));
-        $page     = min($page, $pages);
-        $products = ProductModel::paginate($page, $sort, $dir, $cat);
-
-        Flight::render('products/index', [
+        Flight::render('products/index', $params + [
             'title'      => 'Produits',
-            'products'   => $products,
-            'page'       => $page,
-            'pages'      => $pages,
-            'sort'       => $sort,
-            'dir'        => $dir,
-            'cat'        => $cat,
             'categories' => CategoryModel::all(),
         ]);
+    }
+
+    /** GET /api/products : fragment HTML + pagination en JSON (AJAX). */
+    public function apiIndex(): void
+    {
+        $params = $this->listParams();
+        $params['categories'] = CategoryModel::all();
+
+        Flight::json([
+            'html'  => Flight::view()->fetch('products/_list', $params),
+            'page'  => $params['page'],
+            'pages' => $params['pages'],
+            'total' => $params['total'],
+        ]);
+    }
+
+    private function listParams(): array
+    {
+        $query = Flight::request()->query;
+        $page     = max(1, (int) ($query['page'] ?? 1));
+        $sort     = ProductModel::normalizeSort((string) ($query['sort'] ?? 'nom'));
+        $dir      = ProductModel::normalizeDir((string) ($query['dir'] ?? 'asc'));
+        $cat      = max(0, (int) ($query['cat'] ?? 0));
+        $q        = trim((string) ($query['q'] ?? ''));
+        $minPrice = trim((string) ($query['min_price'] ?? ''));
+        $maxPrice = trim((string) ($query['max_price'] ?? ''));
+
+        $total    = ProductModel::count($cat, $q, $minPrice, $maxPrice);
+        $pages    = max(1, (int) ceil($total / ProductModel::perPage()));
+        $page     = min($page, $pages);
+        $products = ProductModel::paginate($page, $sort, $dir, $cat, $q, $minPrice, $maxPrice);
+
+        return [
+            'products' => $products,
+            'page'     => $page,
+            'pages'    => $pages,
+            'total'    => $total,
+            'sort'     => $sort,
+            'dir'      => $dir,
+            'cat'      => $cat,
+            'q'        => $q,
+            'minPrice' => $minPrice,
+            'maxPrice' => $maxPrice,
+        ];
     }
 
     /** GET /products/{id} */

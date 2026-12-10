@@ -99,3 +99,9 @@ $router->group('/orders', function (Router $router) {
     $router->post('/@id/status',      [OrderController::class, 'changeStatus']);
     $router->post('/@id/cancel',      [OrderController::class, 'cancel']);
 }, $user);
+
+// --- API JSON pour les filtres AJAX (même droits que les listes) ---
+$router->group('/api', function (Router $router) {
+    $router->get('/products', [ProductController::class, 'apiIndex']);
+    $router->get('/orders',   [OrderController::class, 'apiIndex']);
+}, $user);

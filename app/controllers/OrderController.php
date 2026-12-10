@@ -24,12 +24,56 @@ class OrderController
     /** GET /orders */
     public function index(): void
     {
-        $orders = OrderModel::allFor((int) $_SESSION['user']['id'], is_gestionnaire());
+        $params = $this->listParams();
 
-        Flight::render('orders/index', [
-            'title'  => 'Commandes',
-            'orders' => $orders,
+        Flight::render('orders/index', $params + [
+            'title' => 'Commandes',
         ]);
+    }
+
+    /** GET /api/orders : fragment HTML + pagination en JSON (AJAX). */
+    public function apiIndex(): void
+    {
+        $params = $this->listParams();
+
+        Flight::json([
+            'html'  => Flight::view()->fetch('orders/_list', $params),
+            'page'  => $params['page'],
+            'pages' => $params['pages'],
+            'total' => $params['total'],
+        ]);
+    }
+
+    private function listParams(): array
+    {
+        $query = Flight::request()->query;
+        $page   = max(1, (int) ($query['page'] ?? 1));
+        $sort   = OrderModel::normalizeSort((string) ($query['sort'] ?? 'date'));
+        $dir    = OrderModel::normalizeDir((string) ($query['dir'] ?? 'desc'));
+        $q      = trim((string) ($query['q'] ?? ''));
+        $status = trim((string) ($query['statut'] ?? ''));
+        $from   = trim((string) ($query['from'] ?? ''));
+        $to     = trim((string) ($query['to'] ?? ''));
+        $userId = (int) $_SESSION['user']['id'];
+        $all    = is_gestionnaire();
+
+        $total  = OrderModel::count($q, $status, $from, $to, $userId, $all);
+        $pages  = max(1, (int) ceil($total / OrderModel::perPage()));
+        $page   = min($page, $pages);
+        $orders = OrderModel::paginate($page, $sort, $dir, $q, $status, $from, $to, $userId, $all);
+
+        return [
+            'orders' => $orders,
+            'page'   => $page,
+            'pages'  => $pages,
+            'total'  => $total,
+            'sort'   => $sort,
+            'dir'    => $dir,
+            'q'      => $q,
+            'statut' => $status,
+            'from'   => $from,
+            'to'     => $to,
+        ];
     }
 
     /** GET /orders/{id} */
