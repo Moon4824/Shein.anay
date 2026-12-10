@@ -127,6 +127,19 @@ function cart_count(): int
     return $count;
 }
 
+/** Libellé français d'un statut de commande. */
+function order_status_label(string $status): string
+{
+    return match ($status) {
+        'draft'     => 'Brouillon',
+        'pending'   => 'En attente',
+        'validated' => 'Validée',
+        'delivered' => 'Livrée',
+        'cancelled' => 'Annulée',
+        default     => $status,
+    };
+}
+
 /** URL de redirection sûre (chemin local uniquement). */
 function safe_redirect(string $value, string $fallback = '/products'): string
 {

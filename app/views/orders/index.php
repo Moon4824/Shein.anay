@@ -11,9 +11,6 @@
     <div class="card">
         <form method="get" action="/orders" class="filter-form" id="order-filters"
               aria-label="Filtrer les commandes" data-ajax-list="#order-results" data-api="/api/orders">
-            <label for="q">Recherche
-                <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Client ou n° de commande">
-            </label>
             <label for="statut">Statut
                 <select id="statut" name="statut">
                     <option value="">Tous les statuts</option>

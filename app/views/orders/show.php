@@ -11,56 +11,6 @@
 
     <div class="detail-grid">
         <div class="card">
-            <h2>Récapitulatif</h2>
-            <dl>
-                <div><dt>Date</dt><dd><?= e($order['date']) ?></dd></div>
-                <div>
-                    <dt>Client</dt>
-                    <dd>
-                        <?php if ($canManage): ?>
-                            <a href="/clients/<?= (int) $order['client_id'] ?>"><?= e($order['prenom'] . ' ' . $order['nom']) ?></a>
-                        <?php else: ?>
-                            <?= e($order['prenom'] . ' ' . $order['nom']) ?>
-                        <?php endif; ?>
-                    </dd>
-                </div>
-                <div><dt>Statut courant</dt><dd><span class="badge"><?= e($order['statut']) ?></span></dd></div>
-                <div><dt>Total</dt><dd><strong><?= e(number_format($total, 2, ',', ' ')) ?> €</strong></dd></div>
-            </dl>
-
-            <?php $next = match ($order['statut']) {
-                'draft'     => ['validated', 'cancelled'],
-                'validated' => ['delivered', 'cancelled'],
-                default     => [],
-            }; ?>
-
-            <?php if ($canManage && $next !== []): ?>
-                <form method="post" action="/orders/<?= (int) $order['id'] ?>/status" class="stack-form">
-                    <?= \app\security\Csrf::field() ?>
-                    <?= form_token_field() ?>
-                    <label>Nouveau statut
-                        <select name="status" required>
-                            <?php foreach ($next as $value): ?>
-                                <option value="<?= e($value) ?>"><?= e($value) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </label>
-                    <label>Commentaire <input type="text" name="commentaire"></label>
-                    <button type="submit" class="btn btn-primary">Changer le statut</button>
-                </form>
-            <?php endif; ?>
-
-            <?php if ($canModify): ?>
-                <form method="post" action="/orders/<?= (int) $order['id'] ?>/cancel" class="stack-form">
-                    <?= \app\security\Csrf::field() ?>
-                    <?= form_token_field() ?>
-                    <label>Commentaire <input type="text" name="commentaire" value="Commande annulée."></label>
-                    <button type="submit" class="btn btn-danger">Annuler la commande</button>
-                </form>
-            <?php endif; ?>
-        </div>
-
-        <div class="card">
             <h2>Lignes</h2>
             <div class="table-wrapper">
                 <table>
@@ -81,6 +31,56 @@
             </div>
             <p class="cart-total">Total calculé : <strong><?= e(number_format($total, 2, ',', ' ')) ?> €</strong></p>
         </div>
+
+        <div class="card">
+            <h2>Récapitulatif</h2>
+            <dl>
+                <div><dt>Date</dt><dd><?= e($order['date']) ?></dd></div>
+                <div>
+                    <dt>Client</dt>
+                    <dd>
+                        <?php if ($canManage): ?>
+                            <a href="/clients/<?= (int) $order['client_id'] ?>"><?= e($order['prenom'] . ' ' . $order['nom']) ?></a>
+                        <?php else: ?>
+                            <?= e($order['prenom'] . ' ' . $order['nom']) ?>
+                        <?php endif; ?>
+                    </dd>
+                </div>
+                <div><dt>Statut courant</dt><dd><span class="badge"><?= e(order_status_label((string) $order['statut'])) ?></span></dd></div>
+                <div><dt>Total</dt><dd><strong><?= e(number_format($total, 2, ',', ' ')) ?> €</strong></dd></div>
+            </dl>
+
+            <?php $next = match ($order['statut']) {
+                'draft'     => ['validated', 'cancelled'],
+                'validated' => ['delivered', 'cancelled'],
+                default     => [],
+            }; ?>
+
+            <?php if ($canManage && $next !== []): ?>
+                <form method="post" action="/orders/<?= (int) $order['id'] ?>/status" class="stack-form">
+                    <?= \app\security\Csrf::field() ?>
+                    <?= form_token_field() ?>
+                    <label>Nouveau statut
+                        <select name="status" required>
+                            <?php foreach ($next as $value): ?>
+                                <option value="<?= e($value) ?>"><?= e(order_status_label($value)) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <label>Commentaire <input type="text" name="commentaire"></label>
+                    <button type="submit" class="btn btn-primary">Changer le statut</button>
+                </form>
+            <?php endif; ?>
+
+            <?php if ($canModify): ?>
+                <form method="post" action="/orders/<?= (int) $order['id'] ?>/cancel" class="stack-form">
+                    <?= \app\security\Csrf::field() ?>
+                    <?= form_token_field() ?>
+                    <label>Commentaire <input type="text" name="commentaire" value="Commande annulée."></label>
+                    <button type="submit" class="btn btn-danger">Annuler la commande</button>
+                </form>
+            <?php endif; ?>
+        </div>
     </div>
 
     <div class="card">
@@ -95,7 +95,7 @@
                         <?php foreach ($history as $entry): ?>
                             <tr>
                                 <td><?= e($entry['date']) ?></td>
-                                <td><span class="badge"><?= e($entry['status']) ?></span></td>
+                                <td><span class="badge"><?= e(order_status_label((string) $entry['status'])) ?></span></td>
                                 <td><?= e($entry['commentaire'] ?? '—') ?></td>
                                 <td><?= e($entry['prenom'] . ' ' . $entry['nom']) ?></td>
                             </tr>
@@ -106,4 +106,3 @@
         <?php endif; ?>
     </div>
 </main>
-

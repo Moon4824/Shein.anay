@@ -38,11 +38,6 @@ class OrderController
     /** GET /orders */
     public function index(): void
     {
-        if (!is_gestionnaire()) {
-            Flight::redirect('/cart');
-            return;
-        }
-
         $params = $this->listParams();
 
         render('orders/index', $params + [
@@ -57,11 +52,6 @@ class OrderController
     /** GET /api/orders : fragment HTML + pagination en JSON (AJAX). */
     public function apiIndex(): void
     {
-        if (!is_gestionnaire()) {
-            Flight::json(['html' => '', 'page' => 1, 'pages' => 1, 'total' => 0], 403);
-            return;
-        }
-
         $params = $this->listParams();
 
         Flight::json([
@@ -326,6 +316,11 @@ class OrderController
             $crumbs = [
                 ['label' => 'Accueil', 'url' => '/products'],
                 ['label' => 'Commandes', 'url' => '/orders'],
+            ];
+        } elseif ($isEdit) {
+            $crumbs = [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Mes commandes', 'url' => '/orders'],
             ];
         } else {
             $crumbs = [

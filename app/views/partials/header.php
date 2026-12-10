@@ -89,6 +89,10 @@ $cartBadge = static function () use ($cartCount): string {
     <nav class="main-menu" aria-label="Navigation principale">
         <a href="/products"<?= $isActive('/products') ?>>Produits</a>
 
+        <?php if (is_utilisateur()): ?>
+            <a href="/orders"<?= $isActive('/orders') ?>>Mes commandes</a>
+        <?php endif; ?>
+
         <a href="<?= is_utilisateur() ? '/cart' : '/login?redirect=' . e(urlencode('/cart')) ?>" class="cart-link<?= str_starts_with($path, '/cart') ? ' active' : '' ?>">
             <?= icon('cart') ?>
             <span>Panier</span>

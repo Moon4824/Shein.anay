@@ -16,10 +16,6 @@ $ariaSort = static function (string $col) use ($sort, $dir): string {
     if ($sort !== $col) { return ''; }
     return $dir === 'desc' ? 'aria-sort="descending"' : 'aria-sort="ascending"';
 };
-$statusLabel = [
-    'draft' => 'Brouillon', 'validated' => 'Validée',
-    'delivered' => 'Livrée', 'cancelled' => 'Annulée',
-];
 ?>
 
 <?php if ($orders === []): ?>
@@ -30,7 +26,6 @@ $statusLabel = [
         <a class="btn btn-ghost" href="/orders">Réinitialiser les filtres</a>
     </div>
 <?php else: ?>
-    <p class="muted" role="status"><?= (int) $total ?> commande(s) trouvée(s).</p>
     <div class="card">
         <div class="table-wrapper">
             <table>
@@ -55,7 +50,7 @@ $statusLabel = [
                                 <td><?= e($order['prenom'] . ' ' . $order['nom']) ?></td>
                             <?php endif; ?>
                             <td><?= e(number_format((float) $order['montant'], 2, ',', ' ')) ?> €</td>
-                            <td><span class="badge"><?= e($statusLabel[$order['statut']] ?? $order['statut']) ?></span></td>
+                            <td><span class="badge"><?= e(order_status_label((string) $order['statut'])) ?></span></td>
                             <td><a href="/orders/<?= (int) $order['id'] ?>">Ouvrir</a></td>
                         </tr>
                     <?php endforeach; ?>
