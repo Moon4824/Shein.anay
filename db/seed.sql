@@ -86,12 +86,18 @@ INSERT OR IGNORE INTO orderline (id, order_id, product_id, qte, prix) VALUES
     (4, 2, 4, 1, 32.00),
     (5, 2, 5, 1, 27.50);
 
+INSERT OR IGNORE INTO order_status (id, code, libelle, ordre, actif) VALUES
+    (1, 'draft',     'Brouillon', 1, 1),
+    (2, 'validated', 'Validée',   2, 1),
+    (3, 'delivered', 'Livrée',    3, 1),
+    (4, 'cancelled', 'Annulée',   4, 1);
+
 -- Historique des statuts : le statut courant est la derniere ligne.
-INSERT OR IGNORE INTO orders_status (id, order_id, user_id, status, commentaire, "date") VALUES
-    (1, 1, 1, 'draft',     'Commande créée par le client.',  '2026-12-01 10:30:00'),
-    (2, 1, 2, 'validated', 'Commande validée par le gestionnaire.', '2026-12-01 11:00:00'),
-    (3, 2, 1, 'draft',     'Commande créée par le client.',  '2026-12-05 15:45:00'),
-    (4, 2, 2, 'validated', 'Commande validée.', '2026-12-05 16:10:00'),
-    (5, 2, 2, 'delivered', 'Colis remis au client.', '2026-12-06 09:00:00');
+INSERT OR IGNORE INTO orders_status (id, order_id, user_id, status_id, commentaire, "date") VALUES
+    (1, 1, 1, 1, 'Commande créée par le client.',  '2026-12-01 10:30:00'),
+    (2, 1, 2, 2, 'Commande validée par le gestionnaire.', '2026-12-01 11:00:00'),
+    (3, 2, 1, 1, 'Commande créée par le client.',  '2026-12-05 15:45:00'),
+    (4, 2, 2, 2, 'Commande validée.', '2026-12-05 16:10:00'),
+    (5, 2, 2, 3, 'Colis remis au client.', '2026-12-06 09:00:00');
 
 COMMIT;

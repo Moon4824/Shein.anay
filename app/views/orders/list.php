@@ -31,7 +31,6 @@ $ariaSort = static function (string $col) use ($sort, $dir): string {
             <table>
                 <thead>
                     <tr>
-                        <th <?= $ariaSort('id') ?>><a href="<?= e($sortLink('id')) ?>">N°<?= $arrow('id') ?></a></th>
                         <th <?= $ariaSort('date') ?>><a href="<?= e($sortLink('date')) ?>">Date<?= $arrow('date') ?></a></th>
                         <?php if (is_gestionnaire()): ?>
                             <th <?= $ariaSort('client') ?>><a href="<?= e($sortLink('client')) ?>">Client<?= $arrow('client') ?></a></th>
@@ -44,13 +43,12 @@ $ariaSort = static function (string $col) use ($sort, $dir): string {
                 <tbody>
                     <?php foreach ($orders as $order): ?>
                         <tr>
-                            <td>#<?= (int) $order['id'] ?></td>
                             <td><?= e($order['date']) ?></td>
                             <?php if (is_gestionnaire()): ?>
                                 <td><?= e($order['prenom'] . ' ' . $order['nom']) ?></td>
                             <?php endif; ?>
                             <td><?= e(number_format((float) $order['montant'], 2, ',', ' ')) ?> €</td>
-                            <td><span class="badge"><?= e(order_status_label((string) $order['statut'])) ?></span></td>
+                            <td><span class="badge"><?= e((string) ($order['statut_libelle'] ?? order_status_label((string) $order['statut']))) ?></span></td>
                             <td><a href="/orders/<?= (int) $order['id'] ?>">Ouvrir</a></td>
                         </tr>
                     <?php endforeach; ?>

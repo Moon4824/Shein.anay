@@ -41,8 +41,9 @@ class OrderController
         $params = $this->listParams();
 
         render('orders/index', $params + [
-            'title'  => 'Commandes',
-            'crumbs' => [
+            'title'    => 'Commandes',
+            'statuses' => OrderModel::statuses(),
+            'crumbs'   => [
                 ['label' => 'Accueil', 'url' => '/products'],
                 ['label' => 'Commandes'],
             ],

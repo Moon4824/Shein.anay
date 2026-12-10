@@ -38,14 +38,38 @@ class OrderModel
         return strtolower($dir) === 'asc' ? 'asc' : 'desc';
     }
 
-    /** Statut courant = dernière ligne de l'historique (date puis id). */
+    /** Référentiel des statuts (depuis la base). */
+    public static function statuses(): array
+    {
+        return Flight::db()->fetchAll(
+            'SELECT id, code, libelle, ordre, actif
+             FROM order_status
+             ORDER BY ordre ASC, id ASC'
+        );
+    }
+
+    public static function statusIdByCode(string $code): ?int
+    {
+        $id = Flight::db()->fetchField(
+            'SELECT id FROM order_status WHERE code = :code LIMIT 1',
+            ['code' => $code]
+        );
+        return $id === false || $id === null ? null : (int) $id;
+    }
+
+    /** Statut courant (code) = dernière ligne de l'historique. */
     public static function currentStatus(int $id): string
     {
-        return (string) Flight::db()->fetchField(
-            'SELECT status FROM orders_status
-             WHERE order_id = :id ORDER BY "date" DESC, id DESC LIMIT 1',
+        $code = Flight::db()->fetchField(
+            'SELECT os.code
+             FROM orders_status s
+             JOIN order_status os ON os.id = s.status_id
+             WHERE s.order_id = :id
+             ORDER BY s."date" DESC, s.id DESC
+             LIMIT 1',
             ['id' => $id]
         );
+        return is_string($code) ? $code : '';
     }
 
     /** Commande avec le client et son statut courant. */
@@ -54,8 +78,12 @@ class OrderModel
         $row = Flight::db()->fetchRow(
             'SELECT o.id, o.client_id, o.montant, o."date",
                     u.nom, u.prenom, u.email,
-                    (SELECT status FROM orders_status s
-                     WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut
+                    (SELECT os.code FROM orders_status s
+                     JOIN order_status os ON os.id = s.status_id
+                     WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut,
+                    (SELECT os.libelle FROM orders_status s
+                     JOIN order_status os ON os.id = s.status_id
+                     WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut_libelle
              FROM "order" o
              JOIN user u ON u.id = o.client_id
              WHERE o.id = :id',
@@ -95,8 +123,12 @@ class OrderModel
         return Flight::db()->fetchAll(
             "SELECT * FROM (
                 SELECT o.id, o.client_id, o.montant, o.\"date\", u.nom, u.prenom, u.email,
-                       (SELECT status FROM orders_status s
-                        WHERE s.order_id = o.id ORDER BY s.\"date\" DESC, s.id DESC LIMIT 1) AS statut
+                       (SELECT os.code FROM orders_status s
+                        JOIN order_status os ON os.id = s.status_id
+                        WHERE s.order_id = o.id ORDER BY s.\"date\" DESC, s.id DESC LIMIT 1) AS statut,
+                       (SELECT os.libelle FROM orders_status s
+                        JOIN order_status os ON os.id = s.status_id
+                        WHERE s.order_id = o.id ORDER BY s.\"date\" DESC, s.id DESC LIMIT 1) AS statut_libelle
                 FROM \"order\" o
                 JOIN user u ON u.id = o.client_id
                 $innerWhere
@@ -122,7 +154,8 @@ class OrderModel
         return (int) Flight::db()->fetchField(
             "SELECT COUNT(*) FROM (
                 SELECT o.id,
-                       (SELECT status FROM orders_status s
+                       (SELECT os.code FROM orders_status s
+                        JOIN order_status os ON os.id = s.status_id
                         WHERE s.order_id = o.id ORDER BY s.\"date\" DESC, s.id DESC LIMIT 1) AS statut
                 FROM \"order\" o
                 JOIN user u ON u.id = o.client_id
@@ -160,7 +193,7 @@ class OrderModel
             $innerWhere .= ' AND date(o."date") <= date(:to)';
             $params['to'] = $to;
         }
-        if ($status !== '' && in_array($status, ['draft', 'validated', 'delivered', 'cancelled'], true)) {
+        if ($status !== '' && self::statusIdByCode($status) !== null) {
             $outerWhere .= 'WHERE t.statut = :status';
             $params['status'] = $status;
         }
@@ -186,8 +219,9 @@ class OrderModel
     public static function history(int $id): array
     {
         return Flight::db()->fetchAll(
-            'SELECT s.status, s.commentaire, s."date", u.prenom, u.nom
+            'SELECT os.code AS status, os.libelle AS status_libelle, s.commentaire, s."date", u.prenom, u.nom
              FROM orders_status s
+             JOIN order_status os ON os.id = s.status_id
              JOIN user u ON u.id = s.user_id
              WHERE s.order_id = :id
              ORDER BY s."date" DESC, s.id DESC',
@@ -259,14 +293,19 @@ class OrderModel
                 );
             }
 
+            $statusId = self::statusIdByCode('draft');
+            if ($statusId === null) {
+                throw new RuntimeException('Statut "draft" introuvable.');
+            }
+
             $db->runQuery(
-                'INSERT INTO orders_status (order_id, user_id, status, commentaire)
-                 VALUES (:order, :user, :status, :comment)',
+                'INSERT INTO orders_status (order_id, user_id, status_id, commentaire)
+                 VALUES (:order, :user, :status_id, :comment)',
                 [
-                    'order'   => $orderId,
-                    'user'    => $authorId,
-                    'status'  => 'draft',
-                    'comment' => 'Commande créée.',
+                    'order'     => $orderId,
+                    'user'      => $authorId,
+                    'status_id' => $statusId,
+                    'comment'   => 'Commande créée.',
                 ]
             );
 
@@ -353,6 +392,11 @@ class OrderModel
             return 'Transition de statut non autorisée (' . $current . ' → ' . $status . ').';
         }
 
+        $statusId = self::statusIdByCode($status);
+        if ($statusId === null) {
+            return 'Statut inconnu.';
+        }
+
         $db = Flight::db();
         $db->beginTransaction();
         try {
@@ -367,13 +411,13 @@ class OrderModel
             }
 
             $db->runQuery(
-                'INSERT INTO orders_status (order_id, user_id, status, commentaire)
-                 VALUES (:order, :user, :status, :comment)',
+                'INSERT INTO orders_status (order_id, user_id, status_id, commentaire)
+                 VALUES (:order, :user, :status_id, :comment)',
                 [
-                    'order'   => $id,
-                    'user'    => $userId,
-                    'status'  => $status,
-                    'comment' => $comment !== '' ? $comment : 'Changement de statut.',
+                    'order'     => $id,
+                    'user'      => $userId,
+                    'status_id' => $statusId,
+                    'comment'   => $comment !== '' ? $comment : 'Changement de statut.',
                 ]
             );
 

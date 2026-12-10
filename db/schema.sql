@@ -110,6 +110,17 @@ CREATE TABLE orderline (
 );
 
 -- =====================================================
+-- Table : order_status (référentiel des statuts)
+-- =====================================================
+CREATE TABLE order_status (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    code    TEXT NOT NULL UNIQUE,
+    libelle TEXT NOT NULL,
+    ordre   INTEGER NOT NULL DEFAULT 0,
+    actif   INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0, 1))
+);
+
+-- =====================================================
 -- Table : orders_status (historique des statuts)
 -- Le statut courant est la derniere ligne (date puis id).
 -- =====================================================
@@ -117,13 +128,16 @@ CREATE TABLE orders_status (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id    INTEGER NOT NULL,
     user_id     INTEGER NOT NULL,
-    status      TEXT NOT NULL CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
+    status_id   INTEGER NOT NULL,
     commentaire TEXT,
     "date"      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (order_id) REFERENCES "order"(id)
         ON UPDATE CASCADE
         ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    FOREIGN KEY (status_id) REFERENCES order_status(id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );

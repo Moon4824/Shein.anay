@@ -46,7 +46,7 @@
                         <?php endif; ?>
                     </dd>
                 </div>
-                <div><dt>Statut courant</dt><dd><span class="badge"><?= e(order_status_label((string) $order['statut'])) ?></span></dd></div>
+                <div><dt>Statut courant</dt><dd><span class="badge"><?= e((string) ($order['statut_libelle'] ?? order_status_label((string) $order['statut']))) ?></span></dd></div>
                 <div><dt>Total</dt><dd><strong><?= e(number_format($total, 2, ',', ' ')) ?> €</strong></dd></div>
             </dl>
 
@@ -95,7 +95,7 @@
                         <?php foreach ($history as $entry): ?>
                             <tr>
                                 <td><?= e($entry['date']) ?></td>
-                                <td><span class="badge"><?= e(order_status_label((string) $entry['status'])) ?></span></td>
+                                <td><span class="badge"><?= e((string) ($entry['status_libelle'] ?? order_status_label((string) $entry['status']))) ?></span></td>
                                 <td><?= e($entry['commentaire'] ?? '—') ?></td>
                                 <td><?= e($entry['prenom'] . ' ' . $entry['nom']) ?></td>
                             </tr>

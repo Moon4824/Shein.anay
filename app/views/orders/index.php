@@ -14,8 +14,9 @@
             <label for="statut">Statut
                 <select id="statut" name="statut">
                     <option value="">Tous les statuts</option>
-                    <?php foreach (['draft' => 'Brouillon', 'validated' => 'Validée', 'delivered' => 'Livrée', 'cancelled' => 'Annulée'] as $value => $label): ?>
-                        <option value="<?= e($value) ?>"<?= $statut === $value ? ' selected' : '' ?>><?= e($label) ?></option>
+                    <?php foreach (($statuses ?? []) as $statusRow): ?>
+                        <?php $code = (string) $statusRow['code']; ?>
+                        <option value="<?= e($code) ?>"<?= $statut === $code ? ' selected' : '' ?>><?= e((string) $statusRow['libelle']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </label>
