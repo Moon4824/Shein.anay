@@ -97,7 +97,7 @@ class ClientController
         [$data, $errors] = $this->validate($_POST);
 
         if ($errors !== []) {
-            $_SESSION['old'] = $data;
+            set_old('client', $data);
             set_flash('error', 'Corrigez les champs indiqués.');
             render('clients/form', [
                 'title'  => 'Nouveau client',
@@ -117,7 +117,7 @@ class ClientController
         $data['role_id']      = UserModel::utilisateurRoleId(); // jamais depuis le formulaire
         UserModel::create($data);
 
-        unset($_SESSION['old']);
+        clear_old('client');
         set_flash('success', 'Client créé.');
         Flight::redirect('/clients'); // Post/Redirect/Get
     }
@@ -157,7 +157,7 @@ class ClientController
         [$data, $errors] = $this->validate($_POST, $id);
 
         if ($errors !== []) {
-            $_SESSION['old'] = $data;
+            set_old('client', $data);
             set_flash('error', 'Corrigez les champs indiqués.');
             $client = UserModel::find($id);
             render('clients/form', [
@@ -176,7 +176,7 @@ class ClientController
         }
 
         UserModel::update($id, $data); // role_id et estvalid intacts
-        unset($_SESSION['old']);
+        clear_old('client');
         set_flash('success', 'Client modifié.');
         Flight::redirect('/clients/' . $id);
     }

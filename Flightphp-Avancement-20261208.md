@@ -111,15 +111,21 @@ Le formulaire GET (`/products` ou `/orders`) envoie les paramètres dans l'URL (
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 | ---------- | --------------------- | ------------------------- |
-| …         | …                    | …                        |
+| Connexion | Email non vide + mot de passe vérifié côté serveur ; blocage après tentatives répétées (session) | « Identifiants invalides. » / « Trop de tentatives, réessayez plus tard... » |
+| Inscription | nom/prénom 2-100, email valide (<=255) et unique, mot de passe >= 8 ; rôle forcé à Utilisateur côté serveur | « Le nom doit faire entre 2 et 100 caractères. », « Adresse e-mail invalide. », « Cette adresse est déjà utilisée. », « Le mot de passe doit contenir au moins 8 caractères. » |
+| Client (admin/gestion) | nom/prénom 2-100, email valide (<=255) et unique (hors client modifié), mot de passe >= 8 à la création | Mêmes messages que l'inscription |
+| Produit | nom 2-100, prix numérique >= 0, stock entier >= 0, catégorie existante, images vides ignorées / URL valide ou chemin local `/assets/images/products/...` existant | « Le prix doit être un nombre positif ou nul. », « Le stock doit être un entier positif ou nul. », « Choisissez une catégorie existante. », « Indiquez une URL valide... » |
+| Commande | client valide (gestionnaire), au moins 1 ligne valide, produit existant, quantité > 0, stock suffisant ; statut/total recalculés côté serveur | « Choisissez un client valide. », « Ajoutez au moins une ligne valide. », « Stock insuffisant pour ... », « Ligne de commande invalide. » |
+| Profil | À implémenter (Étape 7) : nom/prénom 2-100, email valide/unique sauf soi, pas de modification du rôle | À implémenter |
+| Mot de passe | À implémenter (Étape 7) : ancien mot de passe correct, nouveau >= 8, confirmation identique | À implémenter |
 
 ---
 

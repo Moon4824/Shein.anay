@@ -12,21 +12,21 @@
 
                 <div class="form-group">
                     <label for="nom">Nom *</label>
-                    <input type="text" id="nom" name="nom" value="<?= old('nom') ?>"
+                    <input type="text" id="nom" name="nom" value="<?= old('nom', 'register') ?>"
                            aria-invalid="<?= isset($errors['nom']) ? 'true' : 'false' ?>" required>
                     <?php if (isset($errors['nom'])): ?><p class="error-text" role="alert"><?= e($errors['nom']) ?></p><?php endif; ?>
                 </div>
 
                 <div class="form-group">
                     <label for="prenom">Prénom *</label>
-                    <input type="text" id="prenom" name="prenom" value="<?= old('prenom') ?>"
+                    <input type="text" id="prenom" name="prenom" value="<?= old('prenom', 'register') ?>"
                            aria-invalid="<?= isset($errors['prenom']) ? 'true' : 'false' ?>" required>
                     <?php if (isset($errors['prenom'])): ?><p class="error-text" role="alert"><?= e($errors['prenom']) ?></p><?php endif; ?>
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email *</label>
-                    <input type="email" id="email" name="email" value="<?= old('email') ?>"
+                    <input type="email" id="email" name="email" value="<?= old('email', 'register') ?>"
                            aria-invalid="<?= isset($errors['email']) ? 'true' : 'false' ?>" required>
                     <?php if (isset($errors['email'])): ?><p class="error-text" role="alert"><?= e($errors['email']) ?></p><?php endif; ?>
                 </div>

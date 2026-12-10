@@ -1,5 +1,5 @@
 <?php
-$oldImages   = $_SESSION['old']['images'] ?? null;
+$oldImages   = $_SESSION['old']['product']['images'] ?? null;
 $imageValues = $oldImages !== null
     ? array_values((array) $oldImages)
     : array_map(static fn ($image) => (string) $image['lien'], $images);
@@ -8,7 +8,7 @@ if ($imageValues === []) {
 } else {
     $imageValues[] = ''; // un champ libre pour ajouter une image
 }
-$selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string) $product['categorie_id']);
+$selectedCategory = (int) old('categorie_id', 'product', $product === null ? '0' : (string) $product['categorie_id']);
 ?>
 
 <main>
@@ -27,7 +27,7 @@ $selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string)
             <div class="form-group">
                 <label for="nom">Nom *</label>
                 <input type="text" id="nom" name="nom"
-                       value="<?= $product !== null && old('nom') === '' ? e($product['nom']) : old('nom') ?>"
+                       value="<?= $product !== null && old('nom', 'product') === '' ? e($product['nom']) : old('nom', 'product') ?>"
                        aria-invalid="<?= isset($errors['nom']) ? 'true' : 'false' ?>"
                        placeholder="Ex. : Robe fluide">
                 <?php if (isset($errors['nom'])): ?>
@@ -38,7 +38,7 @@ $selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string)
             <div class="form-group">
                 <label for="prix_unit">Prix unitaire (€) *</label>
                 <input type="number" id="prix_unit" name="prix_unit" step="0.01" min="0"
-                       value="<?= $product !== null && old('prix_unit') === '' ? e((string) $product['prix_unit']) : old('prix_unit') ?>"
+                       value="<?= $product !== null && old('prix_unit', 'product') === '' ? e((string) $product['prix_unit']) : old('prix_unit', 'product') ?>"
                        aria-invalid="<?= isset($errors['prix_unit']) ? 'true' : 'false' ?>"
                        placeholder="0.00">
                 <?php if (isset($errors['prix_unit'])): ?>
@@ -49,7 +49,7 @@ $selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string)
             <div class="form-group">
                 <label for="stock">Stock *</label>
                 <input type="number" id="stock" name="stock" step="1" min="0"
-                       value="<?= $product !== null && old('stock') === '' ? e((string) $product['stock']) : old('stock') ?>"
+                       value="<?= $product !== null && old('stock', 'product') === '' ? e((string) $product['stock']) : old('stock', 'product') ?>"
                        aria-invalid="<?= isset($errors['stock']) ? 'true' : 'false' ?>"
                        placeholder="0">
                 <?php if (isset($errors['stock'])): ?>
@@ -76,7 +76,7 @@ $selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string)
             <div class="form-group">
                 <label for="description">Description</label>
                 <textarea id="description" name="description" rows="4"
-                          placeholder="Description du produit"><?= $product !== null && old('description') === '' ? e((string) $product['description']) : old('description') ?></textarea>
+                          placeholder="Description du produit"><?= $product !== null && old('description', 'product') === '' ? e((string) $product['description']) : old('description', 'product') ?></textarea>
             </div>
 
             <div class="form-group">

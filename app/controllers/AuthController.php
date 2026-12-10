@@ -15,12 +15,13 @@ class AuthController
     }
 
     /** Rendu unique de la page de connexion (succès ou erreur). */
-    private function renderLogin(?string $error): void
+    private function renderLogin(?string $error, array $errors = []): void
     {
         $redirect = safe_redirect((string) (Flight::request()->query['redirect'] ?? $_POST['redirect'] ?? ''), '/products');
         render('auth/login', [
             'title'    => 'Connexion',
             'error'    => $error,
+            'errors'   => $errors,
             'redirect' => $redirect,
             'crumbs'   => [
                 ['label' => 'Accueil', 'url' => '/products'],
@@ -44,17 +45,35 @@ class AuthController
 
         $email    = input('email');
         $password = (string) ($_POST['mot_de_passe'] ?? '');
-        $user     = AuthModel::findByEmail($email);
-        $hash     = $user === null ? '' : (string) $user['mot_de_passe'];
+        $errors   = [];
+
+        if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Saisissez une adresse e-mail valide.';
+        }
+        if ($password === '') {
+            $errors['mot_de_passe'] = 'Saisissez votre mot de passe.';
+        }
+
+        if ($errors !== []) {
+            set_old('login', ['email' => $email]);
+            $this->renderLogin(null, $errors);
+            return;
+        }
+
+        $user = AuthModel::findByEmail($email);
+        $hash = $user === null ? '' : (string) $user['mot_de_passe'];
 
         // Message identique dans tous les cas : pas d'enumeration des comptes.
         if ($user === null
             || !password_verify($password, $hash)
             || (int) $user['estvalid'] !== 1) {
             login_record_failure();
-            $_SESSION['old'] = ['email' => $email];
-            set_flash('error', 'Identifiants invalides.');
-            $this->renderLogin('Identifiants invalides.');
+            set_old('login', ['email' => $email]);
+            $message = 'Identifiants invalides.';
+            $this->renderLogin($message, [
+                'email' => $message,
+                'mot_de_passe' => $message,
+            ]);
             return;
         }
 
@@ -75,7 +94,7 @@ class AuthController
             'email'  => $user['email'],
             'role'   => AuthModel::roleName((int) $user['role_id']), // minuscules
         ];
-        unset($_SESSION['old']);
+        clear_old('login');
         set_flash('success', 'Connexion réussie.');
         $fallback = is_gestionnaire() ? '/products' : '/products';
         $redirect = safe_redirect((string) ($_POST['redirect'] ?? ''), $fallback);
@@ -145,7 +164,7 @@ class AuthController
         }
 
         if ($errors !== []) {
-            $_SESSION['old'] = $data;
+            set_old('register', $data);
             set_flash('error', 'Corrigez les champs indiqués.');
             $redirect = safe_redirect((string) ($_POST['redirect'] ?? ''), '/products');
             render('auth/register', [
@@ -168,7 +187,7 @@ class AuthController
             'role_id'       => AuthModel::roleIdByName('Utilisateur'), // role force en base
         ]);
 
-        unset($_SESSION['old']);
+        clear_old('register');
         set_flash('success', 'Compte créé. Connecte-toi.');
         $redirect = safe_redirect((string) ($_POST['redirect'] ?? ''), '/products');
         Flight::redirect('/login' . ($redirect !== '/products' ? '?redirect=' . urlencode($redirect) : ''));

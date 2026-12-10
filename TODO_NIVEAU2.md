@@ -160,11 +160,11 @@
 
 ## 5. Étape 4 — Formulaires complets
 
-- [ ] Message d'erreur affiché **près du champ** concerné avec `role="alert"`, `aria-invalid="true"` — Réalisé : … / Date : …
-- [ ] Saisie conservée après erreur via `$_SESSION['old']` (préfixé par formulaire : `old('nom', 'product')`, etc.) — Réalisé : … / Date : …
-- [ ] Protection double envoi : bouton désactivé (`app.js`) **et** jeton `form_token_field()` sur les formulaires qui créent/modifient/suppriment (pas sur login/register/logout, décision niveau 1) — Réalisé : … / Date : …
-- [ ] Validation serveur **au moins aussi stricte** que `required` / `minlength` / `type=email` côté navigateur — Réalisé : … / Date : …
-- [ ] Remplir le tableau des règles du MD (une ligne par formulaire) :
+- [x] Message d'erreur affiché **près du champ** concerné avec `role="alert"`, `aria-invalid="true"` — Réalisé : oui / Date : 10-12-26
+- [x] Saisie conservée après erreur via `$_SESSION['old']` (préfixé par formulaire : `old('nom', 'product')`, etc.) — Réalisé : oui / Date : 10-12-26
+- [x] Protection double envoi : bouton désactivé (`app.js`) **et** jeton `form_token_field()` sur les formulaires qui créent/modifient/suppriment (pas sur login/register/logout, décision niveau 1) — Réalisé : oui / Date : 10-12-26
+- [x] Validation serveur **au moins aussi stricte** que `required` / `minlength` / `type=email` côté navigateur — Réalisé : oui / Date : 10-12-26
+- [x] Remplir le tableau des règles du MD (une ligne par formulaire) — Réalisé : oui / Date : 10-12-26
 
 | Formulaire   | Règles de validation prévues                                                     | Message d'erreur prévu                                   |
 | ------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -174,7 +174,7 @@
 | Profil       | nom/prénom 2-100, e-mail valide et unique (sauf soi), ancien mot de passe correct | « Ancien mot de passe incorrect. »                      |
 | Mot de passe | ≥ 8 caractères, confirmation identique, ancien correct                           | « Les mots de passe ne correspondent pas. »             |
 
-- [ ] Cocher les 5 cases de l'étape 4 du MD — Réalisé : … / Date : …
+- [x] Cocher les 5 cases de l'étape 4 du MD — Réalisé : oui / Date : 10-12-26
 
 ---
 

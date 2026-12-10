@@ -131,7 +131,7 @@ class ProductController
         [$data, $errors] = $this->validate($_POST);
 
         if ($errors !== []) {
-            $_SESSION['old'] = $data;
+            set_old('product', $data);
             set_flash('error', 'Corrigez les champs indiqués.');
             render('products/form', [
                 'title'      => 'Nouveau produit',
@@ -152,7 +152,7 @@ class ProductController
         $id = ProductModel::create($data);
         $this->saveImages($id, $data['images']);
 
-        unset($_SESSION['old']);
+        clear_old('product');
         set_flash('success', 'Produit créé.');
         Flight::redirect('/products/' . $id);
     }
@@ -193,7 +193,7 @@ class ProductController
         [$data, $errors] = $this->validate($_POST);
 
         if ($errors !== []) {
-            $_SESSION['old'] = $data;
+            set_old('product', $data);
             set_flash('error', 'Corrigez les champs indiqués.');
             $product = ProductModel::withCategory($id);
             render('products/form', [
@@ -216,7 +216,7 @@ class ProductController
         ProductModel::update($id, $data);
         $this->saveImages($id, $data['images']);
 
-        unset($_SESSION['old']);
+        clear_old('product');
         set_flash('success', 'Produit modifié.');
         Flight::redirect('/products/' . $id);
     }

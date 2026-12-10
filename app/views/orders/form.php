@@ -9,7 +9,7 @@
         <?php if (is_gestionnaire()): ?>
             <div class="card">
                 <label for="client_id">Client
-                    <select id="client_id" name="client_id" required>
+                    <select id="client_id" name="client_id" required aria-invalid="<?= isset($errors['client_id']) ? 'true' : 'false' ?>">
                         <?php foreach ($clients as $client): ?>
                             <option value="<?= (int) $client['id'] ?>"<?= (int) $client['id'] === $clientId ? ' selected' : '' ?>>
                                 <?= e($client['prenom'] . ' ' . $client['nom']) ?> — <?= e($client['email']) ?>

@@ -16,12 +16,18 @@
 
                 <div class="form-group">
                     <label for="email">Adresse e-mail</label>
-                    <input type="email" id="email" name="email" value="<?= old('email') ?>" placeholder="vous@exemple.com" required>
+                    <input type="email" id="email" name="email" value="<?= old('email', 'login') ?>"
+                           placeholder="vous@exemple.com"
+                           aria-invalid="<?= isset($errors['email']) ? 'true' : 'false' ?>" required>
+                    <?php if (isset($errors['email'])): ?><p class="error-text" role="alert"><?= e($errors['email']) ?></p><?php endif; ?>
                 </div>
 
                 <div class="form-group">
                     <label for="mot_de_passe">Mot de passe</label>
-                    <input type="password" id="mot_de_passe" name="mot_de_passe" placeholder="Votre mot de passe" required>
+                    <input type="password" id="mot_de_passe" name="mot_de_passe"
+                           placeholder="Votre mot de passe"
+                           aria-invalid="<?= isset($errors['mot_de_passe']) ? 'true' : 'false' ?>" required>
+                    <?php if (isset($errors['mot_de_passe'])): ?><p class="error-text" role="alert"><?= e($errors['mot_de_passe']) ?></p><?php endif; ?>
                 </div>
 
                 <div class="form-actions" style="justify-content: space-between;">
@@ -30,6 +36,7 @@
                 </div>
             </form>
         </div>
+
+        <p class="auth-footer">Pas encore de compte ? <a href="/register<?= !empty($redirect) && $redirect !== '/products' ? '?redirect=' . e(urlencode($redirect)) : '' ?>">Inscrivez-vous</a></p>
     </div>
 </main>
-

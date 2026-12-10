@@ -14,7 +14,7 @@
             <div class="form-group">
                 <label for="nom">Nom *</label>
                 <input type="text" id="nom" name="nom"
-                       value="<?= $client !== null && old('nom') === '' ? e($client['nom']) : old('nom') ?>"
+                       value="<?= $client !== null && old('nom', 'client') === '' ? e($client['nom']) : old('nom', 'client') ?>"
                        aria-invalid="<?= isset($errors['nom']) ? 'true' : 'false' ?>"
                        placeholder="Ex. : Diallo">
                 <?php if (isset($errors['nom'])): ?>
@@ -25,7 +25,7 @@
             <div class="form-group">
                 <label for="prenom">Prénom *</label>
                 <input type="text" id="prenom" name="prenom"
-                       value="<?= $client !== null && old('prenom') === '' ? e($client['prenom']) : old('prenom') ?>"
+                       value="<?= $client !== null && old('prenom', 'client') === '' ? e($client['prenom']) : old('prenom', 'client') ?>"
                        aria-invalid="<?= isset($errors['prenom']) ? 'true' : 'false' ?>"
                        placeholder="Ex. : Sami">
                 <?php if (isset($errors['prenom'])): ?>
@@ -36,7 +36,7 @@
             <div class="form-group">
                 <label for="email">Email *</label>
                 <input type="email" id="email" name="email"
-                       value="<?= $client !== null && old('email') === '' ? e($client['email']) : old('email') ?>"
+                       value="<?= $client !== null && old('email', 'client') === '' ? e($client['email']) : old('email', 'client') ?>"
                        aria-invalid="<?= isset($errors['email']) ? 'true' : 'false' ?>"
                        placeholder="nom@exemple.com">
                 <p class="help-text">L'adresse doit être unique.</p>

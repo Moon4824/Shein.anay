@@ -18,10 +18,26 @@ function input(string $key, string $default = ''): string
     return trim((string) ($_POST[$key] ?? $default));
 }
 
-/** Réaffiche la valeur précédemment saisie après une erreur. */
-function old(string $key, string $default = ''): string
+/** Réaffiche la valeur précédemment saisie après une erreur (préfixée par formulaire). */
+function old(string $key, string $form = '', string $default = ''): string
 {
-    return e($_SESSION['old'][$key] ?? $default);
+    $value = $form !== ''
+        ? ($_SESSION['old'][$form][$key] ?? $default)
+        : ($_SESSION['old'][$key] ?? $default);
+
+    return e((string) $value);
+}
+
+/** Enregistre les valeurs saisies pour un formulaire donné. */
+function set_old(string $form, array $data): void
+{
+    $_SESSION['old'][$form] = $data;
+}
+
+/** Supprime les valeurs saisies d'un formulaire donné. */
+function clear_old(string $form): void
+{
+    unset($_SESSION['old'][$form]);
 }
 
 /**
