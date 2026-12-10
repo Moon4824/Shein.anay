@@ -16,7 +16,7 @@
     <?php else: ?>
         <div class="card">
             <div class="table-wrapper">
-                <table>
+                <table class="cart-table">
                     <thead>
                         <tr>
                             <th>Produit</th>
@@ -28,16 +28,22 @@
                     </thead>
                     <tbody>
                         <?php foreach ($items as $item): ?>
+                            <?php
+                                $qty   = (int) $item['qte'];
+                                $stock = (int) $item['stock'];
+                                $minus = max(1, $qty - 1);
+                                $plus  = min($stock, $qty + 1);
+                            ?>
                             <tr>
                                 <td><?= e($item['nom']) ?></td>
                                 <td><?= e(number_format($item['prix_unit'], 2, ',', ' ')) ?> €</td>
                                 <td>
-                                    <form method="post" action="/cart/update/<?= (int) $item['id'] ?>" class="inline-form">
+                                    <form method="post" action="/cart/update/<?= (int) $item['id'] ?>" class="qty-control" aria-label="Quantité pour <?= e($item['nom']) ?>">
                                         <?= \app\security\Csrf::field() ?>
                                         <?= form_token_field() ?>
-                                        <input type="number" name="qte" min="1" max="<?= (int) $item['stock'] ?>"
-                                               value="<?= (int) $item['qte'] ?>" aria-label="Quantité pour <?= e($item['nom']) ?>">
-                                        <button type="submit" class="btn btn-ghost">Modifier</button>
+                                        <button type="submit" name="qte" value="<?= $minus ?>" class="qty-btn" aria-label="Diminuer la quantité"<?= $qty <= 1 ? ' disabled' : '' ?>>−</button>
+                                        <span class="qty-value" aria-live="polite"><?= $qty ?></span>
+                                        <button type="submit" name="qte" value="<?= $plus ?>" class="qty-btn" aria-label="Augmenter la quantité"<?= $qty >= $stock ? ' disabled' : '' ?>>+</button>
                                     </form>
                                 </td>
                                 <td><?= e(number_format($item['total'], 2, ',', ' ')) ?> €</td>
@@ -51,9 +57,15 @@
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
+                    <tfoot>
+                        <tr class="cart-total-row">
+                            <td colspan="3"></td>
+                            <td class="cart-total-label">Total</td>
+                            <td class="cart-total-value"><?= e(number_format($total, 2, ',', ' ')) ?> €</td>
+                        </tr>
+                    </tfoot>
                 </table>
             </div>
-            <p class="cart-total">Total du panier : <strong><?= e(number_format($total, 2, ',', ' ')) ?> €</strong></p>
         </div>
     <?php endif; ?>
 </main>

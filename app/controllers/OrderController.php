@@ -38,6 +38,11 @@ class OrderController
     /** GET /orders */
     public function index(): void
     {
+        if (!is_gestionnaire()) {
+            Flight::redirect('/cart');
+            return;
+        }
+
         $params = $this->listParams();
 
         render('orders/index', $params + [
@@ -52,6 +57,11 @@ class OrderController
     /** GET /api/orders : fragment HTML + pagination en JSON (AJAX). */
     public function apiIndex(): void
     {
+        if (!is_gestionnaire()) {
+            Flight::json(['html' => '', 'page' => 1, 'pages' => 1, 'total' => 0], 403);
+            return;
+        }
+
         $params = $this->listParams();
 
         Flight::json([
@@ -312,15 +322,18 @@ class OrderController
         string $title = 'Nouvelle commande',
         bool $isEdit = false
     ): void {
-        $crumbs = [
-            ['label' => 'Accueil', 'url' => '/products'],
-            ['label' => 'Commandes', 'url' => '/orders'],
-        ];
-        if ($isEdit) {
-            $crumbs[] = ['label' => $title];
+        if (is_gestionnaire()) {
+            $crumbs = [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Commandes', 'url' => '/orders'],
+            ];
         } else {
-            $crumbs[] = ['label' => 'Nouvelle commande'];
+            $crumbs = [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Panier', 'url' => '/cart'],
+            ];
         }
+        $crumbs[] = ['label' => $isEdit ? $title : 'Nouvelle commande'];
 
         render('orders/form', [
             'title'    => $title,
