@@ -72,22 +72,22 @@
 
 | Fonction                                                                  | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Tables `Order` et `OrderLine` ajoutées au schéma                    | [ ]  | …   | …                                       |
-| Création d'une commande avec plusieurs lignes                            | [ ]  | …   | …                                       |
-| Prix unitaire copié dans la ligne (`unit_price`)                       | [ ]  | …   | …                                       |
-| Total de la commande recalculé à chaque modification des lignes         | [ ]  | …   | …                                       |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ]  | …   | …                                       |
-| Liste et détail d'une commande avec le client et les lignes              | [ ]  | …   | …                                       |
-| Un utilisateur ne modifie que ses propres commandes                       | [ ]  | …   | …                                       |
-| Annulation d'une commande par le gestionnaire                             | [ ]  | …   | …                                       |
+| Tables `Order` et `OrderLine` ajoutées au schéma                    | [x]  | 10-12-26 | ETU 2                             |
+| Création d'une commande avec plusieurs lignes                            | [x]  | 10-12-26 | ETU 2                             |
+| Prix unitaire copié dans la ligne (`unit_price`)                       | [x]  | 10-12-26 | ETU 2                             |
+| Total de la commande recalculé à chaque modification des lignes         | [x]  | 10-12-26 | ETU 2                             |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x]  | 10-12-26 | ETU 2                             |
+| Liste et détail d'une commande avec le client et les lignes              | [x]  | 10-12-26 | ETU 2                             |
+| Un utilisateur ne modifie que ses propres commandes                       | [x]  | 10-12-26 | ETU 2                             |
+| Annulation d'une commande par le gestionnaire                             | [x]  | 10-12-26 | ETU 2                             |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+Le total est `SUM(orderline.prix × orderline.qte)`, recalculé en SQL à chaque modification des lignes tant que la commande est en `draft`, puis figé après validation. Le prix unitaire est copié dans la ligne au moment de la création : si le prix du produit change ensuite, la commande ancienne garde son prix d'origine et l'historique reste exact. Le montant affiché dans le tableau de bord provient de la même requête que la liste des commandes.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+Avec le compte `utilisateur@example.com`, l'ouverture de `/orders/1` après avoir remplacé temporairement son `client_id` par celui d'un autre client renvoie le **code 403** avec la page « Accès refusé » ; le compte gestionnaire ouvre la même commande en 200. La base a été restaurée après le test. Un second essai confirme qu'un utilisateur ne peut pas modifier une commande `delivered` (`GET /orders/3/edit` → 403), et qu'une tentative de création avec une quantité supérieure au stock est refusée avec le message « Stock insuffisant pour Robe fluide (10 disponible(s)). » sans créer la commande. Validation par le gestionnaire : le statut passe `draft → validated`, le stock de la référence passe de 12 à 10, puis `validated → delivered`.
 
 ---
 

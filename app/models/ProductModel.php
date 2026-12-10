@@ -63,6 +63,15 @@ class ProductModel
         );
     }
 
+    /** Tous les produits actifs, pour les listes déroulantes du formulaire de commande. */
+    public static function allActive(): array
+    {
+        return Flight::db()->fetchAll(
+            'SELECT id, nom, prix_unit, stock FROM product
+             WHERE deleted_at IS NULL ORDER BY nom ASC'
+        );
+    }
+
     /** Nombre total de produits actifs, éventuellement limités à une catégorie. */
     public static function count(int $cat = 0): int
     {

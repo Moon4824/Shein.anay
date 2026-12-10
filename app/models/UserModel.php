@@ -136,6 +136,14 @@ class UserModel
         Flight::db()->runQuery('UPDATE user SET estvalid = 0 WHERE id = :id', ['id' => $id]);
     }
 
+    /** Clients actifs, pour la liste déroulante du gestionnaire. */
+    public static function allActive(): array
+    {
+        return Flight::db()->fetchAll(
+            'SELECT id, nom, prenom, email FROM user WHERE estvalid = 1 ORDER BY nom ASC, prenom ASC'
+        );
+    }
+
     /** ID du role "Utilisateur", lu en base (pas code en dur). */
     public static function utilisateurRoleId(): int
     {

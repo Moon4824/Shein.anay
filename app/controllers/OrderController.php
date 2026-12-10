@@ -1,0 +1,259 @@
+<?php
+
+namespace app\controllers;
+
+use app\models\Cart;
+use app\models\OrderModel;
+use app\models\ProductModel;
+use app\models\UserModel;
+use Flight;
+
+class OrderController
+{
+    private function notFound(): void
+    {
+        Flight::response()->status(404);
+        Flight::render('errors/404');
+    }
+
+    private function forbidden(): void
+    {
+        Flight::halt(403, Flight::view()->fetch('errors/403', ['title' => 'Accès refusé']));
+    }
+
+    /** GET /orders */
+    public function index(): void
+    {
+        $orders = OrderModel::allFor((int) $_SESSION['user']['id'], is_gestionnaire());
+
+        Flight::render('orders/index', [
+            'title'  => 'Commandes',
+            'orders' => $orders,
+        ]);
+    }
+
+    /** GET /orders/{id} */
+    public function show(int $id): void
+    {
+        $order = $id > 0 ? OrderModel::withClient($id) : null;
+        if ($order === null) { $this->notFound(); return; }
+
+        if (!is_gestionnaire() && (int) $order['client_id'] !== (int) $_SESSION['user']['id']) {
+            $this->forbidden();
+        }
+
+        Flight::render('orders/show', [
+            'title'     => 'Commande #' . $id,
+            'order'     => $order,
+            'lines'     => OrderModel::lines($id),
+            'history'   => OrderModel::history($id),
+            'total'     => OrderModel::total($id),
+            'canManage' => is_gestionnaire(),
+            'canModify' => OrderModel::canModify($id, (int) $_SESSION['user']['id'], is_gestionnaire()),
+        ]);
+    }
+
+    /** GET /orders/create */
+    public function create(): void
+    {
+        $lines = [];
+        foreach (Cart::items() as $item) {
+            $lines[] = ['product_id' => $item['id'], 'qte' => $item['qte']];
+        }
+
+        $clientId = (int) $_SESSION['user']['id'];
+        if (is_gestionnaire() && (int) (Flight::request()->query['client_id'] ?? 0) > 0) {
+            $candidate = (int) Flight::request()->query['client_id'];
+            if (UserModel::find($candidate) !== null) {
+                $clientId = $candidate;
+            }
+        }
+
+        $this->renderForm($lines, $clientId, []);
+    }
+
+    /** GET /orders/{id}/edit : uniquement tant que la commande est un brouillon */
+    public function edit(int $id): void
+    {
+        $order = $id > 0 ? OrderModel::withClient($id) : null;
+        if ($order === null) { $this->notFound(); return; }
+        if (!OrderModel::canModify($id, (int) $_SESSION['user']['id'], is_gestionnaire())) {
+            $this->forbidden();
+        }
+
+        $lines = [];
+        foreach (OrderModel::lines($id) as $line) {
+            $lines[] = ['product_id' => (int) $line['product_id'], 'qte' => (int) $line['qte']];
+        }
+
+        $this->renderForm($lines, (int) $order['client_id'], [], '/orders/' . $id, 'Modifier la commande', true);
+    }
+
+    /** POST /orders */
+    public function store(): void
+    {
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Formulaire déjà envoyé. Aucune commande supplémentaire.');
+            Flight::redirect('/orders');
+            return;
+        }
+
+        $clientId = (int) $_SESSION['user']['id'];
+        $errors = [];
+        if (is_gestionnaire()) {
+            $posted = (int) input('client_id');
+            if ($posted <= 0 || UserModel::find($posted) === null) {
+                $errors['client_id'] = 'Choisissez un client existant.';
+            } else {
+                $clientId = $posted;
+            }
+        }
+
+        $lines = $this->parseLines();
+        if ($lines === []) {
+            $lines = $this->cartLines();
+        }
+        if ($lines === []) {
+            $errors['lines'] = 'La commande doit contenir au moins une ligne.';
+        }
+
+        if ($errors !== []) {
+            $this->renderForm($lines, $clientId, $errors);
+            return;
+        }
+
+        [$error, $orderId] = OrderModel::create($clientId, $lines, (int) $_SESSION['user']['id']);
+        if ($error !== '') {
+            $errors['lines'] = $error;
+            $this->renderForm($lines, $clientId, $errors);
+            return;
+        }
+
+        Cart::clear();
+        set_flash('success', 'Commande créée.');
+        Flight::redirect('/orders/' . $orderId);
+    }
+
+    /** POST /orders/{id} : modification des lignes d'un brouillon */
+    public function update(int $id): void
+    {
+        $order = $id > 0 ? OrderModel::withClient($id) : null;
+        if ($order === null) { $this->notFound(); return; }
+        if (!OrderModel::canModify($id, (int) $_SESSION['user']['id'], is_gestionnaire())) {
+            $this->forbidden();
+        }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Formulaire déjà envoyé.');
+            Flight::redirect('/orders/' . $id);
+            return;
+        }
+
+        $lines = $this->parseLines();
+        $error = OrderModel::updateLines($id, $lines);
+        if ($error !== '') {
+            set_flash('error', $error);
+        } else {
+            set_flash('success', 'Lignes de la commande mises à jour.');
+        }
+        Flight::redirect('/orders/' . $id);
+    }
+
+    /** POST /orders/{id}/status : gestionnaire/admin */
+    public function changeStatus(int $id): void
+    {
+        if (!is_gestionnaire()) { $this->forbidden(); }
+        $order = $id > 0 ? OrderModel::withClient($id) : null;
+        if ($order === null) { $this->notFound(); return; }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Action déjà effectuée.');
+            Flight::redirect('/orders/' . $id);
+            return;
+        }
+
+        $status = input('status');
+        $error = OrderModel::changeStatus(
+            $id,
+            $status,
+            input('commentaire'),
+            (int) $_SESSION['user']['id']
+        );
+
+        set_flash($error === '' ? 'success' : 'error', $error === '' ? 'Statut mis à jour.' : $error);
+        Flight::redirect('/orders/' . $id);
+    }
+
+    /** POST /orders/{id}/cancel : propriétaire (brouillon) ou gestionnaire */
+    public function cancel(int $id): void
+    {
+        $order = $id > 0 ? OrderModel::withClient($id) : null;
+        if ($order === null) { $this->notFound(); return; }
+
+        $owner = (int) $order['client_id'] === (int) $_SESSION['user']['id'];
+        $draft = OrderModel::currentStatus($id) === 'draft';
+        if (!is_gestionnaire() && !($owner && $draft)) {
+            $this->forbidden();
+        }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Action déjà effectuée.');
+            Flight::redirect('/orders/' . $id);
+            return;
+        }
+
+        $error = OrderModel::changeStatus(
+            $id,
+            'cancelled',
+            input('commentaire', 'Commande annulée.'),
+            (int) $_SESSION['user']['id']
+        );
+
+        set_flash($error === '' ? 'success' : 'error', $error === '' ? 'Commande annulée.' : $error);
+        Flight::redirect('/orders/' . $id);
+    }
+
+    /** Lignes envoyées par le formulaire. */
+    private function parseLines(): array
+    {
+        $lines = [];
+        foreach ((array) ($_POST['lines'] ?? []) as $line) {
+            $productId = (int) ($line['product_id'] ?? 0);
+            $qty = (int) ($line['qte'] ?? 0);
+            if ($productId <= 0 || $qty <= 0) {
+                continue;
+            }
+            $lines[] = ['product_id' => $productId, 'qte' => $qty];
+        }
+        return $lines;
+    }
+
+    private function cartLines(): array
+    {
+        $lines = [];
+        foreach (Cart::items() as $item) {
+            $lines[] = ['product_id' => $item['id'], 'qte' => $item['qte']];
+        }
+        return $lines;
+    }
+
+    private function renderForm(
+        array $lines,
+        int $clientId,
+        array $errors,
+        string $action = '/orders',
+        string $title = 'Nouvelle commande',
+        bool $isEdit = false
+    ): void {
+        Flight::render('orders/form', [
+            'title'    => $title,
+            'lines'    => $lines,
+            'clientId' => $clientId,
+            'clients'  => is_gestionnaire() ? UserModel::allActive() : [],
+            'products' => ProductModel::allActive(),
+            'errors'   => $errors,
+            'action'   => $action,
+            'isEdit'   => $isEdit,
+        ]);
+    }
+}

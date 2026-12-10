@@ -75,15 +75,20 @@
                         <p class="product-price"><?= e($price) ?> €</p>
                         <p class="product-stock">Stock disponible : <?= (int) $product['stock'] ?></p>
 
-                        <div class="product-cart" aria-label="Ajout au panier">
-                            <button type="button" class="btn btn-ghost cart-btn" disabled
-                                    aria-label="Diminuer la quantité">−</button>
-                            <span class="cart-qty" aria-label="Quantité">0</span>
-                            <button type="button" class="btn btn-ghost cart-btn" disabled
-                                    aria-label="Augmenter la quantité">+</button>
-                            <button type="button" class="btn btn-secondary" disabled>Ajouter au panier</button>
-                        </div>
-                        <p class="help-text">Le panier sera disponible à l’étape suivante.</p>
+                        <?php if (is_utilisateur() && !is_gestionnaire()): ?>
+                            <?php if ((int) $product['stock'] > 0): ?>
+                                <form method="post" action="/cart/add/<?= (int) $product['id'] ?>" class="product-cart">
+                                    <?= \app\security\Csrf::field() ?>
+                                    <?= form_token_field() ?>
+                                    <label class="cart-qty-label">Quantité
+                                        <input type="number" name="qte" min="1" max="<?= (int) $product['stock'] ?>" value="1">
+                                    </label>
+                                    <button type="submit" class="btn btn-secondary">Ajouter au panier</button>
+                                </form>
+                            <?php else: ?>
+                                <p class="help-text" role="status">Rupture de stock.</p>
+                            <?php endif; ?>
+                        <?php endif; ?>
 
                         <?php if (is_gestionnaire()): ?>
                             <div class="product-actions">

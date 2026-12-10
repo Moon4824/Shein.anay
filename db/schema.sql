@@ -108,3 +108,22 @@ CREATE TABLE orderline (
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
+
+-- =====================================================
+-- Table : orders_status (historique des statuts)
+-- Le statut courant est la derniere ligne (date puis id).
+-- =====================================================
+CREATE TABLE orders_status (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id    INTEGER NOT NULL,
+    user_id     INTEGER NOT NULL,
+    status      TEXT NOT NULL CHECK (status IN ('draft', 'validated', 'delivered', 'cancelled')),
+    commentaire TEXT,
+    "date"      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES "order"(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);

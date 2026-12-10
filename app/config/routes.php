@@ -2,10 +2,13 @@
 
 use app\controllers\AdminController;
 use app\controllers\AuthController;
+use app\controllers\CartController;
 use app\controllers\ClientController;
+use app\controllers\OrderController;
 use app\controllers\ProductController;
 use app\middlewares\AdminMiddleware;
 use app\middlewares\AuthMiddleware;
+use app\middlewares\ClientOnlyMiddleware;
 use app\middlewares\CsrfMiddleware;
 use app\middlewares\GestionnaireMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -74,4 +77,25 @@ $router->group('', function (Router $router) {
 $router->group('', function (Router $router) {
     $router->get('/products',                 [ProductController::class, 'index']);
     $router->get('/products/@id',             [ProductController::class, 'show']);
+}, $user);
+
+// --- Panier : réservé au rôle utilisateur (client) ---
+$router->group('/cart', function (Router $router) {
+    $router->get('',                 [CartController::class, 'index']);
+    $router->post('/add/@id',        [CartController::class, 'add']);
+    $router->post('/update/@id',     [CartController::class, 'update']);
+    $router->post('/remove/@id',     [CartController::class, 'remove']);
+}, array_merge($user, [ ClientOnlyMiddleware::class ]));
+
+// --- Commandes : lecture et création pour utilisateur et plus ---
+// /create est déclaré avant /@id pour ne pas être traité comme un identifiant.
+$router->group('/orders', function (Router $router) {
+    $router->get('',                  [OrderController::class, 'index']);
+    $router->get('/create',           [OrderController::class, 'create']);
+    $router->post('',                 [OrderController::class, 'store']);
+    $router->get('/@id/edit',         [OrderController::class, 'edit']);
+    $router->get('/@id',              [OrderController::class, 'show']);
+    $router->post('/@id',             [OrderController::class, 'update']);
+    $router->post('/@id/status',      [OrderController::class, 'changeStatus']);
+    $router->post('/@id/cancel',      [OrderController::class, 'cancel']);
 }, $user);

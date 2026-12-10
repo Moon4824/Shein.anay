@@ -32,6 +32,10 @@ if ($user !== null) {
         <a href="/"<?= $isActive('/') ?>>Accueil</a>
         <?php if ($user !== null): ?>
             <a href="/products"<?= $isActive('/products') ?>>Produits</a>
+            <?php if (is_utilisateur() && !is_gestionnaire()): ?>
+                <a href="/cart"<?= $isActive('/cart') ?>>Panier (<?= \app\models\Cart::count() ?>)</a>
+            <?php endif; ?>
+            <a href="/orders"<?= $isActive('/orders') ?>>Commandes</a>
         <?php endif; ?>
         <?php if (is_admin()): ?>
         <a href="/clients"<?= $isActive('/clients') ?>>Clients</a>
