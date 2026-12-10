@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ                                       | Valeur                                                                           |
-| ------------------------------------------- | -------------------------------------------------------------------------------- |
-| Membre 1 (user git)                         | Iantra16                                                                         |
-| ETU 1 (numéro étudiant du membre 1)       | ETU003970                                                                        |
-| Membre 2 (user git)                         | Moon4824                                                                         |
-| ETU 2 (numéro étudiant du membre 2)       | ETU003967                                                                        |
-| Contexte choisi (gargote, papeterie, autre) | Vente en ligne                                                                   |
-| Nom du projet                               | Shein.anay                                                                       |
-| Adresse du dépôt Git                      | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git)  |
+| Champ                                       | Valeur                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| Membre 1 (user git)                         | Iantra16                                                                        |
+| ETU 1 (numéro étudiant du membre 1)       | ETU003970                                                                       |
+| Membre 2 (user git)                         | Moon4824                                                                        |
+| ETU 2 (numéro étudiant du membre 2)       | ETU003967                                                                       |
+| Contexte choisi (gargote, papeterie, autre) | Vente en ligne                                                                  |
+| Nom du projet                               | Shein.anay                                                                      |
+| Adresse du dépôt Git                      | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -36,9 +36,9 @@
 
 | #  | Étape                                         | Statut   | Date de fin |
 | -- | ---------------------------------------------- | -------- | ----------- |
-| 1  | Produits et catégories                        | Terminé  | 09-12-26   |
+| 1  | Produits et catégories                        | Terminé | 09-12-26    |
 | 2  | Commandes et lignes de commande                | À faire | …          |
-| 3  | Tri, recherche et filtres                      | Terminé  | 10-12-26   |
+| 3  | Tri, recherche et filtres                      | Terminé | 10-12-26    |
 | 4  | Formulaires complets                           | À faire | …          |
 | 5  | Suppression logique et suppression définitive | À faire | …          |
 | 6  | Tableau de bord                                | À faire | …          |
@@ -53,7 +53,7 @@
 
 | Fonction                                                            | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
-| Tables `Category` et `Product` ajoutées au schéma             | [x]  | 08-12-26 | ETU 2                                   |
+| Tables `Category` et `Product` ajoutées au schéma             | [x]  | 08-12-26 | ETU 2                                    |
 | Liste des produits avec leur catégorie                             | [x]  | 09-12-26 | …                                       |
 | Détail d'un produit                                                | [x]  | 09-12-26 | …                                       |
 | Création et modification d'un produit (prix, stock, catégorie)    | [x]  | 09-12-26 | …                                       |
@@ -70,16 +70,16 @@
 
 ## Étape 2 : Commandes et lignes de commande
 
-| Fonction                                                                  | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Tables `Order` et `OrderLine` ajoutées au schéma                    | [x]  | 10-12-26 | ETU 2                             |
-| Création d'une commande avec plusieurs lignes                            | [x]  | 10-12-26 | ETU 2                             |
-| Prix unitaire copié dans la ligne (`unit_price`)                       | [x]  | 10-12-26 | ETU 2                             |
-| Total de la commande recalculé à chaque modification des lignes         | [x]  | 10-12-26 | ETU 2                             |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x]  | 10-12-26 | ETU 2                             |
-| Liste et détail d'une commande avec le client et les lignes              | [x]  | 10-12-26 | ETU 2                             |
-| Un utilisateur ne modifie que ses propres commandes                       | [x]  | 10-12-26 | ETU 2                             |
-| Annulation d'une commande par le gestionnaire                             | [x]  | 10-12-26 | ETU 2                             |
+| Fonction                                                                  | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Tables `Order` et `OrderLine` ajoutées au schéma                    | [x]  | 10-12-26 | ETU 2                                    |
+| Création d'une commande avec plusieurs lignes                            | [x]  | 10-12-26 | ETU 2                                    |
+| Prix unitaire copié dans la ligne (`unit_price`)                       | [x]  | 10-12-26 | ETU 2                                    |
+| Total de la commande recalculé à chaque modification des lignes         | [x]  | 10-12-26 | ETU 2                                    |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x]  | 10-12-26 | ETU 2                                    |
+| Liste et détail d'une commande avec le client et les lignes              | [x]  | 10-12-26 | ETU 2                                    |
+| Un utilisateur ne modifie que ses propres commandes                       | [x]  | 10-12-26 | ETU 2                                    |
+| Annulation d'une commande par le gestionnaire                             | [x]  | 10-12-26 | ETU 2                                    |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -95,11 +95,11 @@ Avec le compte `utilisateur@example.com`, l'ouverture de `/orders/1` après avoi
 
 | Fonction                                                                | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ----------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
-| Tri par colonne sur l'ensemble des données (côté serveur)            | [x]  | 10-12-26 | …                                       |
-| Recherche textuelle avec délai de déclenchement                       | [x]  | 10-12-26 | …                                       |
-| Filtres (statut, date, catégorie)                                      | [x]  | 10-12-26 | …                                       |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x]  | 10-12-26 | …                                       |
-| Message clair quand aucun résultat ne correspond                       | [x]  | 10-12-26 | …                                       |
+| Tri par colonne sur l'ensemble des données (côté serveur)            | [x]  | 10-12-26 | ETU 1                                    |
+| Recherche textuelle avec délai de déclenchement                       | [x]  | 10-12-26 | ETU 1                                    |
+| Filtres (statut, date, catégorie)                                      | [x]  | 10-12-26 | ETU 1                                    |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x]  | 10-12-26 | ETU 1                                    |
+| Message clair quand aucun résultat ne correspond                       | [x]  | 10-12-26 | ETU 1                                    |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
