@@ -10,7 +10,12 @@ class AdminController
     public function index(): void
     {
         render('admin/users', [
-            'title' => 'Comptes et rôles',
+            'title'  => 'Comptes et rôles',
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Administration'],
+                ['label' => 'Comptes et rôles'],
+            ],
         ]);
     }
 }

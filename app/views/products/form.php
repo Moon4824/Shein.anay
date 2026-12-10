@@ -11,18 +11,6 @@ if ($imageValues === []) {
 $selectedCategory = (int) old('categorie_id', $product === null ? '0' : (string) $product['categorie_id']);
 ?>
 
-<?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/products'],
-    ['label' => 'Produits', 'url' => '/products'],
-]; ?>
-<?php if ($product === null): ?>
-    <?php $crumbs[] = ['label' => 'Nouveau produit']; ?>
-<?php else: ?>
-    <?php $crumbs[] = ['label' => $product['nom'], 'url' => '/products/' . (int) $product['id']]; ?>
-    <?php $crumbs[] = ['label' => 'Modifier']; ?>
-<?php endif; ?>
-<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
-
 <main>
     <div class="page-header">
         <h1 class="page-title"><?= e($title) ?></h1>

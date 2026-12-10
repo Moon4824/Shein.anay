@@ -13,12 +13,26 @@ class OrderController
     private function notFound(): void
     {
         Flight::response()->status(404);
-        render('errors/404');
+        render('errors/404', [
+            'title'  => 'Page introuvable',
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Erreur'],
+            ],
+        ]);
     }
 
     private function forbidden(): void
     {
-        Flight::halt(403, Flight::view()->fetch('errors/403', ['title' => 'Accès refusé']));
+        Flight::response()->status(403);
+        render('errors/403', [
+            'title'  => 'Accès refusé',
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Accès refusé'],
+            ],
+        ]);
+        exit;
     }
 
     /** GET /orders */
@@ -27,7 +41,11 @@ class OrderController
         $params = $this->listParams();
 
         render('orders/index', $params + [
-            'title' => 'Commandes',
+            'title'  => 'Commandes',
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Commandes'],
+            ],
         ]);
     }
 
@@ -94,6 +112,11 @@ class OrderController
             'total'     => OrderModel::total($id),
             'canManage' => is_gestionnaire(),
             'canModify' => OrderModel::canModify($id, (int) $_SESSION['user']['id'], is_gestionnaire()),
+            'crumbs'    => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Commandes', 'url' => '/orders'],
+                ['label' => 'Commande #' . $id],
+            ],
         ]);
     }
 
@@ -289,6 +312,16 @@ class OrderController
         string $title = 'Nouvelle commande',
         bool $isEdit = false
     ): void {
+        $crumbs = [
+            ['label' => 'Accueil', 'url' => '/products'],
+            ['label' => 'Commandes', 'url' => '/orders'],
+        ];
+        if ($isEdit) {
+            $crumbs[] = ['label' => $title];
+        } else {
+            $crumbs[] = ['label' => 'Nouvelle commande'];
+        }
+
         render('orders/form', [
             'title'    => $title,
             'lines'    => $lines,
@@ -298,6 +331,7 @@ class OrderController
             'errors'   => $errors,
             'action'   => $action,
             'isEdit'   => $isEdit,
+            'crumbs'   => $crumbs,
         ]);
     }
 }

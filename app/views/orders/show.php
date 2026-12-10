@@ -1,10 +1,3 @@
-<?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/products'],
-    ['label' => 'Commandes', 'url' => '/orders'],
-    ['label' => 'Commande #' . (int) $order['id']],
-]; ?>
-<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
-
 <main>
     <div class="page-header">
         <h1 class="page-title">Commande #<?= (int) $order['id'] ?></h1>

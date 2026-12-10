@@ -1,10 +1,3 @@
-<?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/products'],
-    ['label' => 'Clients', 'url' => '/clients'],
-    ['label' => $client['prenom'] . ' ' . $client['nom']],
-]; ?>
-<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
-
 <main>
     <div class="page-header">
         <h1 class="page-title"><?= e($client['prenom'] . ' ' . $client['nom']) ?></h1>

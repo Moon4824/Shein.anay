@@ -1,9 +1,3 @@
-<?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/products'],
-    ['label' => 'Connexion'],
-]; ?>
-<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
-
 <main>
     <div style="max-width: 480px; margin: 24px auto;">
         <div class="card">

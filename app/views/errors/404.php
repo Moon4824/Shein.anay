@@ -1,9 +1,3 @@
-<?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/products'],
-    ['label' => 'Page introuvable'],
-]; ?>
-<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
-
 <main>
     <div class="card" style="max-width: 720px; margin: 24px auto; text-align: center; padding: 40px 24px;">
         <p style="font-size: 3rem; margin-bottom: 8px; color: var(--bleu);"><?= icon('search') ?></p>

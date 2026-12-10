@@ -10,7 +10,13 @@ class ClientController
     private function notFound(): void
     {
         Flight::response()->status(404);
-        render('errors/404');
+        render('errors/404', [
+            'title'  => 'Page introuvable',
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Erreur'],
+            ],
+        ]);
     }
 
     /** GET /clients */
@@ -35,6 +41,10 @@ class ClientController
             'sort'    => $sort,
             'dir'     => $dir,
             'q'       => $q,
+            'crumbs'  => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Clients'],
+            ],
         ]);
     }
 
@@ -50,6 +60,11 @@ class ClientController
             'title'  => 'Fiche client',
             'client' => $client,
             'orders' => UserModel::ordersOf($id), // 2 requetes au total
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Clients', 'url' => '/clients'],
+                ['label' => $client['prenom'] . ' ' . $client['nom']],
+            ],
         ]);
     }
 
@@ -61,6 +76,11 @@ class ClientController
             'client' => null,
             'errors' => [],
             'action' => '/clients',
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Clients', 'url' => '/clients'],
+                ['label' => 'Nouveau client'],
+            ],
         ]);
     }
 
@@ -84,6 +104,11 @@ class ClientController
                 'client' => null,
                 'errors' => $errors,
                 'action' => '/clients',
+                'crumbs' => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Clients', 'url' => '/clients'],
+                    ['label' => 'Nouveau client'],
+                ],
             ]);
             return;
         }
@@ -108,6 +133,12 @@ class ClientController
             'client' => $client,
             'errors' => [],
             'action' => '/clients/' . $id,
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Clients', 'url' => '/clients'],
+                ['label' => $client['prenom'] . ' ' . $client['nom'], 'url' => '/clients/' . (int) $client['id']],
+                ['label' => 'Modifier'],
+            ],
         ]);
     }
 
@@ -128,11 +159,18 @@ class ClientController
         if ($errors !== []) {
             $_SESSION['old'] = $data;
             set_flash('error', 'Corrigez les champs indiqués.');
+            $client = UserModel::find($id);
             render('clients/form', [
                 'title'  => 'Modifier le client',
-                'client' => UserModel::find($id),
+                'client' => $client,
                 'errors' => $errors,
                 'action' => '/clients/' . $id,
+                'crumbs' => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Clients', 'url' => '/clients'],
+                    ['label' => ($client['prenom'] ?? '') . ' ' . ($client['nom'] ?? ''), 'url' => '/clients/' . $id],
+                    ['label' => 'Modifier'],
+                ],
             ]);
             return;
         }
@@ -153,6 +191,12 @@ class ClientController
             'title'  => 'Supprimer le client',
             'client' => $client,
             'orders' => UserModel::ordersOf($id),
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Clients', 'url' => '/clients'],
+                ['label' => $client['prenom'] . ' ' . $client['nom'], 'url' => '/clients/' . (int) $client['id']],
+                ['label' => 'Supprimer'],
+            ],
         ]);
     }
 

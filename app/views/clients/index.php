@@ -1,9 +1,3 @@
-<?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/products'],
-    ['label' => 'Clients'],
-]; ?>
-<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
-
 <main>
     <div class="page-header">
         <h1 class="page-title">Clients</h1>

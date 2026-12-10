@@ -1,10 +1,3 @@
-<?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/products'],
-    ['label' => 'Commandes', 'url' => '/orders'],
-    ['label' => $isEdit ? 'Modifier' : 'Nouvelle commande'],
-]; ?>
-<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
-
 <main>
     <div class="page-header"><h1 class="page-title"><?= e($title) ?></h1></div>
 

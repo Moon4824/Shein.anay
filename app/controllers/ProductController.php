@@ -11,7 +11,13 @@ class ProductController
     private function notFound(): void
     {
         Flight::response()->status(404);
-        render('errors/404');
+        render('errors/404', [
+            'title'  => 'Page introuvable',
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Erreur'],
+            ],
+        ]);
     }
 
     /** GET /products */
@@ -22,6 +28,10 @@ class ProductController
         render('products/index', $params + [
             'title'      => 'Produits',
             'categories' => CategoryModel::all(),
+            'crumbs'     => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Produits'],
+            ],
         ]);
     }
 
@@ -83,6 +93,11 @@ class ProductController
             'images'  => ProductModel::imagesOf($id),
             'history' => is_gestionnaire() ? ProductModel::historiquePrix($id) : [],
             'canEdit' => is_gestionnaire(),
+            'crumbs'  => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Produits', 'url' => '/products'],
+                ['label' => $product['nom']],
+            ],
         ]);
     }
 
@@ -96,6 +111,11 @@ class ProductController
             'categories' => CategoryModel::all(),
             'errors'     => [],
             'action'     => '/products',
+            'crumbs'     => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Produits', 'url' => '/products'],
+                ['label' => 'Nouveau produit'],
+            ],
         ]);
     }
 
@@ -120,6 +140,11 @@ class ProductController
                 'categories' => CategoryModel::all(),
                 'errors'     => $errors,
                 'action'     => '/products',
+                'crumbs'     => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Produits', 'url' => '/products'],
+                    ['label' => 'Nouveau produit'],
+                ],
             ]);
             return;
         }
@@ -145,6 +170,12 @@ class ProductController
             'categories' => CategoryModel::all(),
             'errors'     => [],
             'action'     => '/products/' . $id,
+            'crumbs'     => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Produits', 'url' => '/products'],
+                ['label' => $product['nom'], 'url' => '/products/' . (int) $product['id']],
+                ['label' => 'Modifier'],
+            ],
         ]);
     }
 
@@ -164,13 +195,20 @@ class ProductController
         if ($errors !== []) {
             $_SESSION['old'] = $data;
             set_flash('error', 'Corrigez les champs indiqués.');
+            $product = ProductModel::withCategory($id);
             render('products/form', [
                 'title'      => 'Modifier le produit',
-                'product'    => ProductModel::withCategory($id),
+                'product'    => $product,
                 'images'     => $data['images'],
                 'categories' => CategoryModel::all(),
                 'errors'     => $errors,
                 'action'     => '/products/' . $id,
+                'crumbs'     => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Produits', 'url' => '/products'],
+                    ['label' => $product['nom'] ?? 'Produit', 'url' => '/products/' . $id],
+                    ['label' => 'Modifier'],
+                ],
             ]);
             return;
         }
@@ -192,6 +230,12 @@ class ProductController
         render('products/delete', [
             'title'   => 'Supprimer le produit',
             'product' => $product,
+            'crumbs'  => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Produits', 'url' => '/products'],
+                ['label' => $product['nom'], 'url' => '/products/' . (int) $product['id']],
+                ['label' => 'Supprimer'],
+            ],
         ]);
     }
 

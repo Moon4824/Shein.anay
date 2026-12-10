@@ -1,17 +1,3 @@
-<?php $crumbs = $client === null
-    ? [
-        ['label' => 'Accueil', 'url' => '/products'],
-        ['label' => 'Clients', 'url' => '/clients'],
-        ['label' => 'Nouveau client'],
-    ]
-    : [
-        ['label' => 'Accueil', 'url' => '/products'],
-        ['label' => 'Clients', 'url' => '/clients'],
-        ['label' => $client['prenom'] . ' ' . $client['nom'], 'url' => '/clients/' . (int) $client['id']],
-        ['label' => 'Modifier'],
-    ]; ?>
-<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
-
 <main>
     <div class="page-header">
         <h1 class="page-title"><?= e($title) ?></h1>

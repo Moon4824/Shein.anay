@@ -1,11 +1,3 @@
-<?php $crumbs = [
-    ['label' => 'Accueil', 'url' => '/products'],
-    ['label' => 'Produits', 'url' => '/products'],
-    ['label' => $product['nom'], 'url' => '/products/' . (int) $product['id']],
-    ['label' => 'Supprimer'],
-]; ?>
-<?php include __DIR__ . '/../partials/breadcrumb.php'; ?>
-
 <main>
     <div class="page-header">
         <h1 class="page-title">Supprimer le produit</h1>

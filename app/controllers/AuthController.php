@@ -22,6 +22,10 @@ class AuthController
             'title'    => 'Connexion',
             'error'    => $error,
             'redirect' => $redirect,
+            'crumbs'   => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Connexion'],
+            ],
         ]);
     }
 
@@ -106,6 +110,10 @@ class AuthController
             'title'    => 'Inscription',
             'errors'   => [],
             'redirect' => $redirect,
+            'crumbs'   => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Inscription'],
+            ],
         ]);
     }
 
@@ -139,9 +147,15 @@ class AuthController
         if ($errors !== []) {
             $_SESSION['old'] = $data;
             set_flash('error', 'Corrigez les champs indiqués.');
+            $redirect = safe_redirect((string) ($_POST['redirect'] ?? ''), '/products');
             render('auth/register', [
-                'title'  => 'Inscription',
-                'errors' => $errors,
+                'title'    => 'Inscription',
+                'errors'   => $errors,
+                'redirect' => $redirect,
+                'crumbs'   => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Inscription'],
+                ],
             ]);
             return;
         }

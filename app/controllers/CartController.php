@@ -11,9 +11,13 @@ class CartController
     public function index(): void
     {
         render('cart/index', [
-            'title' => 'Mon panier',
-            'items' => Cart::items(),
-            'total' => Cart::total(),
+            'title'  => 'Mon panier',
+            'items'  => Cart::items(),
+            'total'  => Cart::total(),
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Mon panier'],
+            ],
         ]);
     }
 
