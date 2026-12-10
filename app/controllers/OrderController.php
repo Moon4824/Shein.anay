@@ -37,7 +37,7 @@ class OrderController
         $params = $this->listParams();
 
         Flight::json([
-            'html'  => Flight::view()->fetch('orders/_list', $params),
+            'html'  => Flight::view()->fetch('orders/list', $params),
             'page'  => $params['page'],
             'pages' => $params['pages'],
             'total' => $params['total'],

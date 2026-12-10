@@ -59,7 +59,7 @@
     </div>
 
     <div id="product-results" data-list-container>
-        <?php include __DIR__ . '/_list.php'; ?>
+        <?php include __DIR__ . '/list.php'; ?>
     </div>
 </main>
 

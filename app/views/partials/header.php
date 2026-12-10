@@ -67,7 +67,7 @@ if ($user !== null) {
         <?php foreach ($_SESSION['flash'] as $flash): ?>
             <div class="message message--<?= $flash['type'] === 'error' ? 'error' : 'success' ?>"
                  role="<?= $flash['type'] === 'error' ? 'alert' : 'status' ?>">
-                <span aria-hidden="true"><?= $flash['type'] === 'error' ? '✖' : '✔' ?></span>
+                <?= icon($flash['type'] === 'error' ? 'error' : 'check') ?>
                 <span><?= e($flash['message']) ?></span>
             </div>
         <?php endforeach; ?>

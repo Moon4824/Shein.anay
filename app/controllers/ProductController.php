@@ -32,7 +32,7 @@ class ProductController
         $params['categories'] = CategoryModel::all();
 
         Flight::json([
-            'html'  => Flight::view()->fetch('products/_list', $params),
+            'html'  => Flight::view()->fetch('products/list', $params),
             'page'  => $params['page'],
             'pages' => $params['pages'],
             'total' => $params['total'],

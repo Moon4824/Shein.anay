@@ -8,7 +8,7 @@
 
 <main>
     <div class="card" style="max-width: 720px; margin: 24px auto; text-align: center; padding: 40px 24px;">
-        <p style="font-size: 3rem; margin-bottom: 8px;" aria-hidden="true">🔎</p>
+        <p style="font-size: 3rem; margin-bottom: 8px; color: var(--bleu);"><?= icon('search') ?></p>
         <h1 class="page-title" style="border-left: 0; padding-left: 0; text-align: center;">404 — Page introuvable</h1>
         <p class="muted">Cette adresse ou cet identifiant n'existe pas, ou la ressource a été déplacée.</p>
         <div style="margin-top: 20px;">

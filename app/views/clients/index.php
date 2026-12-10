@@ -54,7 +54,7 @@
     <div class="card">
         <?php if ($clients === []): ?>
             <div class="empty-state">
-                <span class="icon" aria-hidden="true">👤</span>
+                <?= icon('user', 'icon') ?>
                 <p>Aucun client ne correspond à cette recherche.</p>
             </div>
         <?php else: ?>

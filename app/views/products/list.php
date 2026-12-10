@@ -2,7 +2,7 @@
 
 <?php if ($products === []): ?>
     <div class="empty-state" role="status">
-        <span class="icon" aria-hidden="true">👗</span>
+        <?= icon('product', 'icon') ?>
         <p><?= $hasFilters ? 'Aucun produit ne correspond à ces filtres.' : 'Aucun produit disponible pour le moment.' ?></p>
         <p class="muted">Essayez un autre terme ou supprimez les filtres.</p>
         <a class="btn btn-ghost" href="/products">Réinitialiser les filtres</a>
@@ -18,7 +18,7 @@
                     <?php if (!empty($product['image'])): ?>
                         <img src="<?= e($product['image']) ?>" alt="<?= e($product['nom']) ?>" loading="lazy">
                     <?php else: ?>
-                        <span class="product-no-image" aria-hidden="true">📷</span>
+                        <?= icon('image', 'product-no-image') ?>
                     <?php endif; ?>
                 </a>
                 <div class="product-body">

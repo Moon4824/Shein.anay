@@ -24,7 +24,7 @@ $statusLabel = [
 
 <?php if ($orders === []): ?>
     <div class="empty-state" role="status">
-        <span class="icon" aria-hidden="true">📦</span>
+        <?= icon('package', 'icon') ?>
         <p><?= $hasFilters ? 'Aucune commande ne correspond à ces filtres.' : 'Aucune commande à afficher.' ?></p>
         <p class="muted">Essayez un autre terme ou supprimez les filtres.</p>
         <a class="btn btn-ghost" href="/orders">Réinitialiser les filtres</a>

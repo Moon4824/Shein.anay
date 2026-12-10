@@ -17,7 +17,7 @@
 
     <?php if ($items === []): ?>
         <div class="empty-state" role="status">
-            <span class="icon" aria-hidden="true">🛒</span>
+            <?= icon('cart', 'icon') ?>
             <p>Votre panier est vide.</p>
             <p class="muted">Ajoutez des produits depuis la liste pour préparer une commande.</p>
             <a class="btn btn-ghost" href="/products">Voir les produits</a>

@@ -24,7 +24,7 @@
             <h2>Photos</h2>
             <?php if ($images === []): ?>
                 <div class="empty-state" role="status">
-                    <span class="icon" aria-hidden="true">📷</span>
+                    <?= icon('image', 'icon') ?>
                     <p>Aucune photo pour ce produit.</p>
                 </div>
             <?php else: ?>
