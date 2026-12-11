@@ -142,3 +142,28 @@ CREATE TABLE orders_status (
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
+
+-- =====================================================
+-- Table : audit_log (journal des actions sensibles)
+-- user_id reste NULL pour une connexion échouée sur une
+-- adresse inconnue : on ne journalise jamais le mot de passe
+-- ni le jeton envoyé, seulement des informations de contexte.
+-- =====================================================
+CREATE TABLE audit_log (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NULL,
+    action      TEXT NOT NULL,
+    target_type TEXT NULL,
+    target_id   INTEGER NULL,
+    details     TEXT NULL,
+    ip          TEXT NULL,
+    user_agent  TEXT NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE SET NULL
+);
+
+CREATE INDEX idx_audit_log_created_at ON audit_log(created_at);
+CREATE INDEX idx_audit_log_action ON audit_log(action);
+CREATE INDEX idx_audit_log_user_id ON audit_log(user_id);
