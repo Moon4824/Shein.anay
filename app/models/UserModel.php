@@ -32,24 +32,25 @@ class UserModel
         return strtolower($dir) === 'desc' ? 'desc' : 'asc';
     }
 
-    /** Retourne seulement les lignes de la page demandée. */
+    /** Retourne seulement les lignes de la page demandée (clients = rôle Utilisateur). */
     public static function paginate(int $page, string $sort, string $q, string $dir = 'asc'): array
     {
         $orderBy   = self::SORTABLE[self::normalizeSort($sort)] ?? 'nom';
         $direction = self::normalizeDir($dir) === 'desc' ? 'DESC' : 'ASC';
         $offset    = ($page - 1) * self::perPage();
-        $where     = 'WHERE estvalid = 1';
+        $where     = "WHERE u.estvalid = 1 AND r.nom = 'Utilisateur'";
         $params    = [];
 
         if ($q !== '') {
-            $where .= ' AND (nom LIKE :q OR prenom LIKE :q OR email LIKE :q)';
+            $where .= ' AND (u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q)';
             $params['q'] = '%' . $q . '%';
         }
 
-        $sql = "SELECT id, nom, prenom, email, role_id, estvalid, date_ajout
-                FROM user
+        $sql = "SELECT u.id, u.nom, u.prenom, u.email, u.role_id, u.estvalid, u.date_ajout
+                FROM user u
+                JOIN role r ON r.id = u.role_id
                 $where
-                ORDER BY $orderBy $direction
+                ORDER BY u.$orderBy $direction
                 LIMIT :limit OFFSET :offset";
         $params['limit']  = self::perPage();
         $params['offset'] = $offset;
@@ -60,14 +61,17 @@ class UserModel
     /** Nombre total de lignes correspondant au filtre (pour le nombre de pages). */
     public static function count(string $q): int
     {
-        $where  = 'WHERE estvalid = 1';
+        $where  = "WHERE u.estvalid = 1 AND r.nom = 'Utilisateur'";
         $params = [];
         if ($q !== '') {
-            $where .= ' AND (nom LIKE :q OR prenom LIKE :q OR email LIKE :q)';
+            $where .= ' AND (u.nom LIKE :q OR u.prenom LIKE :q OR u.email LIKE :q)';
             $params['q'] = '%' . $q . '%';
         }
 
-        return (int) Flight::db()->fetchField("SELECT COUNT(*) FROM user $where", $params);
+        return (int) Flight::db()->fetchField(
+            "SELECT COUNT(*) FROM user u JOIN role r ON r.id = u.role_id $where",
+            $params
+        );
     }
 
     /** Une seule ligne, ou null si l'identifiant n'existe pas. */
@@ -136,11 +140,15 @@ class UserModel
         Flight::db()->runQuery('UPDATE user SET estvalid = 0 WHERE id = :id', ['id' => $id]);
     }
 
-    /** Clients actifs, pour la liste déroulante du gestionnaire. */
+    /** Clients actifs (rôle Utilisateur), pour les listes déroulantes. */
     public static function allActive(): array
     {
         return Flight::db()->fetchAll(
-            'SELECT id, nom, prenom, email FROM user WHERE estvalid = 1 ORDER BY nom ASC, prenom ASC'
+            "SELECT u.id, u.nom, u.prenom, u.email
+             FROM user u
+             JOIN role r ON r.id = u.role_id
+             WHERE u.estvalid = 1 AND r.nom = 'Utilisateur'
+             ORDER BY u.nom ASC, u.prenom ASC"
         );
     }
 
@@ -148,5 +156,54 @@ class UserModel
     public static function utilisateurRoleId(): int
     {
         return (int) Flight::db()->fetchField("SELECT id FROM role WHERE nom = 'Utilisateur'");
+    }
+
+    /** Tous les comptes (actifs/inactifs) avec nom de rôle, pour l'admin. */
+    public static function allWithRoles(): array
+    {
+        $stmt = Flight::db()->query(
+            "SELECT u.id, u.nom, u.prenom, u.email, u.role_id, u.estvalid, u.date_ajout,
+                    r.nom AS role_nom
+             FROM user u
+             JOIN role r ON r.id = u.role_id
+             ORDER BY u.estvalid DESC, r.id DESC, u.nom ASC, u.prenom ASC"
+        );
+        return $stmt->fetchAll();
+    }
+
+    /** Liste des rôles disponibles. */
+    public static function roles(): array
+    {
+        $stmt = Flight::db()->query('SELECT id, nom FROM role ORDER BY id ASC');
+        return $stmt->fetchAll();
+    }
+
+    public static function findWithRole(int $id): ?array
+    {
+        $row = Flight::db()->fetchRow(
+            "SELECT u.id, u.nom, u.prenom, u.email, u.role_id, u.estvalid, u.date_ajout,
+                    r.nom AS role_nom
+             FROM user u
+             JOIN role r ON r.id = u.role_id
+             WHERE u.id = :id",
+            ['id' => $id]
+        );
+        return count($row) > 0 ? $row->getData() : null;
+    }
+
+    public static function updateRole(int $id, int $roleId): void
+    {
+        Flight::db()->runQuery(
+            'UPDATE user SET role_id = :role_id WHERE id = :id',
+            ['role_id' => $roleId, 'id' => $id]
+        );
+    }
+
+    public static function setActive(int $id, bool $active): void
+    {
+        Flight::db()->runQuery(
+            'UPDATE user SET estvalid = :estvalid WHERE id = :id',
+            ['estvalid' => $active ? 1 : 0, 'id' => $id]
+        );
     }
 }

@@ -80,6 +80,8 @@ $router->group('', function (Router $router) {
 // --- Administration : controle des droits sur chaque route ---
 $router->group('/admin', function (Router $router) {
     $router->get('/users', [AdminController::class, 'index']);
+    $router->post('/users/@id/role', [AdminController::class, 'updateRole']);
+    $router->post('/users/@id/toggle', [AdminController::class, 'toggleActive']);
 }, $admin);
 
 // --- Catégories : gestion réservée aux gestionnaires et administrateurs ---

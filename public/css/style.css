@@ -885,3 +885,23 @@ form.qty-control {
   align-items: center;
   gap: 6px;
 }
+
+/* ===== Admin comptes & rôles ===== */
+.badge-manager { background: #e8f1fb; color: var(--bleu); border: 1px solid #c9d8ea; }
+.account-cell .muted { font-size: .85rem; margin-top: 2px; }
+.role-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.role-select {
+  min-width: 170px;
+  max-width: 220px;
+}
+.btn-sm {
+  padding: 6px 10px;
+  font-size: .85rem;
+}
+.row-muted { opacity: .72; }
+.admin-users-table td, .admin-users-table th { vertical-align: middle; }
