@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var input = document.createElement('input');
         input.type = 'url';
         input.name = 'images[]';
-        input.placeholder = '/assets/images/products/mon-image.svg';
+        input.placeholder = '/assets/images/products/mon-image.jpg';
         container.appendChild(input);
         input.focus();
     });
@@ -194,5 +194,84 @@ document.addEventListener('DOMContentLoaded', function () {
             var params = linkUrl.searchParams;
             loadList(params, form.action + '?' + params.toString());
         });
+    });
+});
+
+// Galerie produit : lightbox/carrousel.
+document.addEventListener('DOMContentLoaded', function () {
+    var gallery = document.getElementById('product-gallery');
+    var lightbox = document.getElementById('product-lightbox');
+    if (!gallery || !lightbox) {
+        return;
+    }
+
+    var items = Array.prototype.slice.call(gallery.querySelectorAll('[data-gallery-index]'));
+    var image = document.getElementById('lightbox-image');
+    var caption = document.getElementById('lightbox-caption');
+    var closeButtons = Array.prototype.slice.call(lightbox.querySelectorAll('[data-lightbox-close]'));
+    var prev = lightbox.querySelector('[data-lightbox-prev]');
+    var next = lightbox.querySelector('[data-lightbox-next]');
+    var current = 0;
+
+    function render(index) {
+        if (!items.length) {
+            return;
+        }
+        current = (index + items.length) % items.length;
+        var img = items[current].querySelector('img');
+        if (!img) {
+            return;
+        }
+        image.src = img.getAttribute('src') || '';
+        image.alt = img.getAttribute('alt') || 'Photo produit';
+        caption.textContent = 'Photo ' + (current + 1) + ' / ' + items.length;
+    }
+
+    function open(index) {
+        render(index);
+        lightbox.hidden = false;
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function close() {
+        lightbox.hidden = true;
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        image.src = '';
+    }
+
+    items.forEach(function (item, index) {
+        item.addEventListener('click', function () {
+            open(index);
+        });
+    });
+
+    closeButtons.forEach(function (button) {
+        button.addEventListener('click', close);
+    });
+
+    if (prev) {
+        prev.addEventListener('click', function () {
+            render(current - 1);
+        });
+    }
+    if (next) {
+        next.addEventListener('click', function () {
+            render(current + 1);
+        });
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (lightbox.hidden) {
+            return;
+        }
+        if (event.key === 'Escape') {
+            close();
+        } else if (event.key === 'ArrowLeft') {
+            render(current - 1);
+        } else if (event.key === 'ArrowRight') {
+            render(current + 1);
+        }
     });
 });

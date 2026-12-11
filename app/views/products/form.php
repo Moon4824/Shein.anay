@@ -84,7 +84,7 @@ $selectedCategory = (int) old('categorie_id', 'product', $product === null ? '0'
                 <div id="images" class="stack">
                     <?php foreach ($imageValues as $lien): ?>
                         <input type="text" name="images[]" value="<?= e($lien) ?>"
-                               placeholder="/assets/images/products/robe-fluide-1.svg">
+                               placeholder="/assets/images/products/robe-fluide-1.jpg">
                     <?php endforeach; ?>
                 </div>
                 <p class="help-text">Chemin local sous <code>/assets/images/products/</code> (fichier existant) ou URL complète. Laissez un champ vide pour supprimer l’image correspondante.</p>
