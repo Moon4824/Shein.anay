@@ -50,6 +50,18 @@ class AuthModel
         return count($row) > 0 ? $row->getData() : null;
     }
 
+    /** Ligne complète d'un utilisateur, hash inclus (vérification du mot de passe actuel). */
+    public static function findByIdWithHash(int $id): ?array
+    {
+        $row = Flight::db()->fetchRow(
+            'SELECT id, nom, prenom, email, mot_de_passe, role_id, estvalid
+             FROM user WHERE id = :id',
+            ['id' => $id]
+        );
+
+        return count($row) > 0 ? $row->getData() : null;
+    }
+
     /** Remplace un hash quand l'algorithme par defaut de PHP a change. */
     public static function updatePassword(int $id, string $hash): void
     {
