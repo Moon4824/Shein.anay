@@ -319,6 +319,9 @@ class OrderController
         }
 
         OrderModel::softDelete($id);
+        audit_log('order_soft_deleted', null, 'order', $id, [
+            'commande' => '#' . $id,
+        ]);
         set_flash('success', 'Commande supprimée (elle reste dans l’historique).');
         Flight::redirect('/orders');
     }
@@ -350,6 +353,9 @@ class OrderController
         }
 
         OrderModel::restore($id);
+        audit_log('order_restored', null, 'order', $id, [
+            'commande' => '#' . $id,
+        ]);
         set_flash('success', 'Commande restaurée.');
         Flight::redirect('/orders/trash');
     }
@@ -387,6 +393,9 @@ class OrderController
 
         try {
             OrderModel::deletePermanently($id);
+            audit_log('order_deleted', null, 'order', $id, [
+                'commande' => '#' . $id,
+            ]);
             set_flash('success', 'Commande supprimée définitivement.');
         } catch (RuntimeException $error) {
             set_flash('error', $error->getMessage());
