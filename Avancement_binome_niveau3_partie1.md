@@ -59,13 +59,13 @@
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : 1 heure. C’est assez court pour limiter le risque si le lien fuit, mais suffisant pour tester et utiliser le lien sans stress.
+- Durée de validité du jeton et raison de ce choix : 10 minutes. C’est court pour limiter le risque si le lien fuit, tout en laissant le temps de l’ouvrir pendant la démo/test.
 - Jeton stocké en clair ou haché, avec la raison : Jeton **haché** (SHA-256) en base (`token_hash`). Le jeton brut n’est connu que dans le lien envoyé ; si la base fuit, le hash seul ne permet pas de réutiliser directement le lien.
 - Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : Envoi **simulé** en local : le lien est écrit dans `storage/logs/mail.log` et consultable côté interface via `/dev/mailbox` (outil de test).
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-Le lien de réinitialisation donne un accès sensible au compte, donc il ne doit pas rester valide longtemps. L’expiration limite la fenêtre d’attaque si le lien est intercepté ou consulté plus tard. L’usage unique empêche de réutiliser un lien déjà vu (historique, logs, partage), et on invalide aussi les anciens jetons après changement.
+Le lien de réinitialisation donne un accès sensible au compte, donc il ne doit pas rester valide longtemps (10 minutes ici). L’expiration limite la fenêtre d’attaque si le lien est intercepté ou consulté plus tard. L’usage unique empêche de réutiliser un lien déjà vu (historique, logs, partage), et on invalide aussi les anciens jetons après changement.
 
 ---
 

@@ -6,7 +6,7 @@ use Flight;
 
 class PasswordResetModel
 {
-    private const TTL_MINUTES = 60;
+    private const TTL_MINUTES = 10;
 
     /** Crée un jeton de réinitialisation (retourne le jeton brut). */
     public static function createForUser(int $userId, ?string $ipAddress = null): string
