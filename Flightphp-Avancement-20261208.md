@@ -41,7 +41,7 @@
 | 3  | Tri, recherche et filtres                      | Terminé | 10-12-26    |
 | 4  | Formulaires complets                           | À faire | …          |
 | 5  | Suppression logique et suppression définitive | Terminé | 11-12-26    |
-| 6  | Tableau de bord                                | À faire | …          |
+| 6  | Tableau de bord                                | Terminé | 11-12-26    |
 | 7  | Profil et paramètres                          | À faire | …          |
 | 8  | Navigation et retours à l'utilisateur         | À faire | …          |
 | 9  | Design finalisé                               | À faire | …          |
@@ -111,31 +111,31 @@ Le formulaire GET (`/products` ou `/orders`) envoie les paramètres dans l'URL (
 
 ## Étape 4 : Formulaires complets
 
-- [x] Message d'erreur affiché près du champ concerné
-- [x] Saisie conservée après une erreur
-- [x] Protection contre le double envoi (bouton désactivé ou jeton)
-- [x] Validation côté serveur au moins aussi stricte que côté client
-- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [X] Message d'erreur affiché près du champ concerné
+- [X] Saisie conservée après une erreur
+- [X] Protection contre le double envoi (bouton désactivé ou jeton)
+- [X] Validation côté serveur au moins aussi stricte que côté client
+- [X] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
-| Formulaire | Règles de validation | Message d'erreur affiché |
-| ---------- | --------------------- | ------------------------- |
-| Connexion | Email non vide + mot de passe vérifié côté serveur ; blocage après tentatives répétées (session) | « Identifiants invalides. » / « Trop de tentatives, réessayez plus tard... » |
-| Inscription | nom/prénom 2-100, email valide (<=255) et unique, mot de passe >= 8 ; rôle forcé à Utilisateur côté serveur | « Le nom doit faire entre 2 et 100 caractères. », « Adresse e-mail invalide. », « Cette adresse est déjà utilisée. », « Le mot de passe doit contenir au moins 8 caractères. » |
-| Client (admin/gestion) | nom/prénom 2-100, email valide (<=255) et unique (hors client modifié), mot de passe >= 8 à la création | Mêmes messages que l'inscription |
-| Produit | nom 2-100, prix numérique >= 0, stock entier >= 0, catégorie existante, images vides ignorées / URL valide ou chemin local `/assets/images/products/...` existant | « Le prix doit être un nombre positif ou nul. », « Le stock doit être un entier positif ou nul. », « Choisissez une catégorie existante. », « Indiquez une URL valide... » |
-| Commande | client valide (gestionnaire), au moins 1 ligne valide, produit existant, quantité > 0, stock suffisant ; statut/total recalculés côté serveur | « Choisissez un client valide. », « Ajoutez au moins une ligne valide. », « Stock insuffisant pour ... », « Ligne de commande invalide. » |
-| Profil | À implémenter (Étape 7) : nom/prénom 2-100, email valide/unique sauf soi, pas de modification du rôle | À implémenter |
-| Mot de passe | À implémenter (Étape 7) : ancien mot de passe correct, nouveau >= 8, confirmation identique | À implémenter |
+| Formulaire             | Règles de validation                                                                                                                                                  | Message d'erreur affiché                                                                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connexion              | Email non vide + mot de passe vérifié côté serveur ; blocage après tentatives répétées (session)                                                               | « Identifiants invalides. » / « Trop de tentatives, réessayez plus tard... »                                                                                                           |
+| Inscription            | nom/prénom 2-100, email valide (<=255) et unique, mot de passe >= 8 ; rôle forcé à Utilisateur côté serveur                                                      | « Le nom doit faire entre 2 et 100 caractères. », « Adresse e-mail invalide. », « Cette adresse est déjà utilisée. », « Le mot de passe doit contenir au moins 8 caractères. » |
+| Client (admin/gestion) | nom/prénom 2-100, email valide (<=255) et unique (hors client modifié), mot de passe >= 8 à la création                                                            | Mêmes messages que l'inscription                                                                                                                                                           |
+| Produit                | nom 2-100, prix numérique >= 0, stock entier >= 0, catégorie existante, images vides ignorées / URL valide ou chemin local `/assets/images/products/...` existant | « Le prix doit être un nombre positif ou nul. », « Le stock doit être un entier positif ou nul. », « Choisissez une catégorie existante. », « Indiquez une URL valide... »       |
+| Commande               | client valide (gestionnaire), au moins 1 ligne valide, produit existant, quantité > 0, stock suffisant ; statut/total recalculés côté serveur                      | « Choisissez un client valide. », « Ajoutez au moins une ligne valide. », « Stock insuffisant pour ... », « Ligne de commande invalide. »                                           |
+| Profil                 | À implémenter (Étape 7) : nom/prénom 2-100, email valide/unique sauf soi, pas de modification du rôle                                                             | À implémenter                                                                                                                                                                             |
+| Mot de passe           | À implémenter (Étape 7) : ancien mot de passe correct, nouveau >= 8, confirmation identique                                                                         | À implémenter                                                                                                                                                                             |
 
 ---
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [x] Champ `deleted_at` présent sur les entités concernées
-- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [x] Les listes et les recherches ignorent les lignes supprimées
-- [x] Suppression définitive réservée à l'administrateur
-- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [X] Champ `deleted_at` présent sur les entités concernées
+- [X] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [X] Les listes et les recherches ignorent les lignes supprimées
+- [X] Suppression définitive réservée à l'administrateur
+- [X] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
@@ -147,20 +147,31 @@ La suppression **normale** est logique : on remplit `deleted_at` sur `product` e
 
 | Fonction                                     | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | -------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Commandes du jour                            | [ ]  | …   | …                                       |
-| Chiffre d'affaires                           | [ ]  | …   | …                                       |
-| Commandes en attente                         | [ ]  | …   | …                                       |
-| Choix de la période                         | [ ]  | …   | …                                       |
-| Graphique d'évolution adapté à la donnée | [ ]  | …   | …                                       |
-| Totaux identiques à ceux des listes         | [ ]  | …   | …                                       |
+| Commandes du jour                            | [x]  | 11-12-26 | ETU 2                             |
+| Chiffre d'affaires                           | [x]  | 11-12-26 | ETU 2                             |
+| Commandes en attente                         | [x]  | 11-12-26 | ETU 2                             |
+| Choix de la période                         | [x]  | 11-12-26 | ETU 2                             |
+| Graphique d'évolution adapté à la donnée | [x]  | 11-12-26 | ETU 2                             |
+| Totaux identiques à ceux des listes         | [x]  | 11-12-26 | ETU 2                             |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** une courbe, parce que le chiffre d'affaires est une donnée qui évolue dans le temps : la ligne montre la tendance jour par jour, ou mois par mois quand la période choisie couvre plusieurs mois. Chart.js 4.4.7 est livré dans `public/js/vendor/chart.umd.min.js` (build UMD complet, licence MIT) : l'application fonctionne donc hors ligne, sans CDN. Les données sont fournies au script par un bloc JSON généré côté serveur, et un tableau `<details>` présente les mêmes valeurs sans JavaScript.
+
+Après correction du périmètre, `/dashboard` est réservé au **seul administrateur** : le chiffre d'affaires est une donnée de gestion sensible. Le gestionnaire et le client reçoivent une **403** sur cette adresse ; le menu latéral ne leur affiche pas le lien. L'écran personnel `/mes-stats` envisagé un temps a été supprimé : il n'y a qu'un seul tableau de bord, celui de l'administrateur.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT o.id, o.montant, o."date",
+       (SELECT os.code
+        FROM orders_status s
+        JOIN order_status os ON os.id = s.status_id
+        WHERE s.order_id = o.id
+        ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut
+FROM "order" o
+WHERE o.deleted_at IS NULL
+  AND date(o."date") BETWEEN date(:from) AND date(:to);
 ```
+Le chiffre d'affaires est la somme des `montant` dont le `statut` n'est pas `cancelled` ; le panier moyen est ce CA divisé par le nombre de commandes non annulées. Les commandes proviennent de `OrderModel::paginate()`, la même requête que la liste `/orders`.
 
 ---
 
@@ -232,15 +243,23 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 | ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| …     | …             | …                        | …                       | …                                    |
+| Niveau 1, étape 4 | OpenCode (IA) | Analyser le PDF et proposer les 18 pistes de recherche | Comparaison avec les sources OWASP / MDN / NN/g | Réponses réécrites en 3-5 lignes avec sources ; point ouvert sur les droits |
+| Niveau 1, étape 5 | OpenCode (IA) | Audit de `schema.sql`, `seed.sql` et de la connexion PDO | Contraintes comparées ligne par ligne, `php -l`, `git status` | `PRAGMA foreign_keys` ajouté sur la connexion PDO ; README complété ; `statut` reporté |
+| Niveau 1, étapes 6-7 | OpenCode (IA) | Squelettes MVC pour les clients puis l'authentification | Recopiation à la main, `php -l`, tests navigateur et curl | Ajout du fil d'Ariane, retrait du jeton anti double envoi sur l'auth, `is_admin()` sans paramètre |
+| Niveau 1, suivi | OpenCode (IA) | Reconstituer journal et répartition à partir de `git log` | Dates, auteurs et messages comparés aux cases du MD | 3 séances datées, commits cités, blocages marqués résolus |
+| Niveau 2, brainstorming | OpenCode (IA) | Confronter le MD niveau 2, `note.md` et le schéma existant | 19 décisions validées une par une | `TODO_NIVEAU2.md` : schéma étendu, statuts, panier, suppression, AJAX, tableau de bord |
+| Niveau 2, prérequis | OpenCode (IA) | Squelettes pour session revalidée, anti force brute et rehash | Tests curl : compte désactivé, 6 échecs, hash de coût 4 | Base restaurée depuis Git après les tests ; compteur ramené à 1 min par le binôme |
+| Niveau 2, étape 2 | OpenCode (IA) | Squelettes panier, commandes, lignes et statuts | Tests du parcours complet et des droits | Bug `lastInsertId()` corrigé ; `OrderModel::create()` retourne l'id de la commande |
+| Niveau 2, étape 5 | OpenCode (IA) | Corbeille, suppression définitive et règles de données liées | Tests : restauration, 403 gestionnaire, refus `RESTRICT`, cascade | Règle documentée dans le MD ; base régénérée après les tests |
+| Niveau 2, étape 6 | OpenCode (IA) | Modèle/contrôleur/vue du tableau de bord et script Chart.js | Toutes les valeurs comparées à la liste `/orders` ; `node --check` | Courbe par jour ou par mois, Chart.js téléchargé localement, bug de regroupement mensuel corrigé, puis restriction finale de `/dashboard` au seul administrateur et retrait de `/mes-stats` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Dans la déconnexion, l'IA avait écrit `setcookie(nom, '', time() - 42000, [options])` : le tableau d'options était en 4ᵉ position, alors que PHP 8.3 attend le tableau en 3ᵉ position avec la clé `expires`. Résultat : `TypeError` et un **500** sur `POST /logout`, repérés dans la sortie du serveur PHP intégré et la page Tracy. Corrigé en passant le tableau en 3ᵉ argument. Autre exemple : l'IA proposait `return false` dans un middleware, ce qui fait écraser notre vue 403 par un « Forbidden » brut ; le test curl l'a montré, nous avons utilisé `Flight::halt(403, vue)`. Enfin, l'IA calculait l'id de la nouvelle commande avec `lastInsertId()` alors que la transaction insère ensuite une ligne `orders_status` : l'id obtenu était 6 au lieu de 3 ; le modèle retourne maintenant explicitement `[erreur, id_commande]`.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+`PRAGMA foreign_keys = ON` agit **par connexion**, pas une fois pour toutes sur le fichier : l'écrire dans `schema.sql` ne protège que le script d'initialisation, il faut aussi l'activer sur la connexion PDO de l'application. Nous avons aussi retenu que masquer un lien n'est pas une autorisation : la décision doit être reprise côté serveur à chaque requête. Enfin, pour le tableau de bord, nous avons compris que les totaux doivent venir de la **même requête** que la liste, sinon deux écrans peuvent afficher des chiffres différents.
 
 ---
 
