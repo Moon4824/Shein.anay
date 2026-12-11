@@ -5,6 +5,7 @@ use app\controllers\AuthController;
 use app\controllers\CartController;
 use app\controllers\CategoryController;
 use app\controllers\ClientController;
+use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
 use app\middlewares\AdminMiddleware;
@@ -147,6 +148,11 @@ $router->group('/orders', function (Router $router) {
     $router->post('/@id/status',      [OrderController::class, 'changeStatus']);
     $router->post('/@id/cancel',      [OrderController::class, 'cancel']);
 }, $user);
+
+// --- Tableau de bord (CA) : administrateur uniquement ---
+$router->group('/dashboard', function (Router $router) {
+    $router->get('', [DashboardController::class, 'index']);
+}, $admin);
 
 // --- API JSON pour les filtres AJAX (même droits que les listes) ---
 $router->group('/api', function (Router $router) {

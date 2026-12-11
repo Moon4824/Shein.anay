@@ -750,158 +750,51 @@ form.qty-control {
   white-space: nowrap;
 }
 
-/* ===== Galerie produit / lightbox ===== */
-.product-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-.gallery-item {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: 8px;
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: none;
-}
-.gallery-item img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: 8px;
-  display: block;
-  transition: transform .15s ease;
-}
-.gallery-item:hover img,
-.gallery-item:focus-visible img { transform: scale(1.02); }
-.lightbox[hidden] { display: none !important; }
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.lightbox-backdrop {
-  position: absolute;
-  inset: 0;
-  background: rgba(0,0,0,.72);
-}
-.lightbox-dialog {
-  position: relative;
-  z-index: 1;
-  width: min(92vw, 980px);
-  max-height: 92vh;
+/* Tableau de bord */
+.stats-grid {
   display: grid;
-  grid-template-columns: 56px 1fr 56px;
-  align-items: center;
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
 }
-.lightbox-figure {
-  margin: 0;
-  background: #111;
-  border-radius: 10px;
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 200px;
-}
-.lightbox-figure img {
-  max-width: 100%;
-  max-height: 75vh;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 6px;
-  display: block;
-}
-.lightbox-caption {
-  margin-top: 8px;
-  color: #f3f3f3;
-  font-size: .9rem;
-  text-align: center;
-}
-.lightbox-close {
-  position: absolute;
-  top: -10px;
-  right: 52px;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 999px;
+.stat-card {
   background: #fff;
-  color: #222;
-  font-size: 1.6rem;
-  line-height: 1;
-  cursor: pointer;
-  z-index: 2;
-}
-.lightbox-nav {
-  width: 48px;
-  height: 48px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(255,255,255,.92);
-  color: #222;
-  font-size: 2rem;
-  line-height: 1;
-  cursor: pointer;
-  justify-self: center;
-}
-.lightbox-nav:hover, .lightbox-close:hover { background: #fff; }
-@media (max-width: 700px) {
-  .lightbox-dialog {
-    grid-template-columns: 44px 1fr 44px;
-    gap: 6px;
-    width: 96vw;
-  }
-  .lightbox-close { right: 44px; top: -6px; }
-  .lightbox-nav { width: 44px; height: 44px; }
-}
-
-/* ===== Upload images produit ===== */
-.existing-images {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.existing-image-item {
+  border: 1px solid #e3e8ee;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 2px 6px rgba(13, 59, 102, .06);
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.stat-label {
   font-size: .85rem;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: .03em;
 }
-.existing-image-preview {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid var(--gris);
-  background: #f7f7f7;
+.stat-value {
+  font-size: 1.9rem;
+  color: var(--bleu);
 }
-.existing-image-remove {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.stat-hint {
+  font-size: .8rem;
+  color: #777;
 }
-
-/* ===== Admin comptes & rôles ===== */
-.badge-manager { background: #e8f1fb; color: var(--bleu); border: 1px solid #c9d8ea; }
-.account-cell .muted { font-size: .85rem; margin-top: 2px; }
-.role-form {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+.chart-card {
+  margin-bottom: 20px;
 }
-.role-select {
-  min-width: 170px;
-  max-width: 220px;
+.chart-wrap {
+  position: relative;
+  height: 320px;
+  margin: 16px 0;
 }
-.btn-sm {
-  padding: 6px 10px;
-  font-size: .85rem;
+.chart-fallback summary {
+  cursor: pointer;
+  color: var(--bleu);
+  font-weight: 600;
 }
-.row-muted { opacity: .72; }
-.admin-users-table td, .admin-users-table th { vertical-align: middle; }
+@media (max-width: 640px) {
+  .chart-wrap { height: 260px; }
+  .stat-value { font-size: 1.5rem; }
+}
