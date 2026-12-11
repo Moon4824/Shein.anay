@@ -38,7 +38,7 @@
 | - | -------------------------------------------------- | -------- | ----------- |
 | 1 | Mot de passe oublié                               | À faire | …          |
 | 2 | Vérification de l'adresse e-mail                  | À faire | …          |
-| 3 | Journal des actions sensibles                      | À faire | …          |
+| 3 | Journal des actions sensibles                      | Terminé | 11-12-26    |
 | 4 | Historique des changements de statut des commandes | En cours | …          |
 | 5 | Tests de sécurité de la partie 1                 | À faire | …          |
 | 6 | Jalon de la partie 1                               | À faire | …          |
@@ -88,21 +88,38 @@
 
 ## Étape 3 : Journal des actions sensibles
 
-| Fonction                                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ----------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Table `AuditLog` ajoutée au schéma                                  | [ ]  | …   | …                                       |
-| Connexions échouées enregistrées                                     | [ ]  | …   | …                                       |
-| Suppressions (logiques et définitives) enregistrées                   | [ ]  | …   | …                                       |
-| Changements de rôle enregistrés                                       | [ ]  | …   | …                                       |
-| Écran `/admin/journal` réservé à l'administrateur                 | [ ]  | …   | …                                       |
-| Liste paginée avec filtre par action, utilisateur et date              | [ ]  | …   | …                                       |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ]  | …   | …                                       |
+| Fonction                                                                | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ----------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Table `AuditLog` ajoutée au schéma                                  | [X]  | 11-12-26 | Les deux                                 |
+| Connexions échouées enregistrées                                     | [X]  | 11-12-26 | Les deux                                 |
+| Suppressions (logiques et définitives) enregistrées                   | [X]  | 11-12-26 | Les deux                                 |
+| Changements de rôle enregistrés                                       | [X]  | 11-12-26 | Les deux                                 |
+| Écran `/admin/journal` réservé à l'administrateur                 | [X]  | 11-12-26 | Les deux                                 |
+| Liste paginée avec filtre par action, utilisateur et date              | [X]  | 11-12-26 | Les deux                                 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [X]  | 11-12-26 | Les deux                                 |
 
 **Liste des actions journalisées et justification de chacune :**
 
-| Action | Raison de la journaliser |
-| ------ | ------------------------ |
-| …     | …                       |
+| Action (code)            | Raison de la journaliser                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `login_failed`         | Détecter les tentatives d'intrusion et les comptes ciblés ; l'adresse e-mail est masquée et le mot de passe n'est jamais stocké. |
+| `login_success`        | Savoir qui s'est connecté et quand, utile pour reconstituer les actions d'un compte.                                                |
+| `role_changed`         | Un changement de rôle donne des droits supplémentaires : il doit pouvoir être attribué à un administrateur.                     |
+| `account_toggled`      | Activer/désactiver un compte change son accès : l'action est sensible et doit être tracée.                                       |
+| `product_soft_deleted` | Une mise à la corbeille peut retirer un produit de la boutique par erreur ou par malveillance.                                      |
+| `product_restored`     | La restauration rétablit un produit : on doit savoir qui l'a fait.                                                                  |
+| `product_deleted`      | La suppression définitive est irréversible : c'est l'action la plus critique à tracer.                                            |
+| `order_soft_deleted`   | Une commande mise à la corbeille affecte le suivi client et le chiffre d'affaires.                                                  |
+| `order_restored`       | Rétablit une commande : utile pour expliquer un retour dans les listes.                                                             |
+| `order_deleted`        | Suppression définitive d'une commande : irréversible, donc journalisée.                                                           |
+
+**Choix de conception :** la table s'appelle `audit_log` et stocke `user_id`
+(nul pour une adresse inconnue), `action`, `target_type`, `target_id`, un court
+`details` en JSON, l'IP et les 255 premiers caractères du navigateur. Le helper
+`audit_log()` centralise l'écriture et refuse les clés sensibles (mot de passe,
+jeton, CSRF, clé secrète) avant insertion. L'adresse e-mail est masquée
+(`a***@example.com`). L'IP est conservée en clair pour cet exercice local ;
+sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser.
 
 ---
 
@@ -130,14 +147,14 @@
 
 ## Étape 5 : Tests de sécurité de la partie 1
 
-| Test                                                   | Résultat attendu                         | Résultat constaté                                                                                   |
-| ------------------------------------------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | …                                                                                                    |
-| Jeton de réinitialisation déjà utilisé             | Refusé                                   | …                                                                                                    |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | …                                                                                                    |
-| Plusieurs demandes rapprochées                        | Limite appliquée                         | …                                                                                                    |
-| Accès au journal avec un compte non administrateur    | Refus (403)                               | …                                                                                                    |
-| Changement de statut non autorisé par un utilisateur  | Refus                                     | À tester/formaliser dans le cadre niveau 3 (les transitions sont déjà contrôlées côté serveur) |
+| Test                                                   | Résultat attendu                         | Résultat constaté                                                                                                                     |
+| ------------------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | …                                                                                                                                      |
+| Jeton de réinitialisation déjà utilisé             | Refusé                                   | …                                                                                                                                      |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | …                                                                                                                                      |
+| Plusieurs demandes rapprochées                        | Limite appliquée                         | …                                                                                                                                      |
+| Accès au journal avec un compte non administrateur    | Refus (403)                               | Refus (403) vérifié le 11-12-26 avec le compte `utilisateur@example.com` ; un visiteur non connecté est redirigé vers `/login`. |
+| Changement de statut non autorisé par un utilisateur  | Refus                                     | À tester/formaliser dans le cadre niveau 3 (les transitions sont déjà contrôlées côté serveur)                                   |
 
 **Autres tests réalisés :** …
 

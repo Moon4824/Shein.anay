@@ -40,7 +40,9 @@ class AdminController
         }
 
         $roleId = (int) ($_POST['role_id'] ?? 0);
-        $roleIds = array_map(static fn ($r) => (int) $r['id'], UserModel::roles());
+        $roles = UserModel::roles();
+        $roleIds = array_map(static fn ($r) => (int) $r['id'], $roles);
+        $roleNames = array_column($roles, 'nom', 'id');
         if (!in_array($roleId, $roleIds, true)) {
             set_flash('error', 'Rôle invalide.');
             Flight::redirect('/admin/users');
@@ -58,6 +60,11 @@ class AdminController
         }
 
         UserModel::updateRole($id, $roleId);
+        audit_log('role_changed', null, 'user', $id, [
+            'compte'       => audit_mask_email((string) $user['email']),
+            'ancien_role'  => (string) $user['role_nom'],
+            'nouveau_role' => (string) ($roleNames[$roleId] ?? $roleId),
+        ]);
 
         // Si l'admin modifie son propre rôle (cas non autorisé ci-dessus) ou autre, on garde session cohérente.
         if ($isSelf) {
@@ -103,6 +110,10 @@ class AdminController
 
         $makeActive = ((int) $user['estvalid'] === 0);
         UserModel::setActive($id, $makeActive);
+        audit_log('account_toggled', null, 'user', $id, [
+            'compte' => audit_mask_email((string) $user['email']),
+            'actif'  => $makeActive ? 'oui' : 'non',
+        ]);
         set_flash('success', $makeActive ? 'Compte activé.' : 'Compte désactivé.');
         Flight::redirect('/admin/users');
     }
