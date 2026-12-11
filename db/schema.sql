@@ -87,6 +87,7 @@ CREATE TABLE "order" (
     client_id INTEGER NOT NULL,
     montant  REAL NOT NULL CHECK (montant >= 0),
     "date"   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
     FOREIGN KEY (client_id) REFERENCES user(id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT

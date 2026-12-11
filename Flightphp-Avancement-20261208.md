@@ -40,7 +40,7 @@
 | 2  | Commandes et lignes de commande                | À faire | …          |
 | 3  | Tri, recherche et filtres                      | Terminé | 10-12-26    |
 | 4  | Formulaires complets                           | À faire | …          |
-| 5  | Suppression logique et suppression définitive | À faire | …          |
+| 5  | Suppression logique et suppression définitive | Terminé | 11-12-26    |
 | 6  | Tableau de bord                                | À faire | …          |
 | 7  | Profil et paramètres                          | À faire | …          |
 | 8  | Navigation et retours à l'utilisateur         | À faire | …          |
@@ -131,15 +131,15 @@ Le formulaire GET (`/products` ou `/orders`) envoie les paramètres dans l'URL (
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+La suppression **normale** est logique : on remplit `deleted_at` sur `product` et `order`, jamais de `DELETE`. Les listes, fiches, recherches et filtres ajoutent `deleted_at IS NULL` ; les lignes restent donc consultables dans la corbeille et dans l'historique, et un produit supprimé reste lisible dans les anciennes commandes. La suppression **définitive** est réservée à l'administrateur (routes du groupe `$admin` et vérification `is_admin()` dans les contrôleurs). Pour les données liées, deux règles : les dépendances pures suivent leur parent en `CASCADE` (`image_produit` et `historique_prix` avec le produit ; `orderline` et `orders_status` avec la commande), tandis que les références qui portent un historique métier restent en `RESTRICT` (`orderline.product_id`) : un produit apparaissant dans une commande ne peut pas être effacé, même définitivement, et un message clair est affiché. `user` conserve `estvalid` au lieu de `deleted_at` : la désactivation d'un compte ne suit pas le même cycle que la corbeille des produits et commandes. Ces règles ont été vérifiées le 11-12-26 par les scénarios de suppression logique, restauration, suppression définitive et blocage `RESTRICT` ; la base de démonstration a ensuite été régénérée à l'état initial.
 
 ---
 

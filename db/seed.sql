@@ -71,20 +71,24 @@ INSERT OR IGNORE INTO historique_prix (id, product_id, PU, date_fin) VALUES
     (7, 4, 32.00, NULL),
     (8, 5, 27.50, NULL);
 
-INSERT INTO "order" (id, client_id, montant, "date") VALUES
-    (1, 1, 44.40, '2026-12-01 10:30:00'),
-    (2, 1, 83.50, '2026-12-05 15:45:00')
+-- La commande 3 est supprimée logiquement : elle sert à tester la corbeille.
+INSERT INTO "order" (id, client_id, montant, "date", deleted_at) VALUES
+    (1, 1, 44.40, '2026-12-01 10:30:00', NULL),
+    (2, 1, 83.50, '2026-12-05 15:45:00', NULL),
+    (3, 1, 14.50, '2026-12-07 14:20:00', '2026-12-08 08:00:00')
 ON CONFLICT(id) DO UPDATE SET
     client_id = excluded.client_id,
     montant = excluded.montant,
-    "date" = excluded."date";
+    "date" = excluded."date",
+    deleted_at = excluded.deleted_at;
 
 INSERT OR IGNORE INTO orderline (id, order_id, product_id, qte, prix) VALUES
     (1, 1, 1, 1, 29.90),
     (2, 1, 2, 1, 14.50),
     (3, 2, 3, 1, 24.00),
     (4, 2, 4, 1, 32.00),
-    (5, 2, 5, 1, 27.50);
+    (5, 2, 5, 1, 27.50),
+    (6, 3, 2, 1, 14.50);
 
 INSERT OR IGNORE INTO order_status (id, code, libelle, ordre, actif) VALUES
     (1, 'draft',     'Brouillon', 1, 1),
@@ -98,6 +102,7 @@ INSERT OR IGNORE INTO orders_status (id, order_id, user_id, status_id, commentai
     (2, 1, 2, 2, 'Commande validée par le gestionnaire.', '2026-12-01 11:00:00'),
     (3, 2, 1, 1, 'Commande créée par le client.',  '2026-12-05 15:45:00'),
     (4, 2, 2, 2, 'Commande validée.', '2026-12-05 16:10:00'),
-    (5, 2, 2, 3, 'Colis remis au client.', '2026-12-06 09:00:00');
+    (5, 2, 2, 3, 'Colis remis au client.', '2026-12-06 09:00:00'),
+    (6, 3, 1, 1, 'Commande créée par le client.', '2026-12-07 14:20:00');
 
 COMMIT;

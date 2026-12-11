@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\CategoryModel;
 use app\models\ProductModel;
 use Flight;
+use RuntimeException;
 
 class ProductController
 {
@@ -18,6 +19,19 @@ class ProductController
                 ['label' => 'Erreur'],
             ],
         ]);
+    }
+
+    private function forbidden(): void
+    {
+        Flight::response()->status(403);
+        render('errors/403', [
+            'title'  => 'Accès refusé',
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Accès refusé'],
+            ],
+        ]);
+        exit;
     }
 
     /** GET /products */
@@ -269,6 +283,60 @@ class ProductController
         ProductModel::restore($id);
         set_flash('success', 'Produit restauré.');
         Flight::redirect('/products');
+    }
+
+    /** GET /products/trash : corbeille des produits. */
+    public function trash(): void
+    {
+        render('products/trash', [
+            'title'    => 'Corbeille des produits',
+            'products' => ProductModel::trashed(),
+            'crumbs'   => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Produits', 'url' => '/products'],
+                ['label' => 'Corbeille'],
+            ],
+        ]);
+    }
+
+    /** GET /products/{id}/delete-permanent : confirmation (admin). */
+    public function deletePermanentForm(int $id): void
+    {
+        if (!is_admin()) { $this->forbidden(); return; }
+        $product = $id > 0 ? ProductModel::find($id, true) : null;
+        if ($product === null) { $this->notFound(); return; }
+
+        render('products/delete-permanent', [
+            'title'   => 'Supprimer définitivement le produit',
+            'product' => $product,
+            'crumbs'  => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Produits', 'url' => '/products'],
+                ['label' => 'Corbeille', 'url' => '/products/trash'],
+                ['label' => 'Suppression définitive'],
+            ],
+        ]);
+    }
+
+    /** POST /products/{id}/delete-permanent (admin). */
+    public function deletePermanent(int $id): void
+    {
+        if (!is_admin()) { $this->forbidden(); return; }
+        if ($id <= 0 || ProductModel::find($id, true) === null) { $this->notFound(); return; }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Action déjà effectuée.');
+            Flight::redirect('/products/trash');
+            return;
+        }
+
+        try {
+            ProductModel::deletePermanently($id);
+            set_flash('success', 'Produit supprimé définitivement.');
+        } catch (RuntimeException $error) {
+            set_flash('error', $error->getMessage());
+        }
+        Flight::redirect('/products/trash');
     }
 
     /** Validation serveur + nettoyage des liens d'images. */

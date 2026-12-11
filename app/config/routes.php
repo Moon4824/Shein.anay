@@ -39,6 +39,18 @@ $app->map('notFound', function () {
     ]);
 });
 
+// --- Corbeille produits : déclarée avant /products/@id pour ne pas être
+// confondue avec un identifiant.
+$router->group('', function (Router $router) {
+    $router->get('/products/trash', [ProductController::class, 'trash']);
+}, $manager);
+
+// --- Suppression définitive produits : administrateur uniquement ---
+$router->group('', function (Router $router) {
+    $router->get('/products/@id/delete-permanent',  [ProductController::class, 'deletePermanentForm']);
+    $router->post('/products/@id/delete-permanent', [ProductController::class, 'deletePermanent']);
+}, $admin);
+
 // --- Routes publiques ---
 $router->group('', function (Router $router) use ($app) {
     $router->get('/', function () {
@@ -93,9 +105,23 @@ $router->group('/cart', function (Router $router) {
     $router->post('/remove/@id',     [CartController::class, 'remove']);
 }, array_merge($user, [ ClientOnlyMiddleware::class ]));
 
+// --- Corbeille commandes : déclarée avant /orders/@id ---
+$router->group('/orders', function (Router $router) {
+    $router->get('/trash', [OrderController::class, 'trash']);
+}, $manager);
+
+// --- Suppression définitive commandes : administrateur uniquement ---
+$router->group('/orders', function (Router $router) {
+    $router->get('/@id/delete-permanent',  [OrderController::class, 'deletePermanentForm']);
+    $router->post('/@id/delete-permanent', [OrderController::class, 'deletePermanent']);
+}, $admin);
+
 // --- Commandes : lecture et création pour utilisateur et plus ---
 // /create est déclaré avant /@id pour ne pas être traité comme un identifiant.
 $router->group('/orders', function (Router $router) {
+    $router->get('/@id/delete',  [OrderController::class, 'deleteForm']);
+    $router->post('/@id/delete', [OrderController::class, 'destroy']);
+    $router->post('/@id/restore', [OrderController::class, 'restore']);
     $router->get('',                  [OrderController::class, 'index']);
     $router->get('/create',           [OrderController::class, 'create']);
     $router->post('',                 [OrderController::class, 'store']);

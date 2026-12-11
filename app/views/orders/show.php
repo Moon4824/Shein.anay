@@ -5,6 +5,9 @@
             <?php if ($canModify): ?>
                 <a class="btn btn-ghost" href="/orders/<?= (int) $order['id'] ?>/edit">Modifier les lignes</a>
             <?php endif; ?>
+            <?php if ($canManage || (int) $order['client_id'] === (int) ($_SESSION['user']['id'] ?? 0)): ?>
+                <a class="btn btn-danger" href="/orders/<?= (int) $order['id'] ?>/delete">Supprimer</a>
+            <?php endif; ?>
             <a class="btn btn-ghost" href="/orders">← Retour aux commandes</a>
         </div>
     </div>

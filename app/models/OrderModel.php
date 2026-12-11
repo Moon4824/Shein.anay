@@ -3,6 +3,7 @@
 namespace app\models;
 
 use Flight;
+use PDOException;
 use RuntimeException;
 use Throwable;
 
@@ -72,23 +73,25 @@ class OrderModel
         return is_string($code) ? $code : '';
     }
 
-    /** Commande avec le client et son statut courant. */
-    public static function withClient(int $id): ?array
+    /** Commande avec le client et son statut courant (ou supprimée, pour la corbeille). */
+    public static function withClient(int $id, bool $includeDeleted = false): ?array
     {
-        $row = Flight::db()->fetchRow(
-            'SELECT o.id, o.client_id, o.montant, o."date",
-                    u.nom, u.prenom, u.email,
-                    (SELECT os.code FROM orders_status s
-                     JOIN order_status os ON os.id = s.status_id
-                     WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut,
-                    (SELECT os.libelle FROM orders_status s
-                     JOIN order_status os ON os.id = s.status_id
-                     WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut_libelle
-             FROM "order" o
-             JOIN user u ON u.id = o.client_id
-             WHERE o.id = :id',
-            ['id' => $id]
-        );
+        $sql = 'SELECT o.id, o.client_id, o.montant, o."date", o.deleted_at,
+                       u.nom, u.prenom, u.email,
+                       (SELECT os.code FROM orders_status s
+                        JOIN order_status os ON os.id = s.status_id
+                        WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut,
+                       (SELECT os.libelle FROM orders_status s
+                        JOIN order_status os ON os.id = s.status_id
+                        WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut_libelle
+                FROM "order" o
+                JOIN user u ON u.id = o.client_id
+                WHERE o.id = :id';
+        if ($includeDeleted === false) {
+            $sql .= ' AND o.deleted_at IS NULL';
+        }
+
+        $row = Flight::db()->fetchRow($sql, ['id' => $id]);
 
         return count($row) > 0 ? $row->getData() : null;
     }
@@ -168,7 +171,7 @@ class OrderModel
 
     private static function filters(string $q, string $status, string $from, string $to, int $userId, bool $all): array
     {
-        $innerWhere = 'WHERE 1 = 1';
+        $innerWhere = 'WHERE o.deleted_at IS NULL';
         $outerWhere = '';
         $params     = [];
 
@@ -235,6 +238,54 @@ class OrderModel
             'SELECT COALESCE(SUM(qte * prix), 0) FROM orderline WHERE order_id = :id',
             ['id' => $id]
         );
+    }
+
+    /** Commandes supprimées logiquement, pour la corbeille. */
+    public static function trashed(): array
+    {
+        return Flight::db()->fetchAll(
+            'SELECT o.id, o.montant, o.deleted_at, u.nom, u.prenom,
+                    (SELECT os.code FROM orders_status s
+                     JOIN order_status os ON os.id = s.status_id
+                     WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut
+             FROM "order" o
+             JOIN user u ON u.id = o.client_id
+             WHERE o.deleted_at IS NOT NULL
+             ORDER BY o.deleted_at DESC, o.id DESC'
+        );
+    }
+
+    /** Suppression logique : la ligne et son historique restent en base. */
+    public static function softDelete(int $id): void
+    {
+        Flight::db()->runQuery(
+            'UPDATE "order" SET deleted_at = CURRENT_TIMESTAMP
+             WHERE id = :id AND deleted_at IS NULL',
+            ['id' => $id]
+        );
+    }
+
+    /** Restauration depuis la corbeille. */
+    public static function restore(int $id): void
+    {
+        Flight::db()->runQuery(
+            'UPDATE "order" SET deleted_at = NULL WHERE id = :id',
+            ['id' => $id]
+        );
+    }
+
+    /**
+     * Suppression définitive (administrateur) : les lignes et l'historique des
+     * statuts suivent la commande en CASCADE, aucune donnée liée n'est perdue
+     * ailleurs (les produits ne sont pas touchés).
+     */
+    public static function deletePermanently(int $id): void
+    {
+        try {
+            Flight::db()->runQuery('DELETE FROM "order" WHERE id = :id', ['id' => $id]);
+        } catch (PDOException $error) {
+            throw new RuntimeException('Suppression définitive impossible.', 0, $error);
+        }
     }
 
     /**

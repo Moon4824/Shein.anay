@@ -7,6 +7,7 @@ use app\models\OrderModel;
 use app\models\ProductModel;
 use app\models\UserModel;
 use Flight;
+use RuntimeException;
 
 class OrderController
 {
@@ -279,6 +280,118 @@ class OrderController
 
         set_flash($error === '' ? 'success' : 'error', $error === '' ? 'Commande annulée.' : $error);
         Flight::redirect('/orders/' . $id);
+    }
+
+    /** GET /orders/{id}/delete : confirmation de la suppression logique. */
+    public function deleteForm(int $id): void
+    {
+        $order = $id > 0 ? OrderModel::withClient($id) : null;
+        if ($order === null) { $this->notFound(); return; }
+        if (!is_gestionnaire() && (int) $order['client_id'] !== (int) $_SESSION['user']['id']) {
+            $this->forbidden();
+        }
+
+        render('orders/delete', [
+            'title'  => 'Supprimer la commande',
+            'order'  => $order,
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Commandes', 'url' => '/orders'],
+                ['label' => 'Commande #' . $id, 'url' => '/orders/' . $id],
+                ['label' => 'Supprimer'],
+            ],
+        ]);
+    }
+
+    /** POST /orders/{id}/delete : suppression logique. */
+    public function destroy(int $id): void
+    {
+        $order = $id > 0 ? OrderModel::withClient($id) : null;
+        if ($order === null) { $this->notFound(); return; }
+        if (!is_gestionnaire() && (int) $order['client_id'] !== (int) $_SESSION['user']['id']) {
+            $this->forbidden();
+        }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Action déjà effectuée.');
+            Flight::redirect('/orders');
+            return;
+        }
+
+        OrderModel::softDelete($id);
+        set_flash('success', 'Commande supprimée (elle reste dans l’historique).');
+        Flight::redirect('/orders');
+    }
+
+    /** GET /orders/trash : corbeille des commandes (gestionnaire/admin). */
+    public function trash(): void
+    {
+        render('orders/trash', [
+            'title'  => 'Corbeille des commandes',
+            'orders' => OrderModel::trashed(),
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Commandes', 'url' => '/orders'],
+                ['label' => 'Corbeille'],
+            ],
+        ]);
+    }
+
+    /** POST /orders/{id}/restore (gestionnaire/admin). */
+    public function restore(int $id): void
+    {
+        if (!is_gestionnaire()) { $this->forbidden(); }
+        if ($id <= 0 || OrderModel::withClient($id, true) === null) { $this->notFound(); return; }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Action déjà effectuée.');
+            Flight::redirect('/orders/trash');
+            return;
+        }
+
+        OrderModel::restore($id);
+        set_flash('success', 'Commande restaurée.');
+        Flight::redirect('/orders/trash');
+    }
+
+    /** GET /orders/{id}/delete-permanent : confirmation (admin). */
+    public function deletePermanentForm(int $id): void
+    {
+        if (!is_admin()) { $this->forbidden(); }
+        $order = $id > 0 ? OrderModel::withClient($id, true) : null;
+        if ($order === null) { $this->notFound(); return; }
+
+        render('orders/delete-permanent', [
+            'title'  => 'Supprimer définitivement la commande',
+            'order'  => $order,
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Commandes', 'url' => '/orders'],
+                ['label' => 'Corbeille', 'url' => '/orders/trash'],
+                ['label' => 'Suppression définitive'],
+            ],
+        ]);
+    }
+
+    /** POST /orders/{id}/delete-permanent (admin). */
+    public function deletePermanent(int $id): void
+    {
+        if (!is_admin()) { $this->forbidden(); }
+        if ($id <= 0 || OrderModel::withClient($id, true) === null) { $this->notFound(); return; }
+
+        if (!consume_form_token($_POST['_form_token'] ?? null)) {
+            set_flash('error', 'Action déjà effectuée.');
+            Flight::redirect('/orders/trash');
+            return;
+        }
+
+        try {
+            OrderModel::deletePermanently($id);
+            set_flash('success', 'Commande supprimée définitivement.');
+        } catch (RuntimeException $error) {
+            set_flash('error', $error->getMessage());
+        }
+        Flight::redirect('/orders/trash');
     }
 
     /** Lignes envoyées par le formulaire. */

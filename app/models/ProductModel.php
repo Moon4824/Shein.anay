@@ -232,6 +232,18 @@ class ProductModel
         }
     }
 
+    /** Produits supprimés logiquement, pour la corbeille. */
+    public static function trashed(): array
+    {
+        return Flight::db()->fetchAll(
+            'SELECT p.id, p.nom, p.deleted_at, c.nom AS categorie
+             FROM product p
+             JOIN categorie c ON c.id = p.categorie_id
+             WHERE p.deleted_at IS NOT NULL
+             ORDER BY p.deleted_at DESC, p.id DESC'
+        );
+    }
+
     /** Suppression logique : aucune suppression physique ici. */
     public static function softDelete(int $id): void
     {

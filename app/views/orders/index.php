@@ -5,6 +5,9 @@
             <?php if (is_utilisateur() && !is_gestionnaire()): ?>
                 <a class="btn btn-primary" href="/orders/create">Nouvelle commande</a>
             <?php endif; ?>
+            <?php if (is_gestionnaire()): ?>
+                <a class="btn btn-ghost" href="/orders/trash">Corbeille</a>
+            <?php endif; ?>
         </div>
     </div>
 

@@ -4,6 +4,7 @@
         <div class="page-actions">
             <?php if (is_gestionnaire()): ?>
                 <a class="btn btn-primary" href="/products/create">+ Nouveau produit</a>
+                <a class="btn btn-ghost" href="/products/trash">Corbeille</a>
             <?php endif; ?>
         </div>
     </div>
