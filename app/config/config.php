@@ -67,6 +67,8 @@ return [
 	'app' => [
 		'upload_directory' => getenv('SOLFA_UPLOAD_DIRECTORY') ?: dirname(__DIR__, 2) . $ds . 'public' . $ds . 'images' . $ds . 'solfa',
 		'upload_url' => getenv('SOLFA_UPLOAD_URL') ?: '/images/solfa',
+		'product_upload_directory' => getenv('PRODUCT_UPLOAD_DIRECTORY') ?: dirname(__DIR__, 2) . $ds . 'public' . $ds . 'assets' . $ds . 'images' . $ds . 'products',
+		'product_upload_url' => getenv('PRODUCT_UPLOAD_URL') ?: '/assets/images/products',
 	],
 	'security' => [
 		'csrf_token_lifetime' => max(60, (int) (getenv('CSRF_TOKEN_LIFETIME') ?: 1800)),

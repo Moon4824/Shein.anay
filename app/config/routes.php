@@ -3,6 +3,7 @@
 use app\controllers\AdminController;
 use app\controllers\AuthController;
 use app\controllers\CartController;
+use app\controllers\CategoryController;
 use app\controllers\ClientController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
@@ -57,7 +58,6 @@ $router->group('', function (Router $router) use ($app) {
         Flight::redirect('/products');
     });
     $router->get('/products',   [ProductController::class, 'index']);
-    $router->get('/products/@id', [ProductController::class, 'show']);
     $router->get('/login',      [AuthController::class, 'showLogin']);
     $router->post('/login',     [AuthController::class, 'login']);
     $router->get('/register',   [AuthController::class, 'showRegister']);
@@ -82,6 +82,17 @@ $router->group('/admin', function (Router $router) {
     $router->get('/users', [AdminController::class, 'index']);
 }, $admin);
 
+// --- Catégories : gestion réservée aux gestionnaires et administrateurs ---
+$router->group('', function (Router $router) {
+    $router->get('/categories',                 [CategoryController::class, 'index']);
+    $router->get('/categories/create',          [CategoryController::class, 'create']);
+    $router->post('/categories',                [CategoryController::class, 'store']);
+    $router->get('/categories/@id/edit',        [CategoryController::class, 'edit']);
+    $router->post('/categories/@id',            [CategoryController::class, 'update']);
+    $router->get('/categories/@id/delete',      [CategoryController::class, 'delete']);
+    $router->post('/categories/@id/delete',     [CategoryController::class, 'destroy']);
+}, $manager);
+
 // --- Produits : écriture réservée aux gestionnaires et administrateurs ---
 // Les routes spécifiques sont enregistrées avant /products/@id pour ne pas être
 // confondues avec un identifiant.
@@ -95,7 +106,10 @@ $router->group('', function (Router $router) {
     $router->post('/products/@id/restore',    [ProductController::class, 'restore']);
 }, $manager);
 
-// (lecture produits déplacée dans les routes publiques)
+// Détail produit public (après /products/create pour éviter le conflit de route)
+$router->group('', function (Router $router) {
+    $router->get('/products/@id', [ProductController::class, 'show']);
+}, $security);
 
 // --- Panier : réservé au rôle utilisateur (client) ---
 $router->group('/cart', function (Router $router) {

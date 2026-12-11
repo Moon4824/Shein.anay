@@ -858,3 +858,30 @@ form.qty-control {
   .lightbox-close { right: 44px; top: -6px; }
   .lightbox-nav { width: 44px; height: 44px; }
 }
+
+/* ===== Upload images produit ===== */
+.existing-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.existing-image-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: .85rem;
+}
+.existing-image-preview {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--gris);
+  background: #f7f7f7;
+}
+.existing-image-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

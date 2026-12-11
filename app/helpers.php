@@ -34,6 +34,57 @@ function set_old(string $form, array $data): void
     $_SESSION['old'][$form] = $data;
 }
 
+/**
+ * Enregistre une image produit uploadée.
+ * Retourne [url, erreur].
+ */
+function store_product_image(array $file): array
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return ['', ''];
+    }
+    if (($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK) {
+        return ['', 'Erreur lors de l’envoi du fichier image.'];
+    }
+
+    $maxSize = 5 * 1024 * 1024;
+    if ((int) ($file['size'] ?? 0) > $maxSize) {
+        return ['', 'Image trop volumineuse (max 5 Mo).'];
+    }
+
+    $tmp = (string) ($file['tmp_name'] ?? '');
+    $original = (string) ($file['name'] ?? '');
+    $ext = strtolower((string) pathinfo($original, PATHINFO_EXTENSION));
+    $allowed = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+    if (!isset($allowed[$ext])) {
+        return ['', 'Format image non autorisé (jpg, png, webp).'];
+    }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = $finfo ? finfo_file($finfo, $tmp) : '';
+    if ($finfo) {
+        finfo_close($finfo);
+    }
+    if (!in_array($mime, $allowed, true)) {
+        return ['', 'Le fichier envoyé n’est pas une image valide.'];
+    }
+
+    $config = Flight::get('config')['app'] ?? [];
+    $dir = (string) ($config['product_upload_directory'] ?? (dirname(__DIR__) . '/public/assets/images/products'));
+    $urlBase = (string) ($config['product_upload_url'] ?? '/assets/images/products');
+    if (!is_dir($dir)) {
+        mkdir($dir, 0775, true);
+    }
+
+    $name = bin2hex(random_bytes(8)) . '.' . $ext;
+    $dest = rtrim($dir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $name;
+    if (!move_uploaded_file($tmp, $dest)) {
+        return ['', 'Impossible d’enregistrer l’image.'];
+    }
+
+    return [rtrim($urlBase, '/') . '/' . $name, ''];
+}
+
 /** Supprime les valeurs saisies d'un formulaire donné. */
 function clear_old(string $form): void
 {

@@ -29,11 +29,10 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
         var input = document.createElement('input');
-        input.type = 'url';
-        input.name = 'images[]';
-        input.placeholder = '/assets/images/products/mon-image.jpg';
+        input.type = 'file';
+        input.name = 'new_images[]';
+        input.accept = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
         container.appendChild(input);
-        input.focus();
     });
 
     // Formulaire de commande : ajout/retrait de lignes et total recalculé côté navigateur.
