@@ -215,12 +215,13 @@
 
 ## 8. Étape 7 — Profil et paramètres
 
-- [ ] `GET /profile` + `POST /profile` : modifier nom, prénom, e-mail (unicité sauf soi), avec `old()` et erreurs par champ — Réalisé : … / Date : …
-- [ ] `POST /profile/password` : exiger l'**ancien mot de passe** (`password_verify`), nouveau ≥ 8, confirmation ; `password_hash()` puis `session_regenerate_id(true)` — Réalisé : … / Date : …
-- [ ] **Aucun champ `role` n'est accepté** : le contrôleur ne lit jamais `$_POST['role']` ni `$_POST['role_id']` ; le rôle vient de la session revalidée par `SessionGuard` — Réalisé : … / Date : …
-- [ ] Pas de confirmation d'e-mail par lien (décision §0) — Réalisé : … / Date : …
-- [ ] **Test** : ajouter `role_id=3` dans le POST du profil → le rôle reste inchangé en base ; consigner le résultat dans le MD — Réalisé : … / Date : …
-- [ ] Cocher les 4 cases de l'étape 7 — Réalisé : … / Date : …
+- [x] `GET /profile` + `POST /profile` : modifier nom, prénom, e-mail (unicité sauf soi), avec `old('…', 'profile')` et erreurs par champ — Réalisé : … / Date : 11-12-26
+- [x] `GET/POST /profile/password` : exiger l'**ancien mot de passe** (`password_verify`), nouveau ≥ 8, confirmation ; `password_hash()` puis `session_regenerate_id(true)` — Réalisé : … / Date : 11-12-26
+- [x] **Mot de passe actuel aussi requis pour changer l'e-mail** (décision du brainstorming) — Réalisé : … / Date : 11-12-26
+- [x] **Aucun champ `role` n'est accepté** : `UserModel::updateProfile()` n'écrit que nom/prénom/email ; le rôle est affiché en lecture seule et vient de la session revalidée par `SessionGuard` — Réalisé : … / Date : 11-12-26
+- [x] Pas de confirmation d'e-mail par lien (décision §0) — Réalisé : … / Date : 11-12-26
+- [x] **Test** : `role_id=1` forgé dans le POST du profil → rôle resté à **3** en base, e-mail modifié ; mauvais mot de passe actuel → message d'erreur, aucune modification ; résultat consigné dans le MD ; base restaurée — Réalisé : … / Date : 11-12-26
+- [x] 4 cases de l'étape 7 cochées dans le MD — Réalisé : … / Date : 11-12-26
 
 ---
 

@@ -42,7 +42,7 @@
 | 4  | Formulaires complets                           | À faire | …          |
 | 5  | Suppression logique et suppression définitive | Terminé | 11-12-26    |
 | 6  | Tableau de bord                                | Terminé | 11-12-26    |
-| 7  | Profil et paramètres                          | À faire | …          |
+| 7  | Profil et paramètres                          | Terminé | 11-12-26    |
 | 8  | Navigation et retours à l'utilisateur         | À faire | …          |
 | 9  | Design finalisé                               | À faire | …          |
 | 10 | Jalon final et démonstration                  | À faire | …          |
@@ -145,14 +145,14 @@ La suppression **normale** est logique : on remplit `deleted_at` sur `product` e
 
 ## Étape 6 : Tableau de bord
 
-| Fonction                                     | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| -------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Commandes du jour                            | [x]  | 11-12-26 | ETU 2                             |
-| Chiffre d'affaires                           | [x]  | 11-12-26 | ETU 2                             |
-| Commandes en attente                         | [x]  | 11-12-26 | ETU 2                             |
-| Choix de la période                         | [x]  | 11-12-26 | ETU 2                             |
-| Graphique d'évolution adapté à la donnée | [x]  | 11-12-26 | ETU 2                             |
-| Totaux identiques à ceux des listes         | [x]  | 11-12-26 | ETU 2                             |
+| Fonction                                     | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| -------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Commandes du jour                            | [x]  | 11-12-26 | ETU 2                                    |
+| Chiffre d'affaires                           | [x]  | 11-12-26 | ETU 2                                    |
+| Commandes en attente                         | [x]  | 11-12-26 | ETU 2                                    |
+| Choix de la période                         | [x]  | 11-12-26 | ETU 2                                    |
+| Graphique d'évolution adapté à la donnée | [x]  | 11-12-26 | ETU 2                                    |
+| Totaux identiques à ceux des listes         | [x]  | 11-12-26 | ETU 2                                    |
 
 **Type de graphique choisi et justification :** une courbe, parce que le chiffre d'affaires est une donnée qui évolue dans le temps : la ligne montre la tendance jour par jour, ou mois par mois quand la période choisie couvre plusieurs mois. Chart.js 4.4.7 est livré dans `public/js/vendor/chart.umd.min.js` (build UMD complet, licence MIT) : l'application fonctionne donc hors ligne, sans CDN. Les données sont fournies au script par un bloc JSON généré côté serveur, et un tableau `<details>` présente les mêmes valeurs sans JavaScript.
 
@@ -171,18 +171,19 @@ FROM "order" o
 WHERE o.deleted_at IS NULL
   AND date(o."date") BETWEEN date(:from) AND date(:to);
 ```
+
 Le chiffre d'affaires est la somme des `montant` dont le `statut` n'est pas `cancelled` ; le panier moyen est ce CA divisé par le nombre de commandes non annulées. Les commandes proviennent de `OrderModel::paginate()`, la même requête que la liste `/orders`.
 
 ---
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [X] Modification du nom et de l'e-mail
+- [X] Changement de mot de passe avec saisie de l'ancien
+- [X] Aucun champ « rôle » accepté dans une requête de profil
+- [X] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Deux routes distinctes, réservées à tout utilisateur connecté : `GET/POST /profile` (nom, prénom, e-mail) et `GET/POST /profile/password`. Toute modification sensible exige le mot de passe actuel. Avec le compte `admin@example.com` (rôle `administrateur`, `role_id = 3`), un `POST /profile` contenant `role_id=1` a bien modifié l'e-mail mais a laissé le rôle à **3** en base : le champ forgé est ignoré, `UserModel::updateProfile()` n'écrit que `nom`, `prenom` et `email`. Un `POST /profile` avec un mauvais mot de passe actuel affiche « Mot de passe actuel incorrect. » et ne modifie rien. Le changement de mot de passe vérifie l'ancien hash, exige 8 caractères et la confirmation, puis régénère l'identifiant de session (`session_regenerate_id(true)`) sans déconnecter l'utilisateur. Le rôle est affiché en lecture seule sur la page de profil. Base restaurée après les tests.
 
 ---
 
@@ -241,17 +242,18 @@ Le chiffre d'affaires est la somme des `montant` dont le `statut` n'est pas `can
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-| ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| Niveau 1, étape 4 | OpenCode (IA) | Analyser le PDF et proposer les 18 pistes de recherche | Comparaison avec les sources OWASP / MDN / NN/g | Réponses réécrites en 3-5 lignes avec sources ; point ouvert sur les droits |
-| Niveau 1, étape 5 | OpenCode (IA) | Audit de `schema.sql`, `seed.sql` et de la connexion PDO | Contraintes comparées ligne par ligne, `php -l`, `git status` | `PRAGMA foreign_keys` ajouté sur la connexion PDO ; README complété ; `statut` reporté |
-| Niveau 1, étapes 6-7 | OpenCode (IA) | Squelettes MVC pour les clients puis l'authentification | Recopiation à la main, `php -l`, tests navigateur et curl | Ajout du fil d'Ariane, retrait du jeton anti double envoi sur l'auth, `is_admin()` sans paramètre |
-| Niveau 1, suivi | OpenCode (IA) | Reconstituer journal et répartition à partir de `git log` | Dates, auteurs et messages comparés aux cases du MD | 3 séances datées, commits cités, blocages marqués résolus |
-| Niveau 2, brainstorming | OpenCode (IA) | Confronter le MD niveau 2, `note.md` et le schéma existant | 19 décisions validées une par une | `TODO_NIVEAU2.md` : schéma étendu, statuts, panier, suppression, AJAX, tableau de bord |
-| Niveau 2, prérequis | OpenCode (IA) | Squelettes pour session revalidée, anti force brute et rehash | Tests curl : compte désactivé, 6 échecs, hash de coût 4 | Base restaurée depuis Git après les tests ; compteur ramené à 1 min par le binôme |
-| Niveau 2, étape 2 | OpenCode (IA) | Squelettes panier, commandes, lignes et statuts | Tests du parcours complet et des droits | Bug `lastInsertId()` corrigé ; `OrderModel::create()` retourne l'id de la commande |
-| Niveau 2, étape 5 | OpenCode (IA) | Corbeille, suppression définitive et règles de données liées | Tests : restauration, 403 gestionnaire, refus `RESTRICT`, cascade | Règle documentée dans le MD ; base régénérée après les tests |
-| Niveau 2, étape 6 | OpenCode (IA) | Modèle/contrôleur/vue du tableau de bord et script Chart.js | Toutes les valeurs comparées à la liste `/orders` ; `node --check` | Courbe par jour ou par mois, Chart.js téléchargé localement, bug de regroupement mensuel corrigé, puis restriction finale de `/dashboard` au seul administrateur et retrait de `/mes-stats` |
+| Étape                  | Outil utilisé | Demande faite (résumée)                                        | Vérification effectuée                                                                    | Modifications apportées au résultat                                                                                                                                                               |
+| ----------------------- | -------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Niveau 1, étape 4      | OpenCode (IA)  | Analyser le PDF et proposer les 18 pistes de recherche           | Comparaison avec les sources OWASP / MDN / NN/g                                             | Réponses réécrites en 3-5 lignes avec sources ; point ouvert sur les droits                                                                                                                      |
+| Niveau 1, étape 5      | OpenCode (IA)  | Audit de `schema.sql`, `seed.sql` et de la connexion PDO     | Contraintes comparées ligne par ligne, `php -l`, `git status`                          | `PRAGMA foreign_keys` ajouté sur la connexion PDO ; README complété ; `statut` reporté                                                                                                      |
+| Niveau 1, étapes 6-7   | OpenCode (IA)  | Squelettes MVC pour les clients puis l'authentification          | Recopiation à la main, `php -l`, tests navigateur et curl                                | Ajout du fil d'Ariane, retrait du jeton anti double envoi sur l'auth, `is_admin()` sans paramètre                                                                                                |
+| Niveau 1, suivi         | OpenCode (IA)  | Reconstituer journal et répartition à partir de `git log`    | Dates, auteurs et messages comparés aux cases du MD                                        | 3 séances datées, commits cités, blocages marqués résolus                                                                                                                                      |
+| Niveau 2, brainstorming | OpenCode (IA)  | Confronter le MD niveau 2, `note.md` et le schéma existant    | 19 décisions validées une par une                                                         | `TODO_NIVEAU2.md` : schéma étendu, statuts, panier, suppression, AJAX, tableau de bord                                                                                                          |
+| Niveau 2, prérequis    | OpenCode (IA)  | Squelettes pour session revalidée, anti force brute et rehash   | Tests curl : compte désactivé, 6 échecs, hash de coût 4                                 | Base restaurée depuis Git après les tests ; compteur ramené à 1 min par le binôme                                                                                                              |
+| Niveau 2, étape 2      | OpenCode (IA)  | Squelettes panier, commandes, lignes et statuts                  | Tests du parcours complet et des droits                                                     | Bug `lastInsertId()` corrigé ; `OrderModel::create()` retourne l'id de la commande                                                                                                             |
+| Niveau 2, étape 5      | OpenCode (IA)  | Corbeille, suppression définitive et règles de données liées | Tests : restauration, 403 gestionnaire, refus `RESTRICT`, cascade                         | Règle documentée dans le MD ; base régénérée après les tests                                                                                                                                 |
+| Niveau 2, étape 6      | OpenCode (IA)  | Modèle/contrôleur/vue du tableau de bord et script Chart.js    | Toutes les valeurs comparées à la liste `/orders` ; `node --check`                    | Courbe par jour ou par mois, Chart.js téléchargé localement, bug de regroupement mensuel corrigé, puis restriction finale de `/dashboard` au seul administrateur et retrait de `/mes-stats` |
+| Niveau 2, étape 7      | OpenCode (IA)  | Squelettes du profil et du changement de mot de passe            | Test du rôle forgé dans le POST, mot de passe erroné, puis changement réel ; `php -l` | Deux routes séparées, mot de passe actuel exigé aussi pour l'e-mail, `updateProfile()` limité à trois colonnes, session régénérée ; base restaurée                                      |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
