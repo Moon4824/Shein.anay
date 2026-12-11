@@ -40,12 +40,12 @@
 | 2  | Commandes et lignes de commande                | Terminé | 10-12-26    |
 | 3  | Tri, recherche et filtres                      | Terminé | 10-12-26    |
 | 4  | Formulaires complets                           | Terminé | 10-12-26    |
-| 5  | Suppression logique et suppression définitive  | Terminé | 11-12-26    |
-| 6  | Tableau de bord                               | Terminé | 11-12-26    |
-| 7  | Profil et paramètres                           | À faire | …          |
+| 5  | Suppression logique et suppression définitive | Terminé | 11-12-26    |
+| 6  | Tableau de bord                                | Terminé | 11-12-26    |
+| 7  | Profil et paramètres                          | À faire | …          |
 | 8  | Navigation et retours à l'utilisateur         | Terminé | 10-12-26    |
 | 9  | Design finalisé                               | En cours | …          |
-| 10 | Jalon final et démonstration                   | En cours | …          |
+| 10 | Jalon final et démonstration                  | En cours | …          |
 
 ---
 
@@ -147,32 +147,31 @@ La suppression **normale** est logique : on remplit `deleted_at` sur `product` e
 
 | Fonction                                     | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | -------------------------------------------- | ---- | -------- | ---------------------------------------- |
-| Commandes du jour                            | [x]  | 11-12-26 | ETU 2                                    |
-| Chiffre d'affaires                           | [x]  | 11-12-26 | ETU 2                                    |
-| Commandes en attente                         | [x]  | 11-12-26 | ETU 2                                    |
-| Choix de la période                         | [x]  | 11-12-26 | ETU 2                                    |
-| Graphique d'évolution adapté à la donnée | [x]  | 11-12-26 | ETU 2                                    |
-| Totaux identiques à ceux des listes         | [x]  | 11-12-26 | ETU 2                                    |
+| Commandes du jour                            | [X]  | 11-12-26 | Les deux                                 |
+| Chiffre d'affaires                           | [X]  | 11-12-26 | Les deux                                 |
+| Commandes en attente                         | [X]  | 11-12-26 | Les deux                                 |
+| Choix de la période                         | [X]  | 11-12-26 | Les deux                                 |
+| Graphique d'évolution adapté à la donnée | [X]  | 11-12-26 | Les deux                                 |
+| Totaux identiques à ceux des listes         | [X]  | 11-12-26 | Les deux                                 |
 
-**Type de graphique choisi et justification :** une courbe, parce que le chiffre d'affaires est une donnée qui évolue dans le temps : la ligne montre la tendance jour par jour, ou mois par mois quand la période choisie couvre plusieurs mois. Chart.js 4.4.7 est livré dans `public/js/vendor/chart.umd.min.js` (build UMD complet, licence MIT) : l'application fonctionne donc hors ligne, sans CDN. Les données sont fournies au script par un bloc JSON généré côté serveur, et un tableau `<details>` présente les mêmes valeurs sans JavaScript.
-
-Après correction du périmètre, `/dashboard` est réservé au **seul administrateur** : le chiffre d'affaires est une donnée de gestion sensible. Le gestionnaire et le client reçoivent une **403** sur cette adresse ; le menu latéral ne leur affiche pas le lien. L'écran personnel `/mes-stats` envisagé un temps a été supprimé : il n'y a qu'un seul tableau de bord, celui de l'administrateur.
+**Type de graphique choisi et justification :** Courbe (Chart.js en local) pour visualiser l’évolution du chiffre d’affaires sur la période. Le regroupement se fait par jour, ou par mois quand la période couvre plusieurs mois. Un tableau de secours est affiché (`details`) pour garder les valeurs lisibles.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-SELECT o.id, o.montant, o."date",
-       (SELECT os.code
-        FROM orders_status s
-        JOIN order_status os ON os.id = s.status_id
-        WHERE s.order_id = o.id
-        ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut
+-- Les commandes du dashboard sont récupérées via la même logique que la liste
+-- (OrderModel::paginate / count) avec filtres période + exclusion deleted_at.
+-- Exemple de base :
+SELECT o.id, o.client_id, o.montant, o."date", o.deleted_at
 FROM "order" o
 WHERE o.deleted_at IS NULL
-  AND date(o."date") BETWEEN date(:from) AND date(:to);
-```
+  AND date(o."date") BETWEEN :from AND :to
+ORDER BY o."date" DESC;
 
-Le chiffre d'affaires est la somme des `montant` dont le `statut` n'est pas `cancelled` ; le panier moyen est ce CA divisé par le nombre de commandes non annulées. Les commandes proviennent de `OrderModel::paginate()`, la même requête que la liste `/orders`.
+-- Le statut courant est récupéré via la sous-requête sur orders_status
+-- (ORDER BY date DESC, id DESC LIMIT 1), puis les totaux (CA, en attente,
+-- commandes du jour, panier moyen) sont calculés sur le même jeu de commandes.
+```
 
 ---
 
@@ -263,33 +262,34 @@ Autre exemple (partie UI) : lors de l’ajout de la page admin “Comptes et rô
 
 `PRAGMA foreign_keys = ON` agit **par connexion**, pas une fois pour toutes sur le fichier : l'écrire dans `schema.sql` ne protège que le script d'initialisation, il faut aussi l'activer sur la connexion PDO de l'application. Nous avons aussi retenu que masquer un lien n'est pas une autorisation : la décision doit être reprise côté serveur à chaque requête. Enfin, pour le tableau de bord, nous avons compris que les totaux doivent venir de la **même requête** que la liste, sinon deux écrans peuvent afficher des chiffres différents.
 
-
-
 ## Journal de séance
 
-Une ligne par séance de travail.
+Une ligne par séance de travail. Les durées sont estimées ; les fusions de branches sont comptées dans la séance concernée.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-| ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+| Date     | Durée | Réalisé                                                                                                                                                                                                                                                                                                                                                                                                  | Reste à faire                                                                                      | Blocages                                                                                                              |
+| -------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 08-12-26 | ≈ 2 h | Prérequis niveau 2 : `SessionGuard` (session revalidée en base), anti force brute sur la connexion, rehash automatique du mot de passe, tests manuels (compte désactivé, changement de rôle en base, tentatives de connexion, rehash). Mise à jour des routes/middlewares.                                                                                                                         | Étapes 1 et 2 (produits/catégories, commandes)                                                    | Ajustements sur la gestion de session/CSRF lors des tests : corrigés                                                 |
+| 09-12-26 | ≈ 3 h | Étape 1 : schéma produits/catégories/images/stock, modèles, contrôleurs, vues produits, historique de prix, régénération base (`composer db:init`). Début d’intégration UI.                                                                                                                                                                                                                   | Étape 2 (panier/commandes/statuts)                                                                 | Conflits de routes / ajustements d’affichage : corrigés                                                             |
+| 10-12-26 | ≈ 4 h | Étape 2 : panier session, commandes/lignes, statuts (`orders_status`), contrôles d’accès, tests droits/stock. Étape 3 : tri/recherche/filtres/pagination sur produits et commandes, endpoints JSON `/api/products` et `/api/orders`, AJAX avec debounce + `history.replaceState` + fallback sans JS. Étape 4/8 (début) : retours formulaires et navigation.                                 | Finaliser formulaires (étape 4), suppression logique (étape 5), dashboard                         | Quelques bugs de filtres/affichage lors des tests : corrigés                                                         |
+| 11-12-26 | ≈ 4 h | Étape 4 : erreurs par champ, conservation des saisies (`old()`), protection double soumission (JS + `form_token`). Étape 5/6 déjà intégrées côté code (corbeilles/suppression définitive, dashboard). Étape 8/9 : breadcrumb/layout, messages/états vides, charte/maquettes, upload images produits, gestion catégories (CRUD), page admin Comptes & rôles (changement rôle/activation). | Étape 7 (profil), finaliser étape 9 (contraste/test externe), compléter démonstration étape 10 | Régressions corrigées en test (route `/products/create`, helper session `current_user()`, popup images produit) |
 
 ---
 
 ## Répartition globale du travail
 
-| Membre           | Principales contributions |
-| ---------------- | ------------------------- |
-| Membre 1 (ETU 1) | …                        |
-| Membre 2 (ETU 2) | …                        |
+| Membre               | Principales contributions                                                                                                                                                                                                                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Membre 1 —  (ETU1) | Intégration UI/layout (navbar/sidebar/footer), étape 3 (tri/recherche/filtres/AJAX produits-commandes), améliorations formulaires (erreurs champ par champ, saisies conservées), upload images produits, gestion catégories, page admin comptes/rôles, corrections UI (breadcrumb, popup images, navigation). |
+| Membre 2 —  (ETU2) | Base niveau 2/prérequis sécurité (session revalidée, anti force brute, rehash), étapes 2/5/6 côté backend (panier/commandes/statuts, suppression logique/corbeille/suppression définitive, dashboard avec indicateurs/graphique), corrections backend/routes, schéma/seed/tests fonctionnels.              |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Mise en place d’un parcours niveau 2 cohérent (produits/catégories, commandes avec statuts, tri/recherche/filtres, suppression logique/corbeille, dashboard). Les formulaires sont plus robustes (validation serveur, erreurs par champ, conservation des saisies, protection double soumission) et l’interface est plus claire (navigation par rôle, breadcrumb, messages, états vides).
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Garder la cohérence entre routes, contrôleurs, modèles, vues et règles de sécurité (droits, CSRF, validation serveur, AJAX/fallback). Les bugs rencontrés venaient souvent de détails d’intégration (ordre des routes, helper inexistant, état du formulaire, affichage CSS/JS).
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route (méthode + URL) doit cibler le bon contrôleur, et l’ordre des routes peut éviter les conflits (`/products/create` avant `/products/@id`). Les données GET/POST doivent être validées côté serveur même avec des contraintes HTML. Les accès base doivent utiliser des requêtes préparées et respecter les règles métier (droits, statut, stock, suppression logique).
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Validation finale du tableau de bord selon les attendus de l’énoncé (totaux/période/graphique), étape 7 (profil/mot de passe), et vérification complète du scénario de démonstration étape 10 (tests de droits, suppression, cohérence des totaux).
