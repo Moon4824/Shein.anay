@@ -37,15 +37,15 @@
 | #  | Étape                                         | Statut   | Date de fin |
 | -- | ---------------------------------------------- | -------- | ----------- |
 | 1  | Produits et catégories                        | Terminé | 09-12-26    |
-| 2  | Commandes et lignes de commande                | À faire | …          |
+| 2  | Commandes et lignes de commande                | Terminé | 10-12-26    |
 | 3  | Tri, recherche et filtres                      | Terminé | 10-12-26    |
-| 4  | Formulaires complets                           | À faire | …          |
-| 5  | Suppression logique et suppression définitive | Terminé | 11-12-26    |
-| 6  | Tableau de bord                                | Terminé | 11-12-26    |
-| 7  | Profil et paramètres                          | À faire | …          |
-| 8  | Navigation et retours à l'utilisateur         | À faire | …          |
-| 9  | Design finalisé                               | À faire | …          |
-| 10 | Jalon final et démonstration                  | À faire | …          |
+| 4  | Formulaires complets                           | Terminé | 10-12-26    |
+| 5  | Suppression logique et suppression définitive  | Terminé | 11-12-26    |
+| 6  | Tableau de bord                               | Terminé | 11-12-26    |
+| 7  | Profil et paramètres                           | À faire | …          |
+| 8  | Navigation et retours à l'utilisateur         | Terminé | 10-12-26    |
+| 9  | Design finalisé                               | En cours | …          |
+| 10 | Jalon final et démonstration                   | En cours | …          |
 
 ---
 
@@ -145,14 +145,14 @@ La suppression **normale** est logique : on remplit `deleted_at` sur `product` e
 
 ## Étape 6 : Tableau de bord
 
-| Fonction                                     | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| -------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Commandes du jour                            | [x]  | 11-12-26 | ETU 2                             |
-| Chiffre d'affaires                           | [x]  | 11-12-26 | ETU 2                             |
-| Commandes en attente                         | [x]  | 11-12-26 | ETU 2                             |
-| Choix de la période                         | [x]  | 11-12-26 | ETU 2                             |
-| Graphique d'évolution adapté à la donnée | [x]  | 11-12-26 | ETU 2                             |
-| Totaux identiques à ceux des listes         | [x]  | 11-12-26 | ETU 2                             |
+| Fonction                                     | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| -------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Commandes du jour                            | [x]  | 11-12-26 | ETU 2                                    |
+| Chiffre d'affaires                           | [x]  | 11-12-26 | ETU 2                                    |
+| Commandes en attente                         | [x]  | 11-12-26 | ETU 2                                    |
+| Choix de la période                         | [x]  | 11-12-26 | ETU 2                                    |
+| Graphique d'évolution adapté à la donnée | [x]  | 11-12-26 | ETU 2                                    |
+| Totaux identiques à ceux des listes         | [x]  | 11-12-26 | ETU 2                                    |
 
 **Type de graphique choisi et justification :** une courbe, parce que le chiffre d'affaires est une donnée qui évolue dans le temps : la ligne montre la tendance jour par jour, ou mois par mois quand la période choisie couvre plusieurs mois. Chart.js 4.4.7 est livré dans `public/js/vendor/chart.umd.min.js` (build UMD complet, licence MIT) : l'application fonctionne donc hors ligne, sans CDN. Les données sont fournies au script par un bloc JSON généré côté serveur, et un tableau `<details>` présente les mêmes valeurs sans JavaScript.
 
@@ -171,6 +171,7 @@ FROM "order" o
 WHERE o.deleted_at IS NULL
   AND date(o."date") BETWEEN date(:from) AND date(:to);
 ```
+
 Le chiffre d'affaires est la somme des `montant` dont le `statut` n'est pas `cancelled` ; le panier moyen est ce CA divisé par le nombre de commandes non annulées. Les commandes proviennent de `OrderModel::paginate()`, la même requête que la liste `/orders`.
 
 ---
@@ -210,7 +211,6 @@ Le chiffre d'affaires est la somme des `montant` dont le `statut` n'est pas `can
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-
 ## Étape 10 : Jalon final et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
@@ -238,27 +238,32 @@ Le chiffre d'affaires est la somme des `montant` dont le `statut` n'est pas `can
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-| ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| Niveau 1, étape 4 | OpenCode (IA) | Analyser le PDF et proposer les 18 pistes de recherche | Comparaison avec les sources OWASP / MDN / NN/g | Réponses réécrites en 3-5 lignes avec sources ; point ouvert sur les droits |
-| Niveau 1, étape 5 | OpenCode (IA) | Audit de `schema.sql`, `seed.sql` et de la connexion PDO | Contraintes comparées ligne par ligne, `php -l`, `git status` | `PRAGMA foreign_keys` ajouté sur la connexion PDO ; README complété ; `statut` reporté |
-| Niveau 1, étapes 6-7 | OpenCode (IA) | Squelettes MVC pour les clients puis l'authentification | Recopiation à la main, `php -l`, tests navigateur et curl | Ajout du fil d'Ariane, retrait du jeton anti double envoi sur l'auth, `is_admin()` sans paramètre |
-| Niveau 1, suivi | OpenCode (IA) | Reconstituer journal et répartition à partir de `git log` | Dates, auteurs et messages comparés aux cases du MD | 3 séances datées, commits cités, blocages marqués résolus |
-| Niveau 2, brainstorming | OpenCode (IA) | Confronter le MD niveau 2, `note.md` et le schéma existant | 19 décisions validées une par une | `TODO_NIVEAU2.md` : schéma étendu, statuts, panier, suppression, AJAX, tableau de bord |
-| Niveau 2, prérequis | OpenCode (IA) | Squelettes pour session revalidée, anti force brute et rehash | Tests curl : compte désactivé, 6 échecs, hash de coût 4 | Base restaurée depuis Git après les tests ; compteur ramené à 1 min par le binôme |
-| Niveau 2, étape 2 | OpenCode (IA) | Squelettes panier, commandes, lignes et statuts | Tests du parcours complet et des droits | Bug `lastInsertId()` corrigé ; `OrderModel::create()` retourne l'id de la commande |
-| Niveau 2, étape 5 | OpenCode (IA) | Corbeille, suppression définitive et règles de données liées | Tests : restauration, 403 gestionnaire, refus `RESTRICT`, cascade | Règle documentée dans le MD ; base régénérée après les tests |
-| Niveau 2, étape 6 | OpenCode (IA) | Modèle/contrôleur/vue du tableau de bord et script Chart.js | Toutes les valeurs comparées à la liste `/orders` ; `node --check` | Courbe par jour ou par mois, Chart.js téléchargé localement, bug de regroupement mensuel corrigé, puis restriction finale de `/dashboard` au seul administrateur et retrait de `/mes-stats` |
+| Étape                  | Outil utilisé          | Demande faite (résumée)                                                                                 | Vérification effectuée                                                                                                | Modifications apportées au résultat                                                                                                                                                               |
+| ----------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Niveau 1, étape 4      | OpenCode (IA)           | Analyser le PDF et proposer les 18 pistes de recherche                                                    | Comparaison avec les sources OWASP / MDN / NN/g                                                                         | Réponses réécrites en 3-5 lignes avec sources ; point ouvert sur les droits                                                                                                                      |
+| Niveau 1, étape 5      | OpenCode (IA)           | Audit de `schema.sql`, `seed.sql` et de la connexion PDO                                              | Contraintes comparées ligne par ligne, `php -l`, `git status`                                                      | `PRAGMA foreign_keys` ajouté sur la connexion PDO ; README complété ; `statut` reporté                                                                                                      |
+| Niveau 1, étapes 6-7   | OpenCode (IA)           | Squelettes MVC pour les clients puis l'authentification                                                   | Recopiation à la main, `php -l`, tests navigateur et curl                                                            | Ajout du fil d'Ariane, retrait du jeton anti double envoi sur l'auth, `is_admin()` sans paramètre                                                                                                |
+| Niveau 1, suivi         | OpenCode (IA)           | Reconstituer journal et répartition à partir de `git log`                                             | Dates, auteurs et messages comparés aux cases du MD                                                                    | 3 séances datées, commits cités, blocages marqués résolus                                                                                                                                      |
+| Niveau 2, brainstorming | OpenCode (IA)           | Confronter le MD niveau 2, `note.md` et le schéma existant                                             | 19 décisions validées une par une                                                                                     | `TODO_NIVEAU2.md` : schéma étendu, statuts, panier, suppression, AJAX, tableau de bord                                                                                                          |
+| Niveau 2, prérequis    | OpenCode (IA)           | Squelettes pour session revalidée, anti force brute et rehash                                            | Tests curl : compte désactivé, 6 échecs, hash de coût 4                                                             | Base restaurée depuis Git après les tests ; compteur ramené à 1 min par le binôme                                                                                                              |
+| Niveau 2, étape 2      | OpenCode (IA)           | Squelettes panier, commandes, lignes et statuts                                                           | Tests du parcours complet et des droits                                                                                 | Bug `lastInsertId()` corrigé ; `OrderModel::create()` retourne l'id de la commande                                                                                                             |
+| Niveau 2, étape 5      | OpenCode (IA)           | Corbeille, suppression définitive et règles de données liées                                          | Tests : restauration, 403 gestionnaire, refus `RESTRICT`, cascade                                                     | Règle documentée dans le MD ; base régénérée après les tests                                                                                                                                 |
+| Niveau 2, étape 6      | OpenCode (IA)           | Modèle/contrôleur/vue du tableau de bord et script Chart.js                                             | Toutes les valeurs comparées à la liste `/orders` ; `node --check`                                                | Courbe par jour ou par mois, Chart.js téléchargé localement, bug de regroupement mensuel corrigé, puis restriction finale de `/dashboard` au seul administrateur et retrait de `/mes-stats` |
+| Étape 3 (UI/liste)     | Assistant IA (OpenCode) | Aide pour structurer le tri/recherche/filtres et l’AJAX JSON (fetch + fallback sans JS)                  | Tests manuels sur `/products` et `/orders`, vérification des paramètres URL, test de l’endpoint JSON avec curl   | Adaptation aux noms de routes/modèles du projet, correction des filtres et conservation du contexte (page/sort/q/cat/statut)                                                                       |
+| Étape 4 / formulaires  | Assistant IA (OpenCode) | Aide pour ajouter les erreurs par champ, `old()` et la protection anti double soumission                | Test manuel des formulaires (erreur puis correction), vérification des messages et du comportement après rechargement | Ajustement des messages en français, adaptation au système de session/flash déjà en place                                                                                                       |
+| Debug / UI              | Assistant IA (OpenCode) | Aide pour corriger des bugs (route `/products/create`, upload images, affichage sidebar/rôles/comptes) | `php -l` sur les fichiers modifiés, tests avec serveur PHP local + curl/navigateur                                   | Correction manuelle du code proposé (route publique déplacée après routes spécifiques, correction `current_user()` inexistant, simplification de l’affichage)                               |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
 Dans la déconnexion, l'IA avait écrit `setcookie(nom, '', time() - 42000, [options])` : le tableau d'options était en 4ᵉ position, alors que PHP 8.3 attend le tableau en 3ᵉ position avec la clé `expires`. Résultat : `TypeError` et un **500** sur `POST /logout`, repérés dans la sortie du serveur PHP intégré et la page Tracy. Corrigé en passant le tableau en 3ᵉ argument. Autre exemple : l'IA proposait `return false` dans un middleware, ce qui fait écraser notre vue 403 par un « Forbidden » brut ; le test curl l'a montré, nous avons utilisé `Flight::halt(403, vue)`. Enfin, l'IA calculait l'id de la nouvelle commande avec `lastInsertId()` alors que la transaction insère ensuite une ligne `orders_status` : l'id obtenu était 6 au lieu de 3 ; le modèle retourne maintenant explicitement `[erreur, id_commande]`.
 
+Autre exemple (partie UI) : lors de l’ajout de la page admin “Comptes et rôles”, une proposition utilisait une fonction `current_user()` qui n’existait pas dans le projet. L’erreur a été repérée tout de suite avec une erreur PHP 500 en test local (`Call to undefined function current_user()`), puis corrigée en utilisant la session existante (`$_SESSION['user']`).
+
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
 `PRAGMA foreign_keys = ON` agit **par connexion**, pas une fois pour toutes sur le fichier : l'écrire dans `schema.sql` ne protège que le script d'initialisation, il faut aussi l'activer sur la connexion PDO de l'application. Nous avons aussi retenu que masquer un lien n'est pas une autorisation : la décision doit être reprise côté serveur à chaque requête. Enfin, pour le tableau de bord, nous avons compris que les totaux doivent venir de la **même requête** que la liste, sinon deux écrans peuvent afficher des chiffres différents.
 
----
+
 
 ## Journal de séance
 
