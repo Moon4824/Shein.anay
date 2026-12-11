@@ -136,6 +136,20 @@ class UserModel
         Flight::db()->runQuery('UPDATE user SET estvalid = 0 WHERE id = :id', ['id' => $id]);
     }
 
+    /** Met à jour l'identité ; aucun champ role_id ni estvalid n'est accepté. */
+    public static function updateProfile(int $id, array $data): void
+    {
+        Flight::db()->runQuery(
+            'UPDATE user SET nom = :nom, prenom = :prenom, email = :email WHERE id = :id',
+            [
+                'nom'    => $data['nom'],
+                'prenom' => $data['prenom'],
+                'email'  => $data['email'],
+                'id'     => $id,
+            ]
+        );
+    }
+
     /** Clients actifs, pour la liste déroulante du gestionnaire. */
     public static function allActive(): array
     {
