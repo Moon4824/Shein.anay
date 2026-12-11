@@ -227,7 +227,7 @@ ORDER BY o."date" DESC;
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** [6d295594fc65a2ed8e1b0af8f62c9251b544dc17](https://github.com/Moon4824/Shein.anay/commit/6d295594fc65a2ed8e1b0af8f62c9251b544dc17) (`6d29559` — « last modif »)
 
 ---
 
