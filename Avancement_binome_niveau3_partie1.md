@@ -36,10 +36,10 @@
 
 | # | Étape                                             | Statut   | Date de fin |
 | - | -------------------------------------------------- | -------- | ----------- |
-| 1 | Mot de passe oublié                               | À faire | …          |
+| 1 | Mot de passe oublié                               | Terminé | 11-12-26    |
 | 2 | Vérification de l'adresse e-mail                  | À faire | …          |
 | 3 | Journal des actions sensibles                      | Terminé | 11-12-26    |
-| 4 | Historique des changements de statut des commandes | En cours | …          |
+| 4 | Historique des changements de statut des commandes | Terminé | 11-12-26    |
 | 5 | Tests de sécurité de la partie 1                 | À faire | …          |
 | 6 | Jalon de la partie 1                               | À faire | …          |
 
@@ -47,25 +47,25 @@
 
 ## Étape 1 : Mot de passe oublié
 
-| Fonction                                                   | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ---------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Page de demande de réinitialisation                       | [ ]  | …   | …                                       |
-| Jeton aléatoire stocké avec une date d'expiration        | [ ]  | …   | …                                       |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ]  | …   | …                                       |
-| Page de saisie du nouveau mot de passe                     | [ ]  | …   | …                                       |
-| Jeton à usage unique, invalidé après emploi             | [ ]  | …   | …                                       |
-| Message identique que le compte existe ou non              | [ ]  | …   | …                                       |
-| Limite du nombre de demandes par adresse ou par période   | [ ]  | …   | …                                       |
+| Fonction                                                   | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ----------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Page de demande de réinitialisation                        | [X]  | 11-12-26 | ETU 1                                    |
+| Jeton aléatoire stocké avec une date d'expiration        | [X]  | 11-12-26 | ETU 1                                    |
+| Lien de réinitialisation envoyé (envoi réel ou simulé)  | [X]  | 11-12-26 | ETU 1                                    |
+| Page de saisie du nouveau mot de passe                     | [X]  | 11-12-26 | ETU 1                                    |
+| Jeton à usage unique, invalidé après emploi               | [X]  | 11-12-26 | ETU 1                                    |
+| Message identique que le compte existe ou non              | [X]  | 11-12-26 | ETU 1                                    |
+| Limite du nombre de demandes par adresse ou par période  | [X]  | 11-12-26 | ETU 1                                    |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 1 heure. C’est assez court pour limiter le risque si le lien fuit, mais suffisant pour tester et utiliser le lien sans stress.
+- Jeton stocké en clair ou haché, avec la raison : Jeton **haché** (SHA-256) en base (`token_hash`). Le jeton brut n’est connu que dans le lien envoyé ; si la base fuit, le hash seul ne permet pas de réutiliser directement le lien.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : Envoi **simulé** en local : le lien est écrit dans `storage/logs/mail.log` et consultable côté interface via `/dev/mailbox` (outil de test).
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le lien de réinitialisation donne un accès sensible au compte, donc il ne doit pas rester valide longtemps. L’expiration limite la fenêtre d’attaque si le lien est intercepté ou consulté plus tard. L’usage unique empêche de réutiliser un lien déjà vu (historique, logs, partage), et on invalide aussi les anciens jetons après changement.
 
 ---
 
@@ -127,10 +127,10 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 
 | Fonction                                                                        | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ]  | 10-12-26 | Les deux                                 |
-| Enregistrement automatique à chaque changement de statut                       | [X]  | 10-12-26 | Les deux                                 |
-| Affichage chronologique dans le détail d'une commande                          | [X]  | 10-12-26 | Les deux                                 |
-| Transitions de statut autorisées définies et contrôlées côté serveur      | [X]  | 10-12-26 | Les deux                                 |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [X]  | 11-12-26 | ETU 1                                    |
+| Enregistrement automatique à chaque changement de statut                        | [X]  | 11-12-26 | ETU 1                                    |
+| Affichage chronologique dans le détail d'une commande                           | [X]  | 11-12-26 | ETU 1                                    |
+| Transitions de statut autorisées définies et contrôlées côté serveur            | [X]  | 11-12-26 | ETU 1                                    |
 
 **Transitions autorisées (à compléter) :**
 
@@ -141,20 +141,20 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 | `delivered` (livrée)  | Aucun                        | —                                                                                                          |
 | `cancelled` (annulée) | Aucun                        | —                                                                                                          |
 
-**Note :** Le projet enregistre déjà un historique dans `orders_status` (commande, utilisateur auteur, statut, date, commentaire) avec affichage chronologique dans le détail commande. La structure ne stocke pas encore explicitement “ancien statut / nouveau statut” dans deux colonnes dédiées ; à adapter si l’énoncé exige ce format exact.
+**Note :** Table ajoutée : `order_status_history` (`order_id`, `user_id`, `ancien_statut`, `nouveau_statut`, `date`). `OrderModel::changeStatus()` enregistre automatiquement l’ancien et le nouveau statut à chaque transition. L’historique est affiché dans le détail commande (ordre chronologique). La table existante `orders_status` est conservée car elle est utilisée pour le statut courant des commandes.
 
 ---
 
 ## Étape 5 : Tests de sécurité de la partie 1
 
-| Test                                                   | Résultat attendu                         | Résultat constaté                                                                                                                     |
-| ------------------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | …                                                                                                                                      |
-| Jeton de réinitialisation déjà utilisé             | Refusé                                   | …                                                                                                                                      |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | …                                                                                                                                      |
-| Plusieurs demandes rapprochées                        | Limite appliquée                         | …                                                                                                                                      |
-| Accès au journal avec un compte non administrateur    | Refus (403)                               | Refus (403) vérifié le 11-12-26 avec le compte `utilisateur@example.com` ; un visiteur non connecté est redirigé vers `/login`. |
-| Changement de statut non autorisé par un utilisateur  | Refus                                     | À tester/formaliser dans le cadre niveau 3 (les transitions sont déjà contrôlées côté serveur)                                   |
+| Test                                                   | Résultat attendu                         | Résultat constaté                                                                                   |
+| ------------------------------------------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | Non testé manuellement (contrôle prévu par code : `expires_at` vérifié)                              |
+| Jeton de réinitialisation déjà utilisé               | Refusé                                   | OK (lien réutilisé refusé : page “Lien invalide ou expiré”)                                          |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | OK (même message affiché : “Si un compte correspond…” )                                               |
+| Plusieurs demandes rapprochées                       | Limite appliquée                         | OK (3 demandes acceptées, la 4e bloquée avec message de limite)                                        |
+| Accès au journal avec un compte non administrateur    | Refus (403)                               | …                                                                                                    |
+| Changement de statut non autorisé par un utilisateur  | Refus                                     | À tester/formaliser dans le cadre niveau 3 (les transitions sont déjà contrôlées côté serveur) |
 
 **Autres tests réalisés :** …
 

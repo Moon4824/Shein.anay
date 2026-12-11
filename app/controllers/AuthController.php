@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\AuthModel;
+use app\models\PasswordResetModel;
 use app\models\UserModel;
 use Flight;
 
@@ -206,5 +207,175 @@ class AuthController
         set_flash('success', 'Compte créé. Connecte-toi.');
         $redirect = safe_redirect((string) ($_POST['redirect'] ?? ''), '/products');
         Flight::redirect('/login' . ($redirect !== '/products' ? '?redirect=' . urlencode($redirect) : ''));
+    }
+
+    /** GET /forgot-password */
+    public function showForgotPassword(): void
+    {
+        render('auth/forgot_password', [
+            'title'  => 'Mot de passe oublié',
+            'errors' => [],
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Connexion', 'url' => '/login'],
+                ['label' => 'Mot de passe oublié'],
+            ],
+        ]);
+    }
+
+    /** POST /forgot-password */
+    public function forgotPassword(): void
+    {
+        $email = input('email');
+        $errors = [];
+
+        if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Saisissez une adresse e-mail valide.';
+        }
+
+        if ($errors !== []) {
+            set_old('forgot_password', ['email' => $email]);
+            render('auth/forgot_password', [
+                'title'  => 'Mot de passe oublié',
+                'errors' => $errors,
+                'crumbs' => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Connexion', 'url' => '/login'],
+                    ['label' => 'Mot de passe oublié'],
+                ],
+            ]);
+            return;
+        }
+
+        if (password_reset_is_limited($email)) {
+            set_flash('error', 'Trop de demandes de réinitialisation. Réessayez plus tard.');
+            set_old('forgot_password', ['email' => $email]);
+            render('auth/forgot_password', [
+                'title'  => 'Mot de passe oublié',
+                'errors' => [],
+                'crumbs' => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Connexion', 'url' => '/login'],
+                    ['label' => 'Mot de passe oublié'],
+                ],
+            ]);
+            return;
+        }
+
+        password_reset_record_request($email);
+
+        $user = AuthModel::findByEmail($email);
+        if ($user !== null && (int) $user['estvalid'] === 1) {
+            $ip = (string) (Flight::request()->ip ?? ($_SERVER['REMOTE_ADDR'] ?? ''));
+            $token = PasswordResetModel::createForUser((int) $user['id'], $ip !== '' ? $ip : null);
+            $link = app_base_url() . '/reset-password?token=' . urlencode($token);
+            send_password_reset_link((string) $user['email'], $link);
+        }
+
+        clear_old('forgot_password');
+        // Message identique que le compte existe ou non.
+        set_flash('success', 'Si un compte correspond à cette adresse, un lien de réinitialisation a été envoyé.');
+        Flight::redirect('/login');
+    }
+
+    /** GET /reset-password */
+    public function showResetPassword(): void
+    {
+        $token = trim((string) (Flight::request()->query['token'] ?? ''));
+        $reset = $token !== '' ? PasswordResetModel::findValidByToken($token) : null;
+
+        if ($reset === null) {
+            render('auth/reset_password_invalid', [
+                'title'  => 'Lien invalide',
+                'crumbs' => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Connexion', 'url' => '/login'],
+                    ['label' => 'Réinitialisation'],
+                ],
+            ]);
+            return;
+        }
+
+        render('auth/reset_password', [
+            'title'  => 'Nouveau mot de passe',
+            'errors' => [],
+            'token'  => $token,
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Connexion', 'url' => '/login'],
+                ['label' => 'Réinitialisation'],
+            ],
+        ]);
+    }
+
+    /** POST /reset-password */
+    public function resetPassword(): void
+    {
+        $token = trim((string) ($_POST['token'] ?? ''));
+        $password = (string) ($_POST['mot_de_passe'] ?? '');
+        $confirm = (string) ($_POST['mot_de_passe_confirmation'] ?? '');
+        $errors = [];
+
+        $reset = $token !== '' ? PasswordResetModel::findValidByToken($token) : null;
+        if ($reset === null) {
+            set_flash('error', 'Ce lien de réinitialisation est invalide, expiré ou déjà utilisé.');
+            Flight::redirect('/forgot-password');
+            return;
+        }
+
+        if (mb_strlen($password) < 8) {
+            $errors['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        }
+        if ($confirm === '' || $password !== $confirm) {
+            $errors['mot_de_passe_confirmation'] = 'La confirmation du mot de passe ne correspond pas.';
+        }
+
+        if ($errors !== []) {
+            render('auth/reset_password', [
+                'title'  => 'Nouveau mot de passe',
+                'errors' => $errors,
+                'token'  => $token,
+                'crumbs' => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Connexion', 'url' => '/login'],
+                    ['label' => 'Réinitialisation'],
+                ],
+            ]);
+            return;
+        }
+
+        AuthModel::updatePassword((int) $reset['user_id'], password_hash($password, PASSWORD_DEFAULT));
+        PasswordResetModel::markUsed((int) $reset['id']);
+        PasswordResetModel::invalidateActiveForUser((int) $reset['user_id']);
+
+        if (isset($reset['email'])) {
+            password_reset_clear_requests((string) $reset['email']);
+        }
+
+        session_regenerate_id(true);
+        unset($_SESSION['user']);
+
+        set_flash('success', 'Mot de passe modifié. Vous pouvez vous connecter.');
+        Flight::redirect('/login');
+    }
+
+    /** GET /dev/mailbox - simulation locale des e-mails */
+    public function mailbox(): void
+    {
+        $file = dirname(__DIR__, 2) . '/storage/logs/mail.log';
+        $mails = [];
+        if (is_file($file)) {
+            $lines = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+            $mails = array_reverse(array_slice($lines, -30));
+        }
+
+        render('auth/mailbox', [
+            'title' => 'Boîte mail (simulation)',
+            'mails' => $mails,
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Boîte mail (simulation)'],
+            ],
+        ]);
     }
 }

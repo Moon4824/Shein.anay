@@ -249,6 +249,61 @@ function login_clear_failures(): void
     unset($_SESSION['login_failed']);
 }
 
+/** Anti-abus mot de passe oublié (session, par adresse). */
+function password_reset_is_limited(string $email): bool
+{
+    $key = mb_strtolower(trim($email));
+    $entry = $_SESSION['password_reset_requests'][$key] ?? null;
+    if (!is_array($entry)) {
+        return false;
+    }
+    $count = (int) ($entry['count'] ?? 0);
+    $first = (int) ($entry['first_at'] ?? 0);
+    if ($first <= 0 || (time() - $first) > 900) {
+        unset($_SESSION['password_reset_requests'][$key]);
+        return false;
+    }
+    return $count >= 3;
+}
+
+function password_reset_record_request(string $email): void
+{
+    $key = mb_strtolower(trim($email));
+    $entry = $_SESSION['password_reset_requests'][$key] ?? ['count' => 0, 'first_at' => time()];
+    $first = (int) ($entry['first_at'] ?? time());
+    if ((time() - $first) > 900) {
+        $entry = ['count' => 0, 'first_at' => time()];
+    }
+    $entry['count'] = ((int) ($entry['count'] ?? 0)) + 1;
+    $_SESSION['password_reset_requests'][$key] = $entry;
+}
+
+function password_reset_clear_requests(string $email): void
+{
+    $key = mb_strtolower(trim($email));
+    unset($_SESSION['password_reset_requests'][$key]);
+}
+
+/** Simulation d'envoi e-mail (lien écrit dans storage/logs/mail.log). */
+function send_password_reset_link(string $email, string $link): void
+{
+    $dir = __DIR__ . '/../storage/logs';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0775, true);
+    }
+    $line = '[' . date('Y-m-d H:i:s') . '] PASSWORD_RESET to=' . $email . ' link=' . $link . PHP_EOL;
+    file_put_contents($dir . '/mail.log', $line, FILE_APPEND | LOCK_EX);
+}
+
+function app_base_url(): string
+{
+    $request = Flight::request();
+    $scheme = (!empty($request->scheme) ? $request->scheme : 'http');
+    $host = $request->host ?? ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    return $scheme . '://' . $host;
+}
+
+
 /**
  * Jeton à usage unique anti double envoi.
  * Un jeton est généré à chaque affichage de formulaire et consommé au premier POST.

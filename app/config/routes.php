@@ -63,6 +63,11 @@ $router->group('', function (Router $router) use ($app) {
     $router->get('/products',   [ProductController::class, 'index']);
     $router->get('/login',      [AuthController::class, 'showLogin']);
     $router->post('/login',     [AuthController::class, 'login']);
+    $router->get('/forgot-password', [AuthController::class, 'showForgotPassword']);
+    $router->post('/forgot-password', [AuthController::class, 'forgotPassword']);
+    $router->get('/reset-password', [AuthController::class, 'showResetPassword']);
+    $router->post('/reset-password', [AuthController::class, 'resetPassword']);
+    $router->get('/dev/mailbox', [AuthController::class, 'mailbox']);
     $router->get('/register',   [AuthController::class, 'showRegister']);
     $router->post('/register',  [AuthController::class, 'register']);
     $router->post('/logout',    [AuthController::class, 'logout']);

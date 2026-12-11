@@ -167,3 +167,39 @@ CREATE TABLE audit_log (
 CREATE INDEX idx_audit_log_created_at ON audit_log(created_at);
 CREATE INDEX idx_audit_log_action ON audit_log(action);
 CREATE INDEX idx_audit_log_user_id ON audit_log(user_id);
+-- Table : order_status_history (historique des changements de statut)
+-- Ajout niveau 3 : ancien statut / nouveau statut / auteur / date.
+-- =====================================================
+CREATE TABLE order_status_history (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id       INTEGER NOT NULL,
+    user_id        INTEGER NOT NULL,
+    ancien_statut  TEXT NOT NULL,
+    nouveau_statut TEXT NOT NULL,
+    "date"         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES "order"(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+-- =====================================================
+-- Table : password_reset_token (mot de passe oublié)
+-- =====================================================
+CREATE TABLE password_reset_token (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    used_at    DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ip_address TEXT,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX idx_password_reset_token_user ON password_reset_token(user_id);
+CREATE INDEX idx_password_reset_token_expires ON password_reset_token(expires_at);
