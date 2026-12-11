@@ -38,6 +38,10 @@ class AuthController
         if (login_is_blocked()) {
             $minutes = max(1, (int) ceil(login_blocked_for() / 60));
             $message = 'Trop de tentatives, réessayez plus tard. Temps d’attente estimé : ' . $minutes . ' min.';
+            audit_log('login_failed', 0, 'user', null, [
+                'email'  => audit_mask_email(input('email')),
+                'raison' => 'trop_de_tentatives',
+            ]);
             set_flash('error', $message);
             $this->renderLogin($message);
             return;
@@ -68,6 +72,14 @@ class AuthController
             || !password_verify($password, $hash)
             || (int) $user['estvalid'] !== 1) {
             login_record_failure();
+            $knownId = $user === null ? 0 : (int) $user['id'];
+            $reason = $user === null
+                ? 'compte_inconnu'
+                : ((int) $user['estvalid'] !== 1 ? 'compte_desactive' : 'mot_de_passe_incorrect');
+            audit_log('login_failed', $knownId, 'user', $knownId > 0 ? $knownId : null, [
+                'email'  => audit_mask_email($email),
+                'raison' => $reason,
+            ]);
             set_old('login', ['email' => $email]);
             $message = 'Identifiants invalides.';
             $this->renderLogin($message, [
@@ -95,6 +107,9 @@ class AuthController
             'role'   => AuthModel::roleName((int) $user['role_id']), // minuscules
         ];
         clear_old('login');
+        audit_log('login_success', (int) $user['id'], 'user', (int) $user['id'], [
+            'email' => audit_mask_email($email),
+        ]);
         set_flash('success', 'Connexion réussie.');
         $fallback = is_gestionnaire() ? '/products' : '/products';
         $redirect = safe_redirect((string) ($_POST['redirect'] ?? ''), $fallback);
