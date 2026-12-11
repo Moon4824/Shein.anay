@@ -147,7 +147,6 @@ La suppression **normale** est logique : on remplit `deleted_at` sur `product` e
 
 | Fonction                                     | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | -------------------------------------------- | ---- | -------- | ---------------------------------------- |
-| <<<<<<< HEAD                                 |      |          |                                          |
 | Commandes du jour                            | [x]  | 11-12-26 | ETU 2                                    |
 | Chiffre d'affaires                           | [x]  | 11-12-26 | ETU 2                                    |
 | Commandes en attente                         | [x]  | 11-12-26 | ETU 2                                    |
