@@ -87,19 +87,19 @@
     </div>
 
     <div class="card">
-        <h2>Historique des statuts</h2>
+        <h2>Historique des changements de statut</h2>
         <?php if ($history === []): ?>
             <div class="empty-state" role="status"><p>Aucun changement de statut enregistré.</p></div>
         <?php else: ?>
             <div class="table-wrapper">
                 <table>
-                    <thead><tr><th>Date</th><th>Statut</th><th>Commentaire</th><th>Par</th></tr></thead>
+                    <thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Par</th></tr></thead>
                     <tbody>
                         <?php foreach ($history as $entry): ?>
                             <tr>
                                 <td><?= e($entry['date']) ?></td>
-                                <td><span class="badge"><?= e((string) ($entry['status_libelle'] ?? order_status_label((string) $entry['status']))) ?></span></td>
-                                <td><?= e($entry['commentaire'] ?? '—') ?></td>
+                                <td><span class="badge"><?= e((string) ($entry['ancien_libelle'] ?? order_status_label((string) $entry['ancien_statut']))) ?></span></td>
+                                <td><span class="badge"><?= e((string) ($entry['nouveau_libelle'] ?? order_status_label((string) $entry['nouveau_statut']))) ?></span></td>
                                 <td><?= e($entry['prenom'] . ' ' . $entry['nom']) ?></td>
                             </tr>
                         <?php endforeach; ?>

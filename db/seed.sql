@@ -105,4 +105,10 @@ INSERT OR IGNORE INTO orders_status (id, order_id, user_id, status_id, commentai
     (5, 2, 2, 3, 'Colis remis au client.', '2026-12-06 09:00:00'),
     (6, 3, 1, 1, 'Commande créée par le client.', '2026-12-07 14:20:00');
 
+-- Historique des changements de statut (niveau 3) : ancien statut -> nouveau statut.
+INSERT OR IGNORE INTO order_status_history (id, order_id, user_id, ancien_statut, nouveau_statut, "date") VALUES
+    (1, 1, 2, 'draft',     'validated', '2026-12-01 11:00:00'),
+    (2, 2, 2, 'draft',     'validated', '2026-12-05 16:10:00'),
+    (3, 2, 2, 'validated', 'delivered', '2026-12-06 09:00:00');
+
 COMMIT;

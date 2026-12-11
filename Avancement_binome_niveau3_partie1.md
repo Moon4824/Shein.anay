@@ -39,7 +39,7 @@
 | 1 | Mot de passe oublié                               | À faire | …          |
 | 2 | Vérification de l'adresse e-mail                  | À faire | …          |
 | 3 | Journal des actions sensibles                      | À faire | …          |
-| 4 | Historique des changements de statut des commandes | En cours | …          |
+| 4 | Historique des changements de statut des commandes | Terminé | 11-12-26    |
 | 5 | Tests de sécurité de la partie 1                 | À faire | …          |
 | 6 | Jalon de la partie 1                               | À faire | …          |
 
@@ -110,10 +110,10 @@
 
 | Fonction                                                                        | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ]  | 10-12-26 | Les deux                                 |
-| Enregistrement automatique à chaque changement de statut                       | [X]  | 10-12-26 | Les deux                                 |
-| Affichage chronologique dans le détail d'une commande                          | [X]  | 10-12-26 | Les deux                                 |
-| Transitions de statut autorisées définies et contrôlées côté serveur      | [X]  | 10-12-26 | Les deux                                 |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [X]  | 11-12-26 | ETU 1                                    |
+| Enregistrement automatique à chaque changement de statut                        | [X]  | 11-12-26 | ETU 1                                    |
+| Affichage chronologique dans le détail d'une commande                           | [X]  | 11-12-26 | ETU 1                                    |
+| Transitions de statut autorisées définies et contrôlées côté serveur            | [X]  | 11-12-26 | ETU 1                                    |
 
 **Transitions autorisées (à compléter) :**
 
@@ -124,7 +124,7 @@
 | `delivered` (livrée)  | Aucun                        | —                                                                                                          |
 | `cancelled` (annulée) | Aucun                        | —                                                                                                          |
 
-**Note :** Le projet enregistre déjà un historique dans `orders_status` (commande, utilisateur auteur, statut, date, commentaire) avec affichage chronologique dans le détail commande. La structure ne stocke pas encore explicitement “ancien statut / nouveau statut” dans deux colonnes dédiées ; à adapter si l’énoncé exige ce format exact.
+**Note :** Table ajoutée : `order_status_history` (`order_id`, `user_id`, `ancien_statut`, `nouveau_statut`, `date`). `OrderModel::changeStatus()` enregistre automatiquement l’ancien et le nouveau statut à chaque transition. L’historique est affiché dans le détail commande (ordre chronologique). La table existante `orders_status` est conservée car elle est utilisée pour le statut courant des commandes.
 
 ---
 

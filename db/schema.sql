@@ -142,3 +142,22 @@ CREATE TABLE orders_status (
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
+
+-- =====================================================
+-- Table : order_status_history (historique des changements de statut)
+-- Ajout niveau 3 : ancien statut / nouveau statut / auteur / date.
+-- =====================================================
+CREATE TABLE order_status_history (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id       INTEGER NOT NULL,
+    user_id        INTEGER NOT NULL,
+    ancien_statut  TEXT NOT NULL,
+    nouveau_statut TEXT NOT NULL,
+    "date"         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES "order"(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);

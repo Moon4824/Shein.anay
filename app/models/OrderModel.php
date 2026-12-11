@@ -218,16 +218,20 @@ class OrderModel
         );
     }
 
-    /** Historique des statuts avec l'auteur du changement. */
+    /** Historique des changements de statut avec l'auteur du changement. */
     public static function history(int $id): array
     {
         return Flight::db()->fetchAll(
-            'SELECT os.code AS status, os.libelle AS status_libelle, s.commentaire, s."date", u.prenom, u.nom
-             FROM orders_status s
-             JOIN order_status os ON os.id = s.status_id
-             JOIN user u ON u.id = s.user_id
-             WHERE s.order_id = :id
-             ORDER BY s."date" DESC, s.id DESC',
+            'SELECT h.ancien_statut, h.nouveau_statut,
+                    os_old.libelle AS ancien_libelle,
+                    os_new.libelle AS nouveau_libelle,
+                    h."date", u.prenom, u.nom
+             FROM order_status_history h
+             JOIN user u ON u.id = h.user_id
+             LEFT JOIN order_status os_old ON os_old.code = h.ancien_statut
+             LEFT JOIN order_status os_new ON os_new.code = h.nouveau_statut
+             WHERE h.order_id = :id
+             ORDER BY h."date" DESC, h.id DESC',
             ['id' => $id]
         );
     }
@@ -469,6 +473,17 @@ class OrderModel
                     'user'      => $userId,
                     'status_id' => $statusId,
                     'comment'   => $comment !== '' ? $comment : 'Changement de statut.',
+                ]
+            );
+
+            $db->runQuery(
+                'INSERT INTO order_status_history (order_id, user_id, ancien_statut, nouveau_statut)
+                 VALUES (:order, :user, :ancien, :nouveau)',
+                [
+                    'order'   => $id,
+                    'user'    => $userId,
+                    'ancien'  => $current,
+                    'nouveau' => $status,
                 ]
             );
 
