@@ -99,44 +99,44 @@
 
 ### 3.1 Schéma
 
-- [x] Nouvelle table `orders_status` : `id`, `order_id NOT NULL` → `"order".id` `ON DELETE CASCADE`, `user_id NOT NULL` → `user(id)` (auteur), `status TEXT NOT NULL CHECK (...)`, `commentaire TEXT`, `date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP` — Réalisé : … / Date : 10-12-26
+- [X] Nouvelle table `orders_status` : `id`, `order_id NOT NULL` → `"order".id` `ON DELETE CASCADE`, `user_id NOT NULL` → `user(id)` (auteur), `status TEXT NOT NULL CHECK (...)`, `commentaire TEXT`, `date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP` — Réalisé : … / Date : 10-12-26
 - [ ] `order` : ajouter `deleted_at DATETIME NULL` — **reporté à l'étape 5** (décision du brainstorming : seulement `orders_status` ici) — Réalisé : … / Date : …
-- [x] `orderline` : `prix` = **prix unitaire copié**, `qte > 0`, `prix >= 0`, inchangé — Réalisé : … / Date : 10-12-26
-- [x] `seed.sql` : historique des statuts des commandes 1 et 2 (draft → validated → delivered) — Réalisé : … / Date : 10-12-26
-- [x] Base régénérée par `composer db:init` (données de test écrasées, décision validée) — Réalisé : … / Date : 10-12-26
+- [X] `orderline` : `prix` = **prix unitaire copié**, `qte > 0`, `prix >= 0`, inchangé — Réalisé : … / Date : 10-12-26
+- [X] `seed.sql` : historique des statuts des commandes 1 et 2 (draft → validated → delivered) — Réalisé : … / Date : 10-12-26
+- [X] Base régénérée par `composer db:init` (données de test écrasées, décision validée) — Réalisé : … / Date : 10-12-26
 
 ### 3.2 Requêtes et modèles
 
-- [x] `app/models/OrderModel.php` : `currentStatus()` avec sous-requête `ORDER BY "date" DESC, id DESC LIMIT 1`, `withClient()`, `allFor($userId, $isManager)`, `lines()`, `history()`, `total()` — Réalisé : … / Date : 10-12-26
-- [x] `create()` : transaction `INSERT order` → `INSERT orderline` → `INSERT orders_status('draft')`, retourne `[erreur, id]` car `lastInsertId()` donnait l'id de `orders_status` (6) au lieu de l'id de la commande (3) — bug trouvé et corrigé — Réalisé : … / Date : 10-12-26
-- [x] `updateLines()` : remplace les lignes d'un brouillon et recalcule `order.montant` = `SUM(prix × qte)` — Réalisé : … / Date : 10-12-26
-- [x] `changeStatus()` : transitions autorisées, tout-ou-rien sur le stock, insertion dans `orders_status` avec auteur et commentaire — Réalisé : … / Date : 10-12-26
-- [x] `canModify()` : brouillon et propriétaire ou gestionnaire/admin — Réalisé : … / Date : 10-12-26
+- [X] `app/models/OrderModel.php` : `currentStatus()` avec sous-requête `ORDER BY "date" DESC, id DESC LIMIT 1`, `withClient()`, `allFor($userId, $isManager)`, `lines()`, `history()`, `total()` — Réalisé : … / Date : 10-12-26
+- [X] `create()` : transaction `INSERT order` → `INSERT orderline` → `INSERT orders_status('draft')`, retourne `[erreur, id]` car `lastInsertId()` donnait l'id de `orders_status` (6) au lieu de l'id de la commande (3) — bug trouvé et corrigé — Réalisé : … / Date : 10-12-26
+- [X] `updateLines()` : remplace les lignes d'un brouillon et recalcule `order.montant` = `SUM(prix × qte)` — Réalisé : … / Date : 10-12-26
+- [X] `changeStatus()` : transitions autorisées, tout-ou-rien sur le stock, insertion dans `orders_status` avec auteur et commentaire — Réalisé : … / Date : 10-12-26
+- [X] `canModify()` : brouillon et propriétaire ou gestionnaire/admin — Réalisé : … / Date : 10-12-26
 
 ### 3.3 Panier (session) et sécurité
 
-- [x] `app/models/Cart.php` : `$_SESSION['cart'][product_id] = qte`, `add()`, `setQty()`, `remove()`, `clear()`, `total()`, `count()`, limite au stock — Réalisé : … / Date : 10-12-26
-- [x] `CartController` + routes `GET /cart`, `POST /cart/add/@id`, `POST /cart/update/@id`, `POST /cart/remove/@id`, avec `ClientOnlyMiddleware` (rôle utilisateur strict) — Réalisé : … / Date : 10-12-26
-- [x] Boutons « Ajouter au panier » activés dans `products/index.php` et `products/show.php` (formulaire POST + CSRF + jeton anti double envoi, quantité limitée au stock) — Réalisé : … / Date : 10-12-26
-- [x] **`client_id` jamais lu depuis un champ caché** : utilisateur = `$_SESSION['user']['id']` ; gestionnaire = liste déroulante de clients vérifiée en base (`UserModel::allActive()` + `find()`) — Réalisé : … / Date : 10-12-26
-- [x] Re-vérification serveur du stock à la création : message « Stock insuffisant pour Robe fluide (10 disponible(s)). », aucune commande créée — Réalisé : … / Date : 10-12-26
-- [x] Après création : `Cart::clear()` + flash + `Flight::redirect('/orders/' . $id)` (PRG) — Réalisé : … / Date : 10-12-26
+- [X] `app/models/Cart.php` : `$_SESSION['cart'][product_id] = qte`, `add()`, `setQty()`, `remove()`, `clear()`, `total()`, `count()`, limite au stock — Réalisé : … / Date : 10-12-26
+- [X] `CartController` + routes `GET /cart`, `POST /cart/add/@id`, `POST /cart/update/@id`, `POST /cart/remove/@id`, avec `ClientOnlyMiddleware` (rôle utilisateur strict) — Réalisé : … / Date : 10-12-26
+- [X] Boutons « Ajouter au panier » activés dans `products/index.php` et `products/show.php` (formulaire POST + CSRF + jeton anti double envoi, quantité limitée au stock) — Réalisé : … / Date : 10-12-26
+- [X] **`client_id` jamais lu depuis un champ caché** : utilisateur = `$_SESSION['user']['id']` ; gestionnaire = liste déroulante de clients vérifiée en base (`UserModel::allActive()` + `find()`) — Réalisé : … / Date : 10-12-26
+- [X] Re-vérification serveur du stock à la création : message « Stock insuffisant pour Robe fluide (10 disponible(s)). », aucune commande créée — Réalisé : … / Date : 10-12-26
+- [X] Après création : `Cart::clear()` + flash + `Flight::redirect('/orders/' . $id)` (PRG) — Réalisé : … / Date : 10-12-26
 
 ### 3.4 Contrôleur, routes et vues
 
-- [x] `app/controllers/OrderController.php` : `index()`, `show()`, `create()`, `edit()`, `store()`, `update()`, `changeStatus()`, `cancel()` — Réalisé : … / Date : 10-12-26
-- [x] Routes `GET /orders`, `GET /orders/create`, `POST /orders`, `GET /orders/@id/edit`, `GET /orders/@id`, `POST /orders/@id`, `POST /orders/@id/status`, `POST /orders/@id/cancel` — Réalisé : … / Date : 10-12-26
-- [x] `app/views/orders/index.php` : liste avec statut courant, montant, client pour gestionnaire — Réalisé : … / Date : 10-12-26
-- [x] `app/views/orders/show.php` : client (lien vers sa fiche pour gestionnaire), lignes, total, **historique daté avec commentaire et auteur**, actions selon le rôle — Réalisé : … / Date : 10-12-26
-- [x] `app/views/orders/form.php` : lignes pré-remplies depuis le panier, ajout/suppression via `app.js`, total dynamique côté navigateur, recalcul serveur à l'enregistrement — Réalisé : … / Date : 10-12-26
-- [x] Actions de statut conditionnées par `is_gestionnaire()` (affichage) **et** par la table de transitions + les middlewares (autorisation réelle) — Réalisé : … / Date : 10-12-26
+- [X] `app/controllers/OrderController.php` : `index()`, `show()`, `create()`, `edit()`, `store()`, `update()`, `changeStatus()`, `cancel()` — Réalisé : … / Date : 10-12-26
+- [X] Routes `GET /orders`, `GET /orders/create`, `POST /orders`, `GET /orders/@id/edit`, `GET /orders/@id`, `POST /orders/@id`, `POST /orders/@id/status`, `POST /orders/@id/cancel` — Réalisé : … / Date : 10-12-26
+- [X] `app/views/orders/index.php` : liste avec statut courant, montant, client pour gestionnaire — Réalisé : … / Date : 10-12-26
+- [X] `app/views/orders/show.php` : client (lien vers sa fiche pour gestionnaire), lignes, total, **historique daté avec commentaire et auteur**, actions selon le rôle — Réalisé : … / Date : 10-12-26
+- [X] `app/views/orders/form.php` : lignes pré-remplies depuis le panier, ajout/suppression via `app.js`, total dynamique côté navigateur, recalcul serveur à l'enregistrement — Réalisé : … / Date : 10-12-26
+- [X] Actions de statut conditionnées par `is_gestionnaire()` (affichage) **et** par la table de transitions + les middlewares (autorisation réelle) — Réalisé : … / Date : 10-12-26
 
 ### 3.5 Textes à rédiger dans le MD et tests
 
-- [x] Explication du total et du prix copié rédigée dans le MD — Réalisé : … / Date : 10-12-26
-- [x] **Test de droits** : utilisateur sur la commande d'un autre client → **403** ; gestionnaire → 200 ; résultats consignés dans le MD — Réalisé : … / Date : 10-12-26
-- [x] Test : `delivered` n'est plus modifiable (`/orders/3/edit` → 403 pour l'utilisateur) ; gestionnaire valide (stock 12 → 10) puis livre — Réalisé : … / Date : 10-12-26
-- [x] Test : commande avec quantité supérieure au stock refusée avec message par ligne — Réalisé : … / Date : 10-12-26
+- [X] Explication du total et du prix copié rédigée dans le MD — Réalisé : … / Date : 10-12-26
+- [X] **Test de droits** : utilisateur sur la commande d'un autre client → **403** ; gestionnaire → 200 ; résultats consignés dans le MD — Réalisé : … / Date : 10-12-26
+- [X] Test : `delivered` n'est plus modifiable (`/orders/3/edit` → 403 pour l'utilisateur) ; gestionnaire valide (stock 12 → 10) puis livre — Réalisé : … / Date : 10-12-26
+- [X] Test : commande avec quantité supérieure au stock refusée avec message par ligne — Réalisé : … / Date : 10-12-26
 - [ ] Test : stock insuffisant à la validation → message clair, stock inchangé, statut inchangé. — Réalisé : … / Date : …
 - [ ] Cocher les 8 lignes du tableau Étape 2 du MD — Réalisé : … / Date : …
 
@@ -144,27 +144,27 @@
 
 ## 4. Étape 3 — Tri, recherche et filtres
 
-- [x] Liste blanche des colonnes triables dans chaque modèle (`SORTABLE`) ; aucune colonne venant de l'URL n'est concaténée dans du SQL — Réalisé : oui / Date : 10-12-26
-- [x] Paramètres d'URL conservés partout : `?page=&sort=&q=&cat=&statut=&from=&to=` — Réalisé : oui / Date : 10-12-26
-- [x] Endpoint `GET /api/products` et `GET /api/orders` renvoyant du **JSON** : `{"html": "...", "page": 2, "pages": 5, "total": 42}` ; le `html` est produit côté serveur avec `Flight::view()->fetch(...)` (donc déjà échappé par `e()`), le client ne fait que l'insérer — Réalisé : oui / Date : 10-12-26
-- [x] `public/js/app.js` : fonction `debounce(fetchList, 300)` sur les champs de recherche, `fetch(url)` avec les paramètres, remplacement du `<tbody>` / des cartes, mise à jour de la pagination — Réalisé : oui / Date : 10-12-26
-- [x] `history.replaceState(null, '', '/products?' + params)` à chaque réponse pour que le bouton « retour » et le rafraîchissement conservent le filtre — Réalisé : oui / Date : 10-12-26
-- [x] Filtres : catégorie (select), prix (min/max), statut (commandes), date (from/to) ; recherche textuelle sur nom + description + catégorie — Réalisé : oui / Date : 10-12-26
-- [x] Requêtes préparées avec `LIKE :q`, `BETWEEN :from AND :to`, `ORDER BY` depuis la liste blanche, `LIMIT/OFFSET` + `COUNT(*)` — Réalisé : oui / Date : 10-12-26
-- [x] Si aucun résultat : message clair `role="status"` avec consigne (« Essayez un autre terme ou supprimez les filtres ») — Réalisé : oui / Date : 10-12-26
-- [x] Formulaire utilisable **sans JavaScript** (bouton « Filtrer » présent) : le JS n'est qu'une amélioration progressive — Réalisé : oui / Date : 10-12-26
-- [x] Remplir **`Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL`** et **`Test avec un grand nombre de lignes (nombre utilisé, temps constaté)`** dans le MD ; générer 200 produits dans une base de test (pas dans la base de démo) et mesurer — Réalisé : oui / Date : 10-12-26
-- [x] Cocher les 5 lignes du tableau Étape 3 — Réalisé : oui / Date : 10-12-26
+- [X] Liste blanche des colonnes triables dans chaque modèle (`SORTABLE`) ; aucune colonne venant de l'URL n'est concaténée dans du SQL — Réalisé : oui / Date : 10-12-26
+- [X] Paramètres d'URL conservés partout : `?page=&sort=&q=&cat=&statut=&from=&to=` — Réalisé : oui / Date : 10-12-26
+- [X] Endpoint `GET /api/products` et `GET /api/orders` renvoyant du **JSON** : `{"html": "...", "page": 2, "pages": 5, "total": 42}` ; le `html` est produit côté serveur avec `Flight::view()->fetch(...)` (donc déjà échappé par `e()`), le client ne fait que l'insérer — Réalisé : oui / Date : 10-12-26
+- [X] `public/js/app.js` : fonction `debounce(fetchList, 300)` sur les champs de recherche, `fetch(url)` avec les paramètres, remplacement du `<tbody>` / des cartes, mise à jour de la pagination — Réalisé : oui / Date : 10-12-26
+- [X] `history.replaceState(null, '', '/products?' + params)` à chaque réponse pour que le bouton « retour » et le rafraîchissement conservent le filtre — Réalisé : oui / Date : 10-12-26
+- [X] Filtres : catégorie (select), prix (min/max), statut (commandes), date (from/to) ; recherche textuelle sur nom + description + catégorie — Réalisé : oui / Date : 10-12-26
+- [X] Requêtes préparées avec `LIKE :q`, `BETWEEN :from AND :to`, `ORDER BY` depuis la liste blanche, `LIMIT/OFFSET` + `COUNT(*)` — Réalisé : oui / Date : 10-12-26
+- [X] Si aucun résultat : message clair `role="status"` avec consigne (« Essayez un autre terme ou supprimez les filtres ») — Réalisé : oui / Date : 10-12-26
+- [X] Formulaire utilisable **sans JavaScript** (bouton « Filtrer » présent) : le JS n'est qu'une amélioration progressive — Réalisé : oui / Date : 10-12-26
+- [X] Remplir **`Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL`** et **`Test avec un grand nombre de lignes (nombre utilisé, temps constaté)`** dans le MD ; générer 200 produits dans une base de test (pas dans la base de démo) et mesurer — Réalisé : oui / Date : 10-12-26
+- [X] Cocher les 5 lignes du tableau Étape 3 — Réalisé : oui / Date : 10-12-26
 
 ---
 
 ## 5. Étape 4 — Formulaires complets
 
-- [x] Message d'erreur affiché **près du champ** concerné avec `role="alert"`, `aria-invalid="true"` — Réalisé : oui / Date : 10-12-26
-- [x] Saisie conservée après erreur via `$_SESSION['old']` (préfixé par formulaire : `old('nom', 'product')`, etc.) — Réalisé : oui / Date : 10-12-26
-- [x] Protection double envoi : bouton désactivé (`app.js`) **et** jeton `form_token_field()` sur les formulaires qui créent/modifient/suppriment (pas sur login/register/logout, décision niveau 1) — Réalisé : oui / Date : 10-12-26
-- [x] Validation serveur **au moins aussi stricte** que `required` / `minlength` / `type=email` côté navigateur — Réalisé : oui / Date : 10-12-26
-- [x] Remplir le tableau des règles du MD (une ligne par formulaire) — Réalisé : oui / Date : 10-12-26
+- [X] Message d'erreur affiché **près du champ** concerné avec `role="alert"`, `aria-invalid="true"` — Réalisé : oui / Date : 10-12-26
+- [X] Saisie conservée après erreur via `$_SESSION['old']` (préfixé par formulaire : `old('nom', 'product')`, etc.) — Réalisé : oui / Date : 10-12-26
+- [X] Protection double envoi : bouton désactivé (`app.js`) **et** jeton `form_token_field()` sur les formulaires qui créent/modifient/suppriment (pas sur login/register/logout, décision niveau 1) — Réalisé : oui / Date : 10-12-26
+- [X] Validation serveur **au moins aussi stricte** que `required` / `minlength` / `type=email` côté navigateur — Réalisé : oui / Date : 10-12-26
+- [X] Remplir le tableau des règles du MD (une ligne par formulaire) — Réalisé : oui / Date : 10-12-26
 
 | Formulaire   | Règles de validation prévues                                                     | Message d'erreur prévu                                   |
 | ------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -174,39 +174,42 @@
 | Profil       | nom/prénom 2-100, e-mail valide et unique (sauf soi), ancien mot de passe correct | « Ancien mot de passe incorrect. »                      |
 | Mot de passe | ≥ 8 caractères, confirmation identique, ancien correct                           | « Les mots de passe ne correspondent pas. »             |
 
-- [x] Cocher les 5 cases de l'étape 4 du MD — Réalisé : oui / Date : 10-12-26
+- [X] Cocher les 5 cases de l'étape 4 du MD — Réalisé : oui / Date : 10-12-26
 
 ---
 
 ## 6. Étape 5 — Suppression logique et suppression définitive
 
-- [x] `deleted_at DATETIME NULL` présent sur `product` (déjà) et **`order` (ajouté)** ; `user` garde `estvalid` — Réalisé : … / Date : 11-12-26
-- [x] `softDelete()` = `UPDATE ... SET deleted_at = CURRENT_TIMESTAMP` ; **aucune suppression normale ne fait `DELETE`** — Réalisé : … / Date : 11-12-26
-- [x] Listes, détails, recherches et filtres ignorent les lignes supprimées (`ProductModel`, `OrderModel::filters()` et `withClient()`) ; totaux du tableau de bord à traiter à l'étape 6 — Réalisé : … / Date : 11-12-26
-- [x] Corbeilles `GET /products/trash` et `GET /orders/trash` (gestionnaire/admin) avec bouton « Restaurer » et lien d'accès depuis les listes — Réalisé : … / Date : 11-12-26
-- [x] Suppression définitive réservée à `is_admin()` : routes dans le groupe `$admin` **et** vérification dans les contrôleurs — Réalisé : … / Date : 11-12-26
-- [x] **Données liées** : `RESTRICT` maintenu pour un produit référencé par une ligne de commande, avec message clair ; casse de la transaction et flash d'erreur — Réalisé : … / Date : 11-12-26
-- [x] `image_produit` et `historique_prix` en `CASCADE` avec le produit ; `orderline` et `orders_status` en `CASCADE` avec la commande — Réalisé : … / Date : 11-12-26
-- [x] Règle rédigée dans le champ **`Règle choisie pour les données liées et justification`** du MD — Réalisé : … / Date : 11-12-26
-- [x] `seed.sql` : une commande supprimée logiquement pour alimenter la corbeille ; base régénérée par `composer db:init` — Réalisé : … / Date : 11-12-26
-- [x] **Tests réalisés ensemble** : suppression logique produit/commande (disparition des listes, présence dans les corbeilles), restauration des 4 éléments, suppression définitive d'une commande (lignes et statuts supprimés en `CASCADE`), **403** pour un gestionnaire sur une suppression définitive, **refus `RESTRICT`** avec message « Ce produit apparaît dans une commande, suppression impossible. » ; base régénérée ensuite — Réalisé : … / Date : 11-12-26
-- [x] 5 cases de l'étape 5 cochées dans le MD et vue d'ensemble passée en `Terminé` — Réalisé : … / Date : 11-12-26
+- [X] `deleted_at DATETIME NULL` présent sur `product` (déjà) et **`order` (ajouté)** ; `user` garde `estvalid` — Réalisé : … / Date : 11-12-26
+- [X] `softDelete()` = `UPDATE ... SET deleted_at = CURRENT_TIMESTAMP` ; **aucune suppression normale ne fait `DELETE`** — Réalisé : … / Date : 11-12-26
+- [X] Listes, détails, recherches et filtres ignorent les lignes supprimées (`ProductModel`, `OrderModel::filters()` et `withClient()`) ; totaux du tableau de bord à traiter à l'étape 6 — Réalisé : … / Date : 11-12-26
+- [X] Corbeilles `GET /products/trash` et `GET /orders/trash` (gestionnaire/admin) avec bouton « Restaurer » et lien d'accès depuis les listes — Réalisé : … / Date : 11-12-26
+- [X] Suppression définitive réservée à `is_admin()` : routes dans le groupe `$admin` **et** vérification dans les contrôleurs — Réalisé : … / Date : 11-12-26
+- [X] **Données liées** : `RESTRICT` maintenu pour un produit référencé par une ligne de commande, avec message clair ; casse de la transaction et flash d'erreur — Réalisé : … / Date : 11-12-26
+- [X] `image_produit` et `historique_prix` en `CASCADE` avec le produit ; `orderline` et `orders_status` en `CASCADE` avec la commande — Réalisé : … / Date : 11-12-26
+- [X] Règle rédigée dans le champ **`Règle choisie pour les données liées et justification`** du MD — Réalisé : … / Date : 11-12-26
+- [X] `seed.sql` : une commande supprimée logiquement pour alimenter la corbeille ; base régénérée par `composer db:init` — Réalisé : … / Date : 11-12-26
+- [X] **Tests réalisés ensemble** : suppression logique produit/commande (disparition des listes, présence dans les corbeilles), restauration des 4 éléments, suppression définitive d'une commande (lignes et statuts supprimés en `CASCADE`), **403** pour un gestionnaire sur une suppression définitive, **refus `RESTRICT`** avec message « Ce produit apparaît dans une commande, suppression impossible. » ; base régénérée ensuite — Réalisé : … / Date : 11-12-26
+- [X] 5 cases de l'étape 5 cochées dans le MD et vue d'ensemble passée en `Terminé` — Réalisé : … / Date : 11-12-26
 
 ---
 
 ## 7. Étape 6 — Tableau de bord
 
-- [ ] `GET /dashboard` réservé aux rôles utilisateur et plus ; contrôle des droits par `SessionGuard` + `AuthMiddleware` — Réalisé : … / Date : …
-- [ ] **Commandes du jour** : `WHERE date(o."date") = date('now') AND o.deleted_at IS NULL AND statut <> 'cancelled'` — Réalisé : … / Date : …
-- [ ] **Chiffre d'affaires** : `SUM(montant)` sur la période choisie, hors commandes annulées et supprimées — Réalisé : … / Date : …
-- [ ] **Commandes en attente** : `statut = 'draft'` (et éventuellement `validated` non livrée) via la sous-requête de statut courant — Réalisé : … / Date : …
-- [ ] **Choix de la période** : paramètres `?from=&to=` (jours ou mois), valeurs par défaut = mois courant, conservés dans l'URL — Réalisé : … / Date : …
-- [ ] **Panier moyen** = CA / nombre de commandes de la période (décision du brainstorming) — Réalisé : … / Date : …
-- [ ] **Graphique d'évolution** : courbe du CA par jour/mois, données = mêmes requêtes que les totaux ; libellés et axes accessibles — Réalisé : … / Date : …
-- [ ] **Totaux identiques aux listes** : écrire un test qui compare le CA du dashboard avec la somme affichée dans `/orders` sur la même période — Réalisé : … / Date : …
-- [ ] Coller la **requête SQL principale** dans le bloc `sql` du MD — Réalisé : … / Date : …
-- [ ] Remplir **`Type de graphique choisi et justification`** (courbe pour une évolution temporelle) — Réalisé : … / Date : …
-- [ ] Cocher les 6 lignes du tableau Étape 6 — Réalisé : … / Date : …
+- [X] `GET /dashboard` dans le groupe `$user` (`SessionGuard` + `AuthMiddleware`) ; lien ajouté dans le menu latéral — Réalisé : … / Date : 11-12-26
+- [X] **Commandes du jour** : date du jour, `deleted_at IS NULL` et statut différent de `cancelled` — Réalisé : … / Date : 11-12-26
+- [X] **Chiffre d'affaires** : somme des montants non annulés de la période, issus de `OrderModel::paginate()` — Réalisé : … / Date : 11-12-26
+- [X] **Commandes en attente** : `draft` + `validated` (décision du brainstorming), via la sous-requête du statut courant — Réalisé : … / Date : 11-12-26
+- [X] **Choix de la période** : `?from=&to=` validés, défaut = mois courant, conservés dans l'URL ; bouton « Mois courant » — Réalisé : … / Date : 11-12-26
+- [X] **Panier moyen** = CA / nombre de commandes non annulées de la période — Réalisé : … / Date : 11-12-26
+- [X] **Graphique d'évolution** : courbe Chart.js 4.4.7 téléchargée dans `public/js/vendor/` (hors ligne), données JSON générées côté serveur, regroupement par jour ou par mois, tableau `<details>` de secours — Réalisé : … / Date : 11-12-26
+- [X] **Totaux identiques aux listes** : testé — `/orders?from=2026-12-01&to=2026-12-05` affiche 83,50 € + 44,40 € = **127,90 €**, identique au CA du dashboard — Réalisé : … / Date : 11-12-26
+- [X] Requête SQL principale collée dans le MD et justification du graphique rédigée — Réalisé : … / Date : 11-12-26
+- [X] Bug corrigé : une période couvrant deux mois était tracée par jour ; le regroupement mensuel déclenche maintenant dès que le mois de début diffère du mois de fin — Réalisé : … / Date : 11-12-26
+- [X] 6 lignes du tableau Étape 6 cochées dans le MD — Réalisé : … / Date : 11-12-26
+- [x] **Correction finale du périmètre** : `/dashboard` passe dans le groupe `$admin` — **seul l'administrateur** y a accès ; gestionnaire et client reçoivent une **403** — Réalisé : … / Date : 11-12-26
+- [x] L'écran `/mes-stats` envisagé un temps est **supprimé** (contrôleur, modèle, vue, JS, route, lien menu et CSS) : il n'existe qu'un tableau de bord, celui de l'administrateur — Réalisé : … / Date : 11-12-26
+- [x] Tests : admin → `/dashboard` 200 ; gestionnaire et client → `/dashboard` 403 ; aucune route `/mes-stats` — Réalisé : … / Date : 11-12-26
 
 ---
 
@@ -223,15 +226,23 @@
 
 ## 9. Étape 8 — Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire (déjà présent pour les clients ; l'ajouter à produits, commandes, profil, dashboard) — Réalisé : … / Date : …
-- [ ] Retour arrière et rafraîchissement **sans perte de contexte** : paramètres dans l'URL + `history.replaceState` pour l'AJAX (étape 3) — Réalisé : … / Date : …
-- [ ] Message de succès et d'erreur après chaque action (`set_flash()`, header) — Réalisé : … / Date : …
-- [ ] Indicateur de chargement pendant les requêtes AJAX (`aria-busy="true"`, texte « Chargement… ») — Réalisé : … / Date : …
-- [ ] État « liste vide » avec consigne sur toutes les listes — Réalisé : … / Date : …
-- [ ] Aucune trace technique à l'écran : exceptions et SQL dans Tracy uniquement, messages génériques pour l'utilisateur — Réalisé : … / Date : …
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur (`role="status"` / `role="alert"`) — Réalisé : … / Date : …
-- [ ] Tester le bouton « retour » du navigateur et le rafraîchissement sur `/products`, `/orders`, `/dashboard` ; consigner les écrans testés dans le MD — Réalisé : … / Date : …
-- [ ] Cocher les 7 cases de l'étape 8 — Réalisé : … / Date : …
+ Fil d'Ariane sur les écrans de détail et de formulaire (déjà présent pour les clients ; l'ajouter à produits, commandes, profil, dashboard) — Réalisé : … / Date : …
+
+Retour arrière et rafraîchissement **sans perte de contexte** : paramètres dans l'URL + `history.replaceState` pour l'AJAX (étape 3) — Réalisé : … / Date : …
+
+Message de succès et d'erreur après chaque action (`set_flash()`, header) — Réalisé : … / Date : …
+
+Indicateur de chargement pendant les requêtes AJAX (`aria-busy="true"`, texte « Chargement… ») — Réalisé : … / Date : …
+
+État « liste vide » avec consigne sur toutes les listes — Réalisé : … / Date : …
+
+Aucune trace technique à l'écran : exceptions et SQL dans Tracy uniquement, messages génériques pour l'utilisateur — Réalisé : … / Date : …
+
+Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur (`role="status"` / `role="alert"`) — Réalisé : … / Date : …
+
+Tester le bouton « retour » du navigateur et le rafraîchissement sur `/products`, `/orders`, `/dashboard` ; consigner les écrans testés dans le MD — Réalisé : … / Date : …
+
+Cocher les 7 cases de l'étape 8 — Réalisé : … / Date : …
 
 ---
 
