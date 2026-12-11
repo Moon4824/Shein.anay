@@ -45,6 +45,7 @@ $cartBadge = static function () use ($cartCount): string {
             <a href="/products"<?= $isActive('/products') ?>>Produits</a>
             <a href="/categories"<?= $isActive('/categories') ?>>Catégories</a>
             <a href="/orders"<?= $isActive('/orders') ?>>Commandes</a>
+            <a href="/profile"<?= $isActive('/profile') ?>>Mon profil</a>
             <?php if (is_admin()): ?>
                 <a href="/dashboard"<?= $isActive('/dashboard') ?>>Tableau de bord</a>
             <?php endif; ?>
@@ -60,7 +61,7 @@ $cartBadge = static function () use ($cartCount): string {
             <div class="sidebar-user-info">
                 <span class="avatar" aria-hidden="true"><?= e($initials) ?></span>
                 <div>
-                    <div class="user-name"><?= e($user['prenom'] . ' ' . $user['nom']) ?></div>
+                    <a class="user-name" href="/profile"><?= e($user['prenom'] . ' ' . $user['nom']) ?></a>
                     <span class="badge <?= is_admin() ? 'badge-admin' : 'badge-user' ?>"><?= e($role) ?></span>
                 </div>
             </div>
@@ -97,6 +98,9 @@ $cartBadge = static function () use ($cartCount): string {
         <?php if (is_utilisateur()): ?>
             <a href="/orders"<?= $isActive('/orders') ?>>Mes commandes</a>
         <?php endif; ?>
+        <?php if ($user !== null): ?>
+            <a href="/profile"<?= $isActive('/profile') ?>>Mon profil</a>
+        <?php endif; ?>
 
         <a href="<?= is_utilisateur() ? '/cart' : '/login?redirect=' . e(urlencode('/cart')) ?>" class="cart-link<?= str_starts_with($path, '/cart') ? ' active' : '' ?>">
             <?= icon('cart') ?>
@@ -113,7 +117,7 @@ $cartBadge = static function () use ($cartCount): string {
     <?php if ($user !== null): ?>
         <div class="user-zone">
             <span class="avatar" aria-hidden="true"><?= e($initials) ?></span>
-            <span class="user-name"><?= e($user['prenom']) ?></span>
+            <a class="user-name" href="/profile"><?= e($user['prenom']) ?></a>
             <a class="btn btn-ghost" href="/profile">Mon profil</a>
             <form method="post" action="/logout" class="logout-form">
                 <?= \app\security\Csrf::field() ?>

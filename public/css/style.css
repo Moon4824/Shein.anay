@@ -85,6 +85,8 @@ nav.main-menu a.active {
   margin-left: auto;
 }
 .user-zone .user-name { color: var(--creme); font-weight: 500; }
+.user-zone .user-name, .sidebar-user .user-name { text-decoration: none; }
+.user-zone .user-name:hover, .sidebar-user .user-name:hover { text-decoration: underline; }
 .avatar {
   width: 34px; height: 34px; border-radius: 50%;
   background: var(--jaune); color: var(--bleu);
