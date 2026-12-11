@@ -60,3 +60,20 @@ Le mot de passe est toujours `pwd123`.
 | Administrateur | `admin@example.com` | Tout voir, gérer les comptes et le tableau de bord |
 
 Ces comptes sont faits pour les tests. Ne les utilisez pas sur un vrai site.
+
+## Journal des actions sensibles
+
+L'administrateur peut consulter le journal à l'adresse `/admin/journal` (menu
+**Administration → Journal des actions**). La page est paginée et filtrable par
+action, par utilisateur et par période.
+
+Y sont enregistrées : les connexions réussies et échouées, les changements de
+rôle, l'activation/désactivation de comptes, ainsi que les mises à la corbeille,
+les restaurations et les suppressions définitives de produits et de commandes.
+Chaque ligne contient la date, l'auteur, l'action, la cible et un court contexte
+(adresse e-mail masquée, adresse IP et début du navigateur).
+
+**Aucun mot de passe ni jeton n'est écrit dans ce journal** : les valeurs
+sensibles sont filtrées avant l'insertion. Pour essayer : connectez-vous en tant
+qu'administrateur, provoquez un échec de connexion, changez un rôle, puis
+ouvrez le journal.

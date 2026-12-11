@@ -89,33 +89,39 @@
 - [ ] Ajouter message clair de refus/redirection.
 - [ ] Tester qu’un compte non vérifié ne peut pas accéder aux fonctions bloquées.
 
-## Étape 3 — Journal des actions sensibles (AuditLog)
+## Étape 3 — Journal des actions sensibles (AuditLog) — Terminé le 11-12-26
 ### DB / schéma
-- [ ] Ajouter table `audit_log` (ou `AuditLog`) :
+- [X] Ajouter table `audit_log` (ou `AuditLog`) :
   - `id`, `user_id` (nullable si échec login inconnu), `action`, `target_type`, `target_id` (nullable), `details` (texte court JSON/texte), `ip`, `user_agent` (optionnel), `created_at`
-- [ ] Index (`created_at`, `action`, `user_id`).
+- [X] Index (`created_at`, `action`, `user_id`).
 
 ### Service / modèle
-- [ ] Créer `AuditLogModel.php` avec méthode simple `log(...)`.
-- [ ] Centraliser un helper (ex. `audit_log(...)`) pour éviter les oublis.
-- [ ] **Ne jamais enregistrer** mots de passe, tokens, données sensibles.
+- [X] Créer `AuditLogModel.php` avec méthode simple `log(...)`.
+- [X] Centraliser un helper (ex. `audit_log(...)`) pour éviter les oublis.
+- [X] **Ne jamais enregistrer** mots de passe, tokens, données sensibles.
 
 ### Actions à journaliser (minimum demandé + utile)
-- [ ] Connexion échouée (email tenté masqué/normalisé, pas le mdp)
-- [ ] Connexion réussie (optionnel mais utile)
-- [ ] Suppression logique produit/commande
-- [ ] Restauration (si action sensible dans ton projet)
-- [ ] Suppression définitive produit/commande
-- [ ] Changement de rôle
-- [ ] (Recommandé) demande reset mdp / reset réussi / vérification email
+- [X] Connexion échouée (email tenté masqué/normalisé, pas le mdp)
+- [X] Connexion réussie (optionnel mais utile)
+- [X] Suppression logique produit/commande
+- [X] Restauration (si action sensible dans ton projet)
+- [X] Suppression définitive produit/commande
+- [X] Changement de rôle
+- [X] Activation / désactivation d'un compte (ajout utile)
+- [ ] (Recommandé) demande reset mdp / reset réussi / vérification email — dépend des étapes 1 et 2, à brancher quand elles seront codées.
 
 ### Interface admin
-- [ ] Route `GET /admin/journal` (middleware admin uniquement).
-- [ ] Contrôleur `AuditLogController` (ou `AdminController` dédié).
-- [ ] Vue `app/views/admin/audit_log.php` :
+- [X] Route `GET /admin/journal` (middleware admin uniquement).
+- [X] Contrôleur `AuditLogController` (ou `AdminController` dédié).
+- [X] Vue `app/views/admin/audit_log.php` :
   - liste paginée
   - filtres `action`, `utilisateur`, `date/from/to`
   - affichage lisible (date, utilisateur, action, cible)
+
+**Vérifications faites le 11-12-26 :** `/admin/journal` renvoie 403 pour un
+compte non administrateur et 200 pour l'administrateur ; un échec de connexion,
+une connexion réussie et un changement de rôle apparaissent dans le journal ;
+aucun mot de passe ni jeton n'a été retrouvé dans la table `audit_log`.
 
 ## Étape 4 — Historique des changements de statut des commandes
 ### État actuel (déjà en place)

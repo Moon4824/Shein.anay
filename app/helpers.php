@@ -349,3 +349,81 @@ function consume_form_token(?string $token): bool
 
     return true;
 }
+
+/**
+ * Écrit une ligne dans le journal des actions sensibles.
+ * Un seul point d'entrée pour éviter les oublis : les contrôleurs appellent
+ * audit_log() avec le minimum de contexte, et ce helper refuse les clés
+ * sensibles (mot de passe, jeton, CSRF, etc.) avant l'insertion.
+ *
+ * $userId = null utilise l'utilisateur connecté ; passer 0 force un user_id
+ * NULL (connexion échouée sur une adresse inconnue, par exemple).
+ */
+function audit_log(
+    string $action,
+    ?int $userId = null,
+    ?string $targetType = null,
+    ?int $targetId = null,
+    array|string $details = []
+): void {
+    $sessionId = (int) ($_SESSION['user']['id'] ?? 0);
+    $resolvedId = $userId ?? ($sessionId > 0 ? $sessionId : null);
+    if ($resolvedId === 0) {
+        $resolvedId = null;
+    }
+
+    $ip = filter_var((string) ($_SERVER['REMOTE_ADDR'] ?? ''), FILTER_VALIDATE_IP);
+    $userAgent = mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255);
+
+    if (!is_array($details)) {
+        $details = ['info' => $details];
+    }
+
+    // Liste de refus : même si un appelant passe $_POST par erreur, aucun
+    // secret ne part dans le journal.
+    $forbidden = [
+        'password', 'motdepasse', 'motdepasse1', 'pwd', 'token',
+        'csrf', 'secret', 'hash', 'authorization', 'key', 'cle', 'newpassword',
+    ];
+    $safe = [];
+    foreach ($details as $key => $value) {
+        $normalized = strtolower((string) preg_replace('/[^a-z0-9]/i', '', (string) $key));
+        if (in_array($normalized, $forbidden, true)
+            || is_array($value)
+            || is_object($value)
+            || $value === null) {
+            continue;
+        }
+        $safe[mb_substr((string) $key, 0, 40)] = mb_substr((string) $value, 0, 120);
+    }
+
+    $json = $safe === []
+        ? null
+        : json_encode($safe, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    try {
+        \app\models\AuditLogModel::record([
+            'user_id'    => $resolvedId,
+            'action'     => $action,
+            'target_type' => $targetType,
+            'target_id'  => $targetId,
+            'details'    => $json === false ? null : $json,
+            'ip'         => $ip === false ? null : $ip,
+            'user_agent' => $userAgent,
+        ]);
+    } catch (\Throwable $error) {
+        // Un problème d'audit ne doit jamais empêcher l'action métier.
+        error_log('Échec de l’écriture du journal d’audit : ' . $action);
+    }
+}
+
+/** Adresse e-mail masquée pour le journal (jamais l'adresse complète). */
+function audit_mask_email(string $email): string
+{
+    $parts = explode('@', $email, 2);
+    if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+        return '***';
+    }
+
+    return mb_substr($parts[0], 0, 1) . '***@' . $parts[1];
+}

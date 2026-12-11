@@ -256,7 +256,8 @@ class ProductController
     /** POST /products/{id}/delete : suppression logique */
     public function destroy(int $id): void
     {
-        if ($id <= 0 || ProductModel::find($id) === null) { $this->notFound(); return; }
+        $product = $id > 0 ? ProductModel::find($id) : null;
+        if ($product === null) { $this->notFound(); return; }
 
         if (!consume_form_token($_POST['_form_token'] ?? null)) {
             set_flash('error', 'Suppression déjà effectuée. Aucune action supplémentaire.');
@@ -265,6 +266,9 @@ class ProductController
         }
 
         ProductModel::softDelete($id);
+        audit_log('product_soft_deleted', null, 'product', $id, [
+            'produit' => (string) $product['nom'],
+        ]);
         set_flash('success', 'Produit supprimé (il reste dans l’historique).');
         Flight::redirect('/products');
     }
@@ -272,7 +276,8 @@ class ProductController
     /** POST /products/{id}/restore */
     public function restore(int $id): void
     {
-        if ($id <= 0 || ProductModel::find($id, true) === null) { $this->notFound(); return; }
+        $product = $id > 0 ? ProductModel::find($id, true) : null;
+        if ($product === null) { $this->notFound(); return; }
 
         if (!consume_form_token($_POST['_form_token'] ?? null)) {
             set_flash('error', 'Action déjà effectuée.');
@@ -281,6 +286,9 @@ class ProductController
         }
 
         ProductModel::restore($id);
+        audit_log('product_restored', null, 'product', $id, [
+            'produit' => (string) $product['nom'],
+        ]);
         set_flash('success', 'Produit restauré.');
         Flight::redirect('/products');
     }
@@ -322,7 +330,8 @@ class ProductController
     public function deletePermanent(int $id): void
     {
         if (!is_admin()) { $this->forbidden(); return; }
-        if ($id <= 0 || ProductModel::find($id, true) === null) { $this->notFound(); return; }
+        $product = $id > 0 ? ProductModel::find($id, true) : null;
+        if ($product === null) { $this->notFound(); return; }
 
         if (!consume_form_token($_POST['_form_token'] ?? null)) {
             set_flash('error', 'Action déjà effectuée.');
@@ -332,6 +341,9 @@ class ProductController
 
         try {
             ProductModel::deletePermanently($id);
+            audit_log('product_deleted', null, 'product', $id, [
+                'produit' => (string) $product['nom'],
+            ]);
             set_flash('success', 'Produit supprimé définitivement.');
         } catch (RuntimeException $error) {
             set_flash('error', $error->getMessage());
