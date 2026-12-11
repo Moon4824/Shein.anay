@@ -53,7 +53,8 @@ $cartBadge = static function () use ($cartCount): string {
             <?php if (is_admin()): ?>
                 <p class="sidebar-section">Administration</p>
                 <a href="/clients"<?= $isActive('/clients') ?>>Clients</a>
-                <a href="/admin/users"<?= $isActive('/admin') ?>>Comptes et rôles</a>
+                <a href="/admin/users"<?= $isActive('/admin/users') ?>>Comptes et rôles</a>
+                <a href="/admin/journal"<?= $isActive('/admin/journal') ?>>Journal des actions</a>
             <?php endif; ?>
         </nav>
 

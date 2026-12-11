@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\AdminController;
+use app\controllers\AuditLogController;
 use app\controllers\AuthController;
 use app\controllers\CartController;
 use app\controllers\CategoryController;
@@ -84,6 +85,8 @@ $router->group('/admin', function (Router $router) {
     $router->get('/users', [AdminController::class, 'index']);
     $router->post('/users/@id/role', [AdminController::class, 'updateRole']);
     $router->post('/users/@id/toggle', [AdminController::class, 'toggleActive']);
+    // Journal des actions sensibles : administrateur uniquement.
+    $router->get('/journal', [AuditLogController::class, 'index']);
 }, $admin);
 
 // --- Catégories : gestion réservée aux gestionnaires et administrateurs ---
