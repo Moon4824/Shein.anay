@@ -309,6 +309,11 @@ td a { font-weight: 500; }
 }
 .pagination a, .pagination button,
 nav[aria-label="Pagination"] a, nav[aria-label="Pagination"] button {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--bleu);
   background: #fff;
   color: var(--bleu);
@@ -620,21 +625,21 @@ body.layout-admin { display:block; min-height:100vh; }
 }
 .topbar-search input {
   margin-top: 0;
-  height: 40px;
+  height: 44px;
   min-width: 0;
   width: 0;
   flex: 1 1 auto;
-  padding: 8px 10px;
+  padding: 10px 12px;
   font-size: .88rem;
   border: 0;
   border-radius: 8px 0 0 8px;
 }
 .topbar-search-btn {
   margin-top: 0;
-  height: 40px;
-  width: 42px;
-  min-width: 42px;
-  flex: 0 0 42px;
+  height: 44px;
+  width: 44px;
+  min-width: 44px;
+  flex: 0 0 44px;
   border: 0;
   border-radius: 0 8px 8px 0;
   background: var(--jaune);
@@ -683,8 +688,8 @@ form.qty-control {
   background: #fff;
 }
 .qty-btn {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border: 0;
   background: #f7f8fa;
   color: var(--bleu);
@@ -714,7 +719,7 @@ form.qty-control {
   font-weight: 600;
   color: #222;
   padding: 0 8px;
-  line-height: 34px;
+  line-height: 44px;
   background: #fff;
   border-left: 1px solid #e6e9ee;
   border-right: 1px solid #e6e9ee;
