@@ -63,6 +63,7 @@ $cartBadge = static function () use ($cartCount): string {
                     <span class="badge <?= is_admin() ? 'badge-admin' : 'badge-user' ?>"><?= e($role) ?></span>
                 </div>
             </div>
+            <a class="btn btn-ghost" href="/profile">Mon profil</a>
             <form method="post" action="/logout" class="logout-form">
                 <?= \app\security\Csrf::field() ?>
                 <button type="submit">Déconnexion</button>
@@ -112,6 +113,7 @@ $cartBadge = static function () use ($cartCount): string {
         <div class="user-zone">
             <span class="avatar" aria-hidden="true"><?= e($initials) ?></span>
             <span class="user-name"><?= e($user['prenom']) ?></span>
+            <a class="btn btn-ghost" href="/profile">Mon profil</a>
             <form method="post" action="/logout" class="logout-form">
                 <?= \app\security\Csrf::field() ?>
                 <button type="submit">Déconnexion</button>

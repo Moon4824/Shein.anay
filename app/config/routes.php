@@ -7,6 +7,7 @@ use app\controllers\ClientController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
 use app\controllers\ProductController;
+use app\controllers\ProfileController;
 use app\middlewares\AdminMiddleware;
 use app\middlewares\AuthMiddleware;
 use app\middlewares\ClientOnlyMiddleware;
@@ -131,6 +132,14 @@ $router->group('/orders', function (Router $router) {
     $router->post('/@id',             [OrderController::class, 'update']);
     $router->post('/@id/status',      [OrderController::class, 'changeStatus']);
     $router->post('/@id/cancel',      [OrderController::class, 'cancel']);
+}, $user);
+
+// --- Profil : tout utilisateur connecté (aucun champ rôle accepté) ---
+$router->group('/profile', function (Router $router) {
+    $router->get('/password', [ProfileController::class, 'passwordForm']);
+    $router->post('/password', [ProfileController::class, 'updatePassword']);
+    $router->get('',          [ProfileController::class, 'index']);
+    $router->post('',         [ProfileController::class, 'update']);
 }, $user);
 
 // --- Tableau de bord (CA) : administrateur uniquement ---
