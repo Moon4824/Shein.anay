@@ -10,7 +10,7 @@ class AuthModel
     public static function findByEmail(string $email): ?array
     {
         $row = Flight::db()->fetchRow(
-            'SELECT id, nom, prenom, email, mot_de_passe, role_id, estvalid, date_ajout
+            'SELECT id, nom, prenom, email, pending_email, email_verified_at, mot_de_passe, role_id, estvalid, date_ajout
              FROM user WHERE email = :email',
             ['email' => $email]
         );

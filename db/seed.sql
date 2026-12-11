@@ -16,15 +16,17 @@ INSERT INTO role (id, nom) VALUES
 ON CONFLICT(id) DO UPDATE SET nom = excluded.nom;
 
 INSERT INTO user
-    (id, nom, prenom, email, mot_de_passe, role_id, estvalid)
+    (id, nom, prenom, email, pending_email, email_verified_at, mot_de_passe, role_id, estvalid)
 VALUES
-    (1, 'Martin', 'Alice', 'utilisateur@example.com', '$2y$10$d8KeKLA4vMjyPFr8tkc/f.Y2SvDKdraqcRxua83oTUD0o0YKNswYe', 1, 1),
-    (2, 'Durand', 'Lea', 'gestionnaire@example.com', '$2y$10$d8KeKLA4vMjyPFr8tkc/f.Y2SvDKdraqcRxua83oTUD0o0YKNswYe', 2, 1),
-    (3, 'Diallo', 'Sami', 'admin@example.com', '$2y$10$d8KeKLA4vMjyPFr8tkc/f.Y2SvDKdraqcRxua83oTUD0o0YKNswYe', 3, 1)
+    (1, 'Martin', 'Alice', 'utilisateur@example.com', NULL, '2026-12-01 00:00:00', '$2y$10$d8KeKLA4vMjyPFr8tkc/f.Y2SvDKdraqcRxua83oTUD0o0YKNswYe', 1, 1),
+    (2, 'Durand', 'Lea', 'gestionnaire@example.com', NULL, '2026-12-01 00:00:00', '$2y$10$d8KeKLA4vMjyPFr8tkc/f.Y2SvDKdraqcRxua83oTUD0o0YKNswYe', 2, 1),
+    (3, 'Diallo', 'Sami', 'admin@example.com', NULL, '2026-12-01 00:00:00', '$2y$10$d8KeKLA4vMjyPFr8tkc/f.Y2SvDKdraqcRxua83oTUD0o0YKNswYe', 3, 1)
 ON CONFLICT(id) DO UPDATE SET
     nom = excluded.nom,
     prenom = excluded.prenom,
     email = excluded.email,
+    pending_email = excluded.pending_email,
+    email_verified_at = excluded.email_verified_at,
     mot_de_passe = excluded.mot_de_passe,
     role_id = excluded.role_id,
     estvalid = excluded.estvalid;

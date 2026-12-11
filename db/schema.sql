@@ -16,13 +16,15 @@ CREATE TABLE role (
 -- Table : user
 -- =====================================================
 CREATE TABLE user (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom           TEXT NOT NULL,
-    prenom        TEXT NOT NULL,
-    email         TEXT NOT NULL UNIQUE,
-    mot_de_passe  TEXT NOT NULL,
-    date_ajout    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    role_id       INTEGER NOT NULL,
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom               TEXT NOT NULL,
+    prenom            TEXT NOT NULL,
+    email             TEXT NOT NULL UNIQUE,
+    pending_email     TEXT NULL UNIQUE,
+    email_verified_at DATETIME NULL,
+    mot_de_passe      TEXT NOT NULL,
+    date_ajout        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    role_id           INTEGER NOT NULL,
     estvalid INTEGER NOT NULL DEFAULT 1 CHECK (estvalid IN (0, 1)),
     FOREIGN KEY (role_id) REFERENCES role(id)
         ON UPDATE CASCADE
@@ -203,3 +205,22 @@ CREATE TABLE password_reset_token (
 
 CREATE INDEX idx_password_reset_token_user ON password_reset_token(user_id);
 CREATE INDEX idx_password_reset_token_expires ON password_reset_token(expires_at);
+
+-- =====================================================
+-- Table : email_verification_token (vérification e-mail)
+-- =====================================================
+CREATE TABLE email_verification_token (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    email      TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    used_at    DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX idx_email_verification_token_user ON email_verification_token(user_id);
+CREATE INDEX idx_email_verification_token_expires ON email_verification_token(expires_at);

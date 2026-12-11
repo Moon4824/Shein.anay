@@ -295,6 +295,16 @@ function send_password_reset_link(string $email, string $link): void
     file_put_contents($dir . '/mail.log', $line, FILE_APPEND | LOCK_EX);
 }
 
+function send_email_verification_link(string $email, string $link): void
+{
+    $dir = __DIR__ . '/../storage/logs';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0775, true);
+    }
+    $line = '[' . date('Y-m-d H:i:s') . '] EMAIL_VERIFICATION to=' . $email . ' link=' . $link . PHP_EOL;
+    file_put_contents($dir . '/mail.log', $line, FILE_APPEND | LOCK_EX);
+}
+
 function app_base_url(): string
 {
     $request = Flight::request();

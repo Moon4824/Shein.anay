@@ -67,6 +67,9 @@ $router->group('', function (Router $router) use ($app) {
     $router->post('/forgot-password', [AuthController::class, 'forgotPassword']);
     $router->get('/reset-password', [AuthController::class, 'showResetPassword']);
     $router->post('/reset-password', [AuthController::class, 'resetPassword']);
+    $router->get('/verify-email', [AuthController::class, 'verifyEmail']);
+    $router->get('/verify-email/resend', [AuthController::class, 'showResendVerification']);
+    $router->post('/verify-email/resend', [AuthController::class, 'resendVerification']);
     $router->get('/dev/mailbox', [AuthController::class, 'mailbox']);
     $router->get('/register',   [AuthController::class, 'showRegister']);
     $router->post('/register',  [AuthController::class, 'register']);
@@ -160,6 +163,8 @@ $router->group('/orders', function (Router $router) {
 
 // --- Profil : tout utilisateur connecté (aucun champ rôle accepté) ---
 $router->group('/profile', function (Router $router) {
+    $router->get('/email', [ProfileController::class, 'showEmail']);
+    $router->post('/email', [ProfileController::class, 'requestEmailChange']);
     $router->get('/password', [ProfileController::class, 'passwordForm']);
     $router->post('/password', [ProfileController::class, 'updatePassword']);
     $router->get('',          [ProfileController::class, 'index']);

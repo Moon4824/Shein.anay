@@ -10,6 +10,10 @@
                 <div class="alert alert-error" role="alert"><?= e($error) ?></div>
             <?php endif; ?>
 
+            <?php if (!empty($showVerifyLink)): ?>
+                <p style="margin: 0 0 16px;"><a href="/verify-email/resend">Renvoyer le lien de vérification</a> · <a href="/dev/mailbox">Boîte mail (simulation)</a></p>
+            <?php endif; ?>
+
             <form method="post" action="/login" novalidate>
                 <?= \app\security\Csrf::field() ?>
                 <input type="hidden" name="redirect" value="<?= e($redirect ?? '/products') ?>">

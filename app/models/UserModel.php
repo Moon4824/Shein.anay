@@ -108,14 +108,15 @@ class UserModel
     public static function create(array $data): int
     {
         Flight::db()->runQuery(
-            'INSERT INTO user (nom, prenom, email, mot_de_passe, role_id, estvalid)
-             VALUES (:nom, :prenom, :email, :mot_de_passe, :role_id, 1)',
+            'INSERT INTO user (nom, prenom, email, email_verified_at, mot_de_passe, role_id, estvalid)
+             VALUES (:nom, :prenom, :email, :email_verified_at, :mot_de_passe, :role_id, 1)',
             [
-                'nom'           => $data['nom'],
-                'prenom'        => $data['prenom'],
-                'email'         => $data['email'],
-                'mot_de_passe'  => $data['mot_de_passe'],
-                'role_id'       => $data['role_id'],
+                'nom'               => $data['nom'],
+                'prenom'            => $data['prenom'],
+                'email'             => $data['email'],
+                'email_verified_at' => $data['email_verified_at'] ?? null,
+                'mot_de_passe'      => $data['mot_de_passe'],
+                'role_id'           => $data['role_id'],
             ]
         );
         return (int) Flight::db()->lastInsertId();
@@ -132,6 +133,29 @@ class UserModel
                 'id'     => $id,
             ]
         );
+    }
+
+    public static function setPendingEmail(int $id, string $pendingEmail): void
+    {
+        Flight::db()->runQuery(
+            'UPDATE user SET pending_email = :pending_email WHERE id = :id',
+            ['pending_email' => $pendingEmail, 'id' => $id]
+        );
+    }
+
+    public static function clearPendingEmail(int $id): void
+    {
+        Flight::db()->runQuery('UPDATE user SET pending_email = NULL WHERE id = :id', ['id' => $id]);
+    }
+
+    public static function findById(int $id): ?array
+    {
+        $row = Flight::db()->fetchRow(
+            'SELECT id, nom, prenom, email, pending_email, email_verified_at, role_id, estvalid
+             FROM user WHERE id = :id',
+            ['id' => $id]
+        );
+        return count($row) > 0 ? $row->getData() : null;
     }
 
     /** Suppression logique : on ne fait jamais DELETE ici. */

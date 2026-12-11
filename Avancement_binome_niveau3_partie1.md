@@ -37,8 +37,8 @@
 | # | Étape                                             | Statut   | Date de fin |
 | - | -------------------------------------------------- | -------- | ----------- |
 | 1 | Mot de passe oublié                               | Terminé | 11-12-26    |
-| 2 | Vérification de l'adresse e-mail                  | À faire | …          |
-| 3 | Journal des actions sensibles                      | Terminé | 11-12-26    |
+| 2 | Vérification de l'adresse e-mail                  | Terminé | 11-12-26    |
+| 3 | Journal des actions sensibles                      | À faire | …          |
 | 4 | Historique des changements de statut des commandes | Terminé | 11-12-26    |
 | 5 | Tests de sécurité de la partie 1                 | À faire | …          |
 | 6 | Jalon de la partie 1                               | À faire | …          |
@@ -71,18 +71,18 @@ Le lien de réinitialisation donne un accès sensible au compte, donc il ne doit
 
 ## Étape 2 : Vérification de l'adresse e-mail
 
-| Fonction                                                               | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ---------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ]  | …   | …                                       |
-| Lien de vérification envoyé à l'inscription                         | [ ]  | …   | …                                       |
-| Renvoi possible du lien                                                | [ ]  | …   | …                                       |
-| Accès limité tant que l'adresse n'est pas vérifiée                 | [ ]  | …   | …                                       |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement  | [ ]  | …   | …                                       |
-| Ancienne adresse conservée jusqu'à la confirmation                   | [ ]  | …   | …                                       |
+| Fonction                                                       | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [X]  | 11-12-26 | ETU 1                                    |
+| Lien de vérification envoyé à l'inscription                  | [X]  | 11-12-26 | ETU 1                                    |
+| Renvoi possible du lien                                        | [X]  | 11-12-26 | ETU 1                                    |
+| Accès limité tant que l'adresse n'est pas vérifiée           | [X]  | 11-12-26 | ETU 1                                    |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [X]  | 11-12-26 | ETU 1                                    |
+| Ancienne adresse conservée jusqu'à la confirmation           | [X]  | 11-12-26 | ETU 1                                    |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Un compte non vérifié **ne peut pas se connecter** (connexion bloquée avec message clair + lien de renvoi). Cette règle est simple à appliquer côté serveur (contrôle dans `login()`) et évite qu’un compte avec une adresse non maîtrisée accède à l’application. Le renvoi du lien est possible via `/verify-email/resend`. En simulation locale, les liens sont visibles dans `/dev/mailbox`.
 
 ---
 
@@ -156,7 +156,7 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 | Accès au journal avec un compte non administrateur    | Refus (403)                               | …                                                                                                    |
 | Changement de statut non autorisé par un utilisateur  | Refus                                     | À tester/formaliser dans le cadre niveau 3 (les transitions sont déjà contrôlées côté serveur) |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** Vérification e-mail (étape 2) : inscription → compte non vérifié créé + lien de vérification loggé ; tentative de connexion avant vérification refusée avec message clair ; renvoi du lien OK ; validation du lien OK puis connexion possible ; changement d’email demandé depuis `/profile/email` → ancienne adresse conservée, `pending_email` rempli, nouveau lien envoyé, remplacement effectué seulement après confirmation.
 
 ---
 
