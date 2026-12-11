@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\AuthModel;
+use app\models\EmailVerificationModel;
 use app\models\PasswordResetModel;
 use app\models\UserModel;
 use Flight;
@@ -84,6 +85,24 @@ class AuthController
                 (int) $user['id'],
                 password_hash($password, PASSWORD_DEFAULT)
             );
+        }
+
+        if (empty($user['email_verified_at'])) {
+            login_clear_failures();
+            set_old('login', ['email' => $email]);
+            $message = "Votre adresse e-mail n'est pas encore vérifiée. Consultez la boîte mail de simulation ou renvoyez le lien.";
+            render('auth/login', [
+                'title' => 'Connexion',
+                'error' => $message,
+                'errors' => [],
+                'redirect' => safe_redirect((string) (Flight::request()->query['redirect'] ?? $_POST['redirect'] ?? ''), '/products'),
+                'showVerifyLink' => true,
+                'crumbs' => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Connexion'],
+                ],
+            ]);
+            return;
         }
 
         login_clear_failures();
@@ -180,16 +199,21 @@ class AuthController
             return;
         }
 
-        UserModel::create([
-            'nom'           => $data['nom'],
-            'prenom'        => $data['prenom'],
-            'email'         => $data['email'],
-            'mot_de_passe'  => password_hash(input('mot_de_passe'), PASSWORD_DEFAULT),
-            'role_id'       => AuthModel::roleIdByName('Utilisateur'), // role force en base
+        $userId = UserModel::create([
+            'nom'               => $data['nom'],
+            'prenom'            => $data['prenom'],
+            'email'             => $data['email'],
+            'mot_de_passe'      => password_hash(input('mot_de_passe'), PASSWORD_DEFAULT),
+            'role_id'           => AuthModel::roleIdByName('Utilisateur'), // role force en base
+            'email_verified_at' => null,
         ]);
 
+        $token = EmailVerificationModel::createForUser((int) $userId, $data['email']);
+        $link = app_base_url() . '/verify-email?token=' . urlencode($token);
+        send_email_verification_link($data['email'], $link);
+
         clear_old('register');
-        set_flash('success', 'Compte créé. Connecte-toi.');
+        set_flash('success', 'Compte créé. Vérifiez votre e-mail (simulation : /dev/mailbox) avant de vous connecter.');
         $redirect = safe_redirect((string) ($_POST['redirect'] ?? ''), '/products');
         Flight::redirect('/login' . ($redirect !== '/products' ? '?redirect=' . urlencode($redirect) : ''));
     }
@@ -341,6 +365,90 @@ class AuthController
         unset($_SESSION['user']);
 
         set_flash('success', 'Mot de passe modifié. Vous pouvez vous connecter.');
+        Flight::redirect('/login');
+    }
+
+    /** GET /verify-email */
+    public function verifyEmail(): void
+    {
+        $token = trim((string) (Flight::request()->query['token'] ?? ''));
+        $row = $token !== '' ? EmailVerificationModel::findValidByToken($token) : null;
+
+        if ($row === null) {
+            set_flash('error', 'Lien de vérification invalide, expiré ou déjà utilisé.');
+            Flight::redirect('/login');
+            return;
+        }
+
+        $userId = (int) $row['user_id'];
+        $ok = EmailVerificationModel::confirm($row);
+        if (!$ok) {
+            set_flash('error', 'Lien de vérification invalide.');
+            Flight::redirect('/login');
+            return;
+        }
+
+        // Si l'utilisateur est connecté, mettre à jour son email en session.
+        if (isset($_SESSION['user']) && (int) $_SESSION['user']['id'] === $userId) {
+            $fresh = UserModel::findById($userId);
+            if ($fresh !== null) {
+                $_SESSION['user']['email'] = $fresh['email'];
+            }
+            set_flash('success', 'Adresse e-mail vérifiée.');
+            Flight::redirect('/profile/email');
+            return;
+        }
+
+        set_flash('success', 'Adresse e-mail vérifiée. Vous pouvez vous connecter.');
+        Flight::redirect('/login');
+    }
+
+    /** GET /verify-email/resend */
+    public function showResendVerification(): void
+    {
+        render('auth/resend_verification', [
+            'title'  => 'Renvoyer le lien de vérification',
+            'errors' => [],
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Connexion', 'url' => '/login'],
+                ['label' => 'Vérification e-mail'],
+            ],
+        ]);
+    }
+
+    /** POST /verify-email/resend */
+    public function resendVerification(): void
+    {
+        $email = input('email');
+        $errors = [];
+        if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Saisissez une adresse e-mail valide.';
+        }
+
+        if ($errors !== []) {
+            set_old('resend_verification', ['email' => $email]);
+            render('auth/resend_verification', [
+                'title'  => 'Renvoyer le lien de vérification',
+                'errors' => $errors,
+                'crumbs' => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Connexion', 'url' => '/login'],
+                    ['label' => 'Vérification e-mail'],
+                ],
+            ]);
+            return;
+        }
+
+        $user = AuthModel::findByEmail($email);
+        if ($user !== null && (int) $user['estvalid'] === 1 && empty($user['email_verified_at'])) {
+            $token = EmailVerificationModel::createForUser((int) $user['id'], (string) $user['email']);
+            $link = app_base_url() . '/verify-email?token=' . urlencode($token);
+            send_email_verification_link((string) $user['email'], $link);
+        }
+
+        clear_old('resend_verification');
+        set_flash('success', 'Si un compte non vérifié correspond à cette adresse, un nouveau lien a été envoyé.');
         Flight::redirect('/login');
     }
 

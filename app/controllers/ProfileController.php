@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\AuthModel;
+use app\models\EmailVerificationModel;
 use app\models\UserModel;
 use Flight;
 
@@ -159,5 +160,76 @@ class ProfileController
         session_regenerate_id(true); // invalide l'ancien identifiant de session
         set_flash('success', 'Mot de passe modifié.');
         Flight::redirect('/profile');
+    }
+
+    /** GET /profile/email */
+    public function showEmail(): void
+    {
+        $user = $_SESSION['user'] ?? null;
+        if ($user === null) { Flight::redirect('/login'); return; }
+        $full = UserModel::findById((int) $user['id']);
+
+        render('profile/email', [
+            'title' => 'Changer mon adresse e-mail',
+            'user' => $full,
+            'errors' => [],
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Mon profil', 'url' => '/profile'],
+                ['label' => 'E-mail'],
+            ],
+        ]);
+    }
+
+    /** POST /profile/email */
+    public function requestEmailChange(): void
+    {
+        $sessionUser = $_SESSION['user'] ?? null;
+        if ($sessionUser === null) { Flight::redirect('/login'); return; }
+
+        $user = UserModel::findById((int) $sessionUser['id']);
+        if ($user === null) { Flight::redirect('/login'); return; }
+
+        $newEmail = input('email');
+        $password = (string) ($_POST['mot_de_passe'] ?? '');
+        $errors = [];
+
+        if ($newEmail === '' || filter_var($newEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Adresse e-mail invalide.';
+        } elseif (mb_strtolower($newEmail) === mb_strtolower((string) $user['email'])) {
+            $errors['email'] = 'Cette adresse est déjà votre adresse actuelle.';
+        } elseif (UserModel::emailExists($newEmail, (int) $user['id'])) {
+            $errors['email'] = 'Cette adresse est déjà utilisée.';
+        }
+
+        $auth = AuthModel::findByIdWithHash((int) $user['id']);
+        if ($auth === null || $password === '' || !password_verify($password, (string) $auth['mot_de_passe'])) {
+            $errors['mot_de_passe'] = 'Mot de passe actuel incorrect.';
+        }
+
+        if ($errors !== []) {
+            set_old('profile_email', ['email' => $newEmail]);
+            render('profile/email', [
+                'title' => 'Changer mon adresse e-mail',
+                'user' => $user,
+                'errors' => $errors,
+                'crumbs' => [
+                    ['label' => 'Accueil', 'url' => '/products'],
+                    ['label' => 'Mon profil', 'url' => '/profile'],
+                    ['label' => 'E-mail'],
+                ],
+            ]);
+            return;
+        }
+
+        // Ancienne adresse conservée ; la nouvelle est mise en attente jusqu'à confirmation.
+        UserModel::setPendingEmail((int) $user['id'], $newEmail);
+        $token = EmailVerificationModel::createForUser((int) $user['id'], $newEmail);
+        $link = app_base_url() . '/verify-email?token=' . urlencode($token);
+        send_email_verification_link($newEmail, $link);
+
+        clear_old('profile_email');
+        set_flash('success', 'Un lien de vérification a été envoyé à la nouvelle adresse. L’ancienne adresse reste active tant que la nouvelle n’est pas confirmée.');
+        Flight::redirect('/profile/email');
     }
 }
