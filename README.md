@@ -1,66 +1,62 @@
 # Shein.anay
 
-Application de gestion de vente en ligne réalisée avec FlightPHP et SQLite.
+Une petite boutique en ligne. Le projet utilise FlightPHP et une base SQLite.
 
-## Prérequis
+## Ce qu'il faut
 
-- PHP 8.3 ou supérieur, avec l'extension `pdo_sqlite` activée.
-- Composer 2.7 ou supérieur.
+- PHP 8.3 ou plus
+- Composer 2.7 ou plus
+- L'extension SQLite de PHP
 
-Vérifier que l'extension PDO SQLite est activée :
+Pour vérifier l'extension, tapez :
 
 ```bash
-php -m | grep -i pdo_sqlite
+php -m | grep pdo_sqlite
 ```
 
-Si aucune ligne n'est affichée, activer `pdo_sqlite` dans la configuration PHP utilisée par le terminal, puis relancer la vérification.
+Si rien ne s'affiche, activez `pdo_sqlite` dans la configuration de PHP.
 
-## Installation
+## Installer
 
-Depuis la racine du projet, installer les dépendances PHP :
+Dans le dossier du projet :
 
 ```bash
 composer install
 ```
 
-Si Composer n'est pas installé sur Debian ou Ubuntu :
-
-```bash
-sudo apt install composer
-```
-
-La configuration `app/config/config.php` est déjà fournie et pointe vers la base SQLite `app/database.sqlite`.
-
-## Base de données
-
-Le schéma est défini dans `db/schema.sql`. Les données de démonstration sont dans `db/seed.sql` : trois comptes, trois catégories, cinq produits et deux commandes. Après `composer install`, créez la base et chargez les données avec le script :
+## Créer la base
 
 ```bash
 composer db:init
 ```
 
-Le script crée `app/database.sqlite` et refuse d'écraser une base déjà présente. Pour repartir de zéro, supprimez d'abord `app/database.sqlite`, puis relancez `composer db:init`. Cette suppression efface toutes les données locales de la base.
+Cette commande crée le fichier `app/database.sqlite`. Elle ajoute les tables et quelques données pour essayer l'application.
 
-## Lancement
+Si la base existe déjà, la commande refuse de la remplacer. Pour recommencer :
 
-Depuis la racine du projet :
+1. Supprimez `app/database.sqlite`.
+2. Relancez `composer db:init`.
+
+Attention : vous perdrez les données que vous avez créées.
+
+## Lancer le site
 
 ```bash
 composer start
 ```
 
-Ouvrir ensuite [http://localhost:8000](http://localhost:8000). Pour arrêter le serveur, utiliser `Ctrl+C` dans le terminal.
+Ouvrez ensuite cette adresse : http://localhost:8000
 
-Le serveur PHP intégré est prévu pour le développement local, pas pour un déploiement en production.
+Pour arrêter le serveur, appuyez sur `Ctrl+C` dans le terminal.
 
-## Comptes de démonstration
+## Comptes pour essayer
 
-Le mot de passe des trois comptes est `pwd123` :
+Le mot de passe est toujours `pwd123`.
 
-| Rôle | Adresse e-mail |
-| --- | --- |
-| Utilisateur | `utilisateur@example.com` |
-| Gestionnaire | `gestionnaire@example.com` |
-| Administrateur | `admin@example.com` |
+| Rôle | Adresse e-mail | Ce que le rôle peut faire |
+| --- | --- | --- |
+| Utilisateur | `utilisateur@example.com` | Voir les produits, passer commande, voir ses commandes |
+| Gestionnaire | `gestionnaire@example.com` | Gérer les produits et les commandes |
+| Administrateur | `admin@example.com` | Tout voir, gérer les comptes et le tableau de bord |
 
-Ces identifiants sont réservés au développement et ne doivent pas être utilisés en production.
+Ces comptes sont faits pour les tests. Ne les utilisez pas sur un vrai site.
