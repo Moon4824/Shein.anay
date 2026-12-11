@@ -111,31 +111,31 @@ Le formulaire GET (`/products` ou `/orders`) envoie les paramètres dans l'URL (
 
 ## Étape 4 : Formulaires complets
 
-- [x] Message d'erreur affiché près du champ concerné
-- [x] Saisie conservée après une erreur
-- [x] Protection contre le double envoi (bouton désactivé ou jeton)
-- [x] Validation côté serveur au moins aussi stricte que côté client
-- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [X] Message d'erreur affiché près du champ concerné
+- [X] Saisie conservée après une erreur
+- [X] Protection contre le double envoi (bouton désactivé ou jeton)
+- [X] Validation côté serveur au moins aussi stricte que côté client
+- [X] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
-| Formulaire | Règles de validation | Message d'erreur affiché |
-| ---------- | --------------------- | ------------------------- |
-| Connexion | Email non vide + mot de passe vérifié côté serveur ; blocage après tentatives répétées (session) | « Identifiants invalides. » / « Trop de tentatives, réessayez plus tard... » |
-| Inscription | nom/prénom 2-100, email valide (<=255) et unique, mot de passe >= 8 ; rôle forcé à Utilisateur côté serveur | « Le nom doit faire entre 2 et 100 caractères. », « Adresse e-mail invalide. », « Cette adresse est déjà utilisée. », « Le mot de passe doit contenir au moins 8 caractères. » |
-| Client (admin/gestion) | nom/prénom 2-100, email valide (<=255) et unique (hors client modifié), mot de passe >= 8 à la création | Mêmes messages que l'inscription |
-| Produit | nom 2-100, prix numérique >= 0, stock entier >= 0, catégorie existante, images vides ignorées / URL valide ou chemin local `/assets/images/products/...` existant | « Le prix doit être un nombre positif ou nul. », « Le stock doit être un entier positif ou nul. », « Choisissez une catégorie existante. », « Indiquez une URL valide... » |
-| Commande | client valide (gestionnaire), au moins 1 ligne valide, produit existant, quantité > 0, stock suffisant ; statut/total recalculés côté serveur | « Choisissez un client valide. », « Ajoutez au moins une ligne valide. », « Stock insuffisant pour ... », « Ligne de commande invalide. » |
-| Profil | À implémenter (Étape 7) : nom/prénom 2-100, email valide/unique sauf soi, pas de modification du rôle | À implémenter |
-| Mot de passe | À implémenter (Étape 7) : ancien mot de passe correct, nouveau >= 8, confirmation identique | À implémenter |
+| Formulaire             | Règles de validation                                                                                                                                                  | Message d'erreur affiché                                                                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Connexion              | Email non vide + mot de passe vérifié côté serveur ; blocage après tentatives répétées (session)                                                               | « Identifiants invalides. » / « Trop de tentatives, réessayez plus tard... »                                                                                                           |
+| Inscription            | nom/prénom 2-100, email valide (<=255) et unique, mot de passe >= 8 ; rôle forcé à Utilisateur côté serveur                                                      | « Le nom doit faire entre 2 et 100 caractères. », « Adresse e-mail invalide. », « Cette adresse est déjà utilisée. », « Le mot de passe doit contenir au moins 8 caractères. » |
+| Client (admin/gestion) | nom/prénom 2-100, email valide (<=255) et unique (hors client modifié), mot de passe >= 8 à la création                                                            | Mêmes messages que l'inscription                                                                                                                                                           |
+| Produit                | nom 2-100, prix numérique >= 0, stock entier >= 0, catégorie existante, images vides ignorées / URL valide ou chemin local `/assets/images/products/...` existant | « Le prix doit être un nombre positif ou nul. », « Le stock doit être un entier positif ou nul. », « Choisissez une catégorie existante. », « Indiquez une URL valide... »       |
+| Commande               | client valide (gestionnaire), au moins 1 ligne valide, produit existant, quantité > 0, stock suffisant ; statut/total recalculés côté serveur                      | « Choisissez un client valide. », « Ajoutez au moins une ligne valide. », « Stock insuffisant pour ... », « Ligne de commande invalide. »                                           |
+| Profil                 | À implémenter (Étape 7) : nom/prénom 2-100, email valide/unique sauf soi, pas de modification du rôle                                                             | À implémenter                                                                                                                                                                             |
+| Mot de passe           | À implémenter (Étape 7) : ancien mot de passe correct, nouveau >= 8, confirmation identique                                                                         | À implémenter                                                                                                                                                                             |
 
 ---
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [x] Champ `deleted_at` présent sur les entités concernées
-- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [x] Les listes et les recherches ignorent les lignes supprimées
-- [x] Suppression définitive réservée à l'administrateur
-- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [X] Champ `deleted_at` présent sur les entités concernées
+- [X] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [X] Les listes et les recherches ignorent les lignes supprimées
+- [X] Suppression définitive réservée à l'administrateur
+- [X] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
@@ -177,13 +177,13 @@ La suppression **normale** est logique : on remplit `deleted_at` sur `product` e
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [x] Fil d'Ariane sur les écrans de détail et de formulaire
-- [x] Retour arrière et rafraîchissement sans perte de contexte
-- [x] Message de succès et d'erreur après chaque action
-- [x] Indicateur de chargement ou retour visuel après une action
-- [x] État « liste vide » avec consigne
-- [x] Aucune trace technique affichée à l'utilisateur
-- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [X] Fil d'Ariane sur les écrans de détail et de formulaire
+- [X] Retour arrière et rafraîchissement sans perte de contexte
+- [X] Message de succès et d'erreur après chaque action
+- [X] Indicateur de chargement ou retour visuel après une action
+- [X] État « liste vide » avec consigne
+- [X] Aucune trace technique affichée à l'utilisateur
+- [X] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** `/products?cat=2&sort=prix_unit&dir=asc&q=chemise&page=1` (rafraîchissement : filtres conservés, breadcrumb affiché) ; `/orders?statut=validated&sort=date&dir=desc&page=1` (rafraîchissement : filtres conservés, breadcrumb affiché). API AJAX vérifiée (`/api/products?...` renvoie JSON avec HTML). Dashboard non implémenté (étape 6, autre membre).
 
@@ -191,19 +191,14 @@ La suppression **normale** est logique : on remplit `deleted_at` sur `product` e
 
 ## Étape 9 : Design finalisé
 
-- [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [X] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
+- [X] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [x] Affichage correct sur téléphone
+- [X] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-À compléter après test externe.
-
-**Notes (préparation)** : charte ajoutée (`docs/charte.md`), dossier maquettes créé (`docs/maquettes/`). Ajustements tactiles/responsive faits en code (bouton recherche 44x44, boutons quantité 44x44, pagination min 44x44, tableaux scrollables, media queries). Mesure contraste et test utilisateur externe restent à faire.
-
----
 
 ## Étape 10 : Jalon final et démonstration
 
