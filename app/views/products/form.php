@@ -1,14 +1,6 @@
 <?php
-$oldImages   = $_SESSION['old']['product']['images'] ?? null;
-$imageValues = $oldImages !== null
-    ? array_values((array) $oldImages)
-    : array_map(static fn ($image) => (string) $image['lien'], $images);
-if ($imageValues === []) {
-    $imageValues = ['', ''];
-} else {
-    $imageValues[] = ''; // un champ libre pour ajouter une image
-}
 $selectedCategory = (int) old('categorie_id', 'product', $product === null ? '0' : (string) $product['categorie_id']);
+$existingImages = array_map(static fn ($image) => (string) $image['lien'], $images);
 ?>
 
 <main>
@@ -20,7 +12,7 @@ $selectedCategory = (int) old('categorie_id', 'product', $product === null ? '0'
     </div>
 
     <div class="card" style="max-width: 760px;">
-        <form method="post" action="<?= e($action) ?>" novalidate>
+        <form method="post" action="<?= e($action) ?>" enctype="multipart/form-data" novalidate>
             <?= \app\security\Csrf::field() ?>
             <?= form_token_field() ?>
 
@@ -80,15 +72,28 @@ $selectedCategory = (int) old('categorie_id', 'product', $product === null ? '0'
             </div>
 
             <div class="form-group">
-                <label>Images (URL)</label>
+                <label>Images du produit</label>
+
+                <?php if ($existingImages !== []): ?>
+                    <div class="existing-images">
+                        <?php foreach ($existingImages as $lien): ?>
+                            <label class="existing-image-item">
+                                <img src="<?= e($lien) ?>" alt="Image produit" class="existing-image-preview">
+                                <span class="existing-image-remove"><input type="checkbox" name="remove_images[]" value="<?= e($lien) ?>"> Supprimer</span>
+                                <input type="hidden" name="existing_images[]" value="<?= e($lien) ?>">
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                    <p class="help-text">Cochez “Supprimer” pour retirer une image existante.</p>
+                <?php endif; ?>
+
                 <div id="images" class="stack">
-                    <?php foreach ($imageValues as $lien): ?>
-                        <input type="text" name="images[]" value="<?= e($lien) ?>"
-                               placeholder="/assets/images/products/robe-fluide-1.svg">
-                    <?php endforeach; ?>
+                    <input type="file" name="new_images[]" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                 </div>
-                <p class="help-text">Chemin local sous <code>/assets/images/products/</code> (fichier existant) ou URL complète. Laissez un champ vide pour supprimer l’image correspondante.</p>
-                <button type="button" class="btn btn-ghost" data-add-image data-target="images">+ Ajouter une image</button>
+                <div class="form-actions" style="margin-top:8px;">
+                    <button type="button" class="btn btn-ghost" data-add-image data-target="images">+ Ajouter une image</button>
+                </div>
+                <p class="help-text">Formats acceptés : JPG, PNG, WEBP (max 5 Mo). Les fichiers sont enregistrés dans <code>/assets/images/products/</code>.</p>
                 <?php if (isset($errors['images'])): ?>
                     <p class="error-text" role="alert"><?= e($errors['images']) ?></p>
                 <?php endif; ?>

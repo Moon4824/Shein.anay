@@ -19,10 +19,25 @@
                     <p>Aucune photo pour ce produit.</p>
                 </div>
             <?php else: ?>
-                <div class="product-gallery">
-                    <?php foreach ($images as $image): ?>
-                        <img src="<?= e($image['lien']) ?>" alt="<?= e($product['nom']) ?>">
+                <div class="product-gallery" id="product-gallery">
+                    <?php foreach ($images as $index => $image): ?>
+                        <button type="button" class="gallery-item" data-gallery-index="<?= (int) $index ?>" aria-label="Voir la photo <?= (int) $index + 1 ?>">
+                            <img src="<?= e($image['lien']) ?>" alt="<?= e($product['nom']) ?> - photo <?= (int) $index + 1 ?>" loading="lazy">
+                        </button>
                     <?php endforeach; ?>
+                </div>
+
+                <div class="lightbox" id="product-lightbox" hidden aria-hidden="true">
+                    <div class="lightbox-backdrop" data-lightbox-close></div>
+                    <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-label="Photos du produit">
+                        <button type="button" class="lightbox-close" data-lightbox-close aria-label="Fermer">×</button>
+                        <button type="button" class="lightbox-nav lightbox-prev" data-lightbox-prev aria-label="Photo précédente">‹</button>
+                        <figure class="lightbox-figure">
+                            <img id="lightbox-image" src="" alt="">
+                            <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+                        </figure>
+                        <button type="button" class="lightbox-nav lightbox-next" data-lightbox-next aria-label="Photo suivante">›</button>
+                    </div>
                 </div>
             <?php endif; ?>
         </div>

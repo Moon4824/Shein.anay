@@ -142,7 +142,7 @@ class ProductController
             return;
         }
 
-        [$data, $errors] = $this->validate($_POST);
+        [$data, $errors] = $this->validate($_POST, $_FILES);
 
         if ($errors !== []) {
             set_old('product', $data);
@@ -150,7 +150,7 @@ class ProductController
             render('products/form', [
                 'title'      => 'Nouveau produit',
                 'product'    => null,
-                'images'     => $data['images'],
+                'images'     => array_map(static fn ($lien) => ['lien' => $lien], $data['images']),
                 'categories' => CategoryModel::all(),
                 'errors'     => $errors,
                 'action'     => '/products',
@@ -204,7 +204,7 @@ class ProductController
             return;
         }
 
-        [$data, $errors] = $this->validate($_POST);
+        [$data, $errors] = $this->validate($_POST, $_FILES);
 
         if ($errors !== []) {
             set_old('product', $data);
@@ -213,7 +213,7 @@ class ProductController
             render('products/form', [
                 'title'      => 'Modifier le produit',
                 'product'    => $product,
-                'images'     => $data['images'],
+                'images'     => array_map(static fn ($lien) => ['lien' => $lien], $data['images']),
                 'categories' => CategoryModel::all(),
                 'errors'     => $errors,
                 'action'     => '/products/' . $id,
@@ -339,8 +339,8 @@ class ProductController
         Flight::redirect('/products/trash');
     }
 
-    /** Validation serveur + nettoyage des liens d'images. */
-    private function validate(array $post): array
+    /** Validation serveur + gestion des images uploadées. */
+    private function validate(array $post, array $files = []): array
     {
         $data = [
             'nom'          => input('nom'),
@@ -348,7 +348,7 @@ class ProductController
             'stock'        => input('stock'),
             'description'  => input('description'),
             'categorie_id' => input('categorie_id'),
-            'images'       => $post['images'] ?? [],
+            'images'       => [],
         ];
         $errors = [];
 
@@ -365,24 +365,57 @@ class ProductController
             $errors['categorie_id'] = 'Choisissez une catégorie existante.';
         }
 
-        $images = [];
-        foreach ((array) $data['images'] as $lien) {
+        $remove = array_map('strval', (array) ($post['remove_images'] ?? []));
+        $existing = [];
+        foreach ((array) ($post['existing_images'] ?? []) as $lien) {
             $lien = trim((string) $lien);
-            if ($lien === '') {
-                continue; // champ vide : l'image est supprimée
-            }
-            // Une URL complète ou un chemin local déjà présent dans public/assets/images/products/.
-            $local = preg_match('#^/assets/images/products/[A-Za-z0-9._-]+$#', $lien) === 1
-                && is_file(dirname(__DIR__, 2) . '/public' . $lien);
-            if (filter_var($lien, FILTER_VALIDATE_URL) === false && $local === false) {
-                $errors['images'] = 'Indiquez une URL valide ou un chemin local existant dans /assets/images/products/.';
+            if ($lien === '' || in_array($lien, $remove, true)) {
                 continue;
             }
-            $images[] = $lien;
+            if (preg_match('#^/assets/images/products/[A-Za-z0-9._-]+$#', $lien) === 1) {
+                $existing[] = $lien;
+            }
         }
-        $data['images'] = $images;
+
+        $uploaded = [];
+        foreach ($this->normalizeFiles($files['new_images'] ?? null) as $file) {
+            if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            [$url, $err] = store_product_image($file);
+            if ($err !== '') {
+                $errors['images'] = $err;
+                continue;
+            }
+            if ($url !== '') {
+                $uploaded[] = $url;
+            }
+        }
+
+        $data['images'] = array_values(array_merge($existing, $uploaded));
 
         return [$data, $errors];
+    }
+
+    private function normalizeFiles(mixed $files): array
+    {
+        if (!is_array($files) || !isset($files['name'])) {
+            return [];
+        }
+        if (!is_array($files['name'])) {
+            return [$files];
+        }
+        $normalized = [];
+        foreach ($files['name'] as $i => $name) {
+            $normalized[] = [
+                'name'     => $name,
+                'type'     => $files['type'][$i] ?? '',
+                'tmp_name' => $files['tmp_name'][$i] ?? '',
+                'error'    => $files['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+                'size'     => $files['size'][$i] ?? 0,
+            ];
+        }
+        return $normalized;
     }
 
     /** Remplace les images du produit par celles envoyées dans le formulaire. */

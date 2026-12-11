@@ -46,18 +46,18 @@ VALUES
 
 -- Images locales servies par le serveur web depuis public/assets/images/products/.
 INSERT OR IGNORE INTO image_produit (id, product_id, lien, rang) VALUES
-    (1, 1, '/assets/images/products/robe-fluide-1.svg', 1),
-    (2, 1, '/assets/images/products/robe-fluide-2.svg', 2),
-    (3, 1, '/assets/images/products/robe-fluide-3.svg', 3),
-    (4, 2, '/assets/images/products/t-shirt-coton-1.svg', 1),
-    (5, 2, '/assets/images/products/t-shirt-coton-2.svg', 2),
-    (6, 3, '/assets/images/products/sac-a-main-1.svg', 1),
-    (7, 3, '/assets/images/products/sac-a-main-2.svg', 2),
-    (8, 3, '/assets/images/products/sac-a-main-3.svg', 3),
-    (9, 4, '/assets/images/products/chemise-oversize-1.svg', 1),
-    (10, 4, '/assets/images/products/chemise-oversize-2.svg', 2),
-    (11, 5, '/assets/images/products/jupe-plisee-1.svg', 1),
-    (12, 5, '/assets/images/products/jupe-plisee-2.svg', 2);
+    (1, 1, '/assets/images/products/robe-fluide-1.jpg', 1),
+    (2, 1, '/assets/images/products/robe-fluide-2.jpg', 2),
+    (3, 1, '/assets/images/products/robe-fluide-3.jpg', 3),
+    (4, 2, '/assets/images/products/t-shirt-coton-1.jpg', 1),
+    (5, 2, '/assets/images/products/t-shirt-coton-2.jpg', 2),
+    (6, 3, '/assets/images/products/sac-a-main-1.jpg', 1),
+    (7, 3, '/assets/images/products/sac-a-main-2.jpg', 2),
+    (8, 3, '/assets/images/products/sac-a-main-3.jpg', 3),
+    (9, 4, '/assets/images/products/chemise-oversize-1.jpg', 1),
+    (10, 4, '/assets/images/products/chemise-oversize-2.png', 2),
+    (11, 5, '/assets/images/products/jupe-plisee-1.jpg', 1),
+    (12, 5, '/assets/images/products/jupe-plisee-2.jpg', 2);
 
 -- Une ligne « prix courant » (date_fin NULL) par produit, pour que update()
 -- puisse clore le prix en cours avant d'en insérer un nouveau.

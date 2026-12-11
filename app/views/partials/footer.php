@@ -32,7 +32,7 @@
         </div>
     </div>
     <div class="footer-bottom">
-        <span>© <?= date('Y') ?> shein.anay — Projet académique ITUniversity</span>
+        <span>© <?= date('Y') ?> shein.anay </span>
     </div>
 </footer>
 <?php endif; ?>
