@@ -343,4 +343,24 @@ class AuthController
         set_flash('success', 'Mot de passe modifié. Vous pouvez vous connecter.');
         Flight::redirect('/login');
     }
+
+    /** GET /dev/mailbox - simulation locale des e-mails */
+    public function mailbox(): void
+    {
+        $file = dirname(__DIR__, 2) . '/storage/logs/mail.log';
+        $mails = [];
+        if (is_file($file)) {
+            $lines = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+            $mails = array_reverse(array_slice($lines, -30));
+        }
+
+        render('auth/mailbox', [
+            'title' => 'Boîte mail (simulation)',
+            'mails' => $mails,
+            'crumbs' => [
+                ['label' => 'Accueil', 'url' => '/products'],
+                ['label' => 'Boîte mail (simulation)'],
+            ],
+        ]);
+    }
 }

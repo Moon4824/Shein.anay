@@ -7,6 +7,7 @@
             </div>
 
             <p class="muted" style="margin-bottom: 16px;">Saisissez votre adresse e-mail. Si un compte correspond, un lien de réinitialisation sera envoyé.</p>
+            <p class="muted" style="margin-bottom: 16px; font-size:.9rem;">Mode simulation (local) : <a href="/dev/mailbox">ouvrir la boîte mail</a>.</p>
 
             <form method="post" action="/forgot-password" novalidate>
                 <?= \app\security\Csrf::field() ?>
