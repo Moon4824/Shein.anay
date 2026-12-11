@@ -44,6 +44,9 @@ $cartBadge = static function () use ($cartCount): string {
             <p class="sidebar-section">Boutique</p>
             <a href="/products"<?= $isActive('/products') ?>>Produits</a>
             <a href="/orders"<?= $isActive('/orders') ?>>Commandes</a>
+            <?php if (is_admin()): ?>
+                <a href="/dashboard"<?= $isActive('/dashboard') ?>>Tableau de bord</a>
+            <?php endif; ?>
 
             <?php if (is_admin()): ?>
                 <p class="sidebar-section">Administration</p>
