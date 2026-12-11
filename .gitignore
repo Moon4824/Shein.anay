@@ -11,3 +11,6 @@
 /public/uploads/*
 !/public/uploads/.gitkeep
 
+
+# Simulated mails / local storage
+storage/logs/*.log

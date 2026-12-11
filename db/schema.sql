@@ -161,3 +161,22 @@ CREATE TABLE order_status_history (
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
+
+-- =====================================================
+-- Table : password_reset_token (mot de passe oublié)
+-- =====================================================
+CREATE TABLE password_reset_token (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at DATETIME NOT NULL,
+    used_at    DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ip_address TEXT,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX idx_password_reset_token_user ON password_reset_token(user_id);
+CREATE INDEX idx_password_reset_token_expires ON password_reset_token(expires_at);

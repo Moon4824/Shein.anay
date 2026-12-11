@@ -30,6 +30,10 @@
                     <?php if (isset($errors['mot_de_passe'])): ?><p class="error-text" role="alert"><?= e($errors['mot_de_passe']) ?></p><?php endif; ?>
                 </div>
 
+                <p style="margin: -6px 0 14px; text-align:right;">
+                    <a href="/forgot-password">Mot de passe oublié ?</a>
+                </p>
+
                 <div class="form-actions" style="justify-content: space-between;">
                     <a class="btn btn-ghost" href="/register<?= !empty($redirect) && $redirect !== '/products' ? '?redirect=' . e(urlencode($redirect)) : '' ?>">Créer un compte</a>
                     <button type="submit" class="btn btn-primary">Se connecter</button>
