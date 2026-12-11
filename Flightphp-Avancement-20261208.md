@@ -177,15 +177,15 @@ La suppression **normale** est logique : on remplit `deleted_at` sur `product` e
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** `/products?cat=2&sort=prix_unit&dir=asc&q=chemise&page=1` (rafraîchissement : filtres conservés, breadcrumb affiché) ; `/orders?statut=validated&sort=date&dir=desc&page=1` (rafraîchissement : filtres conservés, breadcrumb affiché). API AJAX vérifiée (`/api/products?...` renvoie JSON avec HTML). Dashboard non implémenté (étape 6, autre membre).
 
 ---
 

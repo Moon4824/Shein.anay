@@ -45,9 +45,10 @@
 
     <div class="card">
         <?php if ($clients === []): ?>
-            <div class="empty-state">
+            <div class="empty-state" role="status">
                 <?= icon('user', 'icon') ?>
                 <p>Aucun client ne correspond à cette recherche.</p>
+                <p class="muted">Essayez un autre terme ou réinitialisez les filtres.</p>
             </div>
         <?php else: ?>
             <div class="table-wrapper">
