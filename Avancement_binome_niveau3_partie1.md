@@ -38,9 +38,9 @@
 | - | -------------------------------------------------- | -------- | ----------- |
 | 1 | Mot de passe oublié                               | Terminé | 11-12-26    |
 | 2 | Vérification de l'adresse e-mail                  | Terminé | 11-12-26    |
-| 3 | Journal des actions sensibles                      | À faire | …          |
+| 3 | Journal des actions sensibles                      | Terminé | 11-12-26    |
 | 4 | Historique des changements de statut des commandes | Terminé | 11-12-26    |
-| 5 | Tests de sécurité de la partie 1                 | À faire | …          |
+| 5 | Tests de sécurité de la partie 1                 | En cours | …          |
 | 6 | Jalon de la partie 1                               | À faire | …          |
 
 ---
@@ -149,14 +149,19 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 
 | Test                                                   | Résultat attendu                         | Résultat constaté                                                                                   |
 | ------------------------------------------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | Non testé manuellement (contrôle prévu par code : `expires_at` vérifié)                              |
-| Jeton de réinitialisation déjà utilisé               | Refusé                                   | OK (lien réutilisé refusé : page “Lien invalide ou expiré”)                                          |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | OK (même message affiché : “Si un compte correspond…” )                                               |
-| Plusieurs demandes rapprochées                       | Limite appliquée                         | OK (3 demandes acceptées, la 4e bloquée avec message de limite)                                        |
-| Accès au journal avec un compte non administrateur    | Refus (403)                               | …                                                                                                    |
-| Changement de statut non autorisé par un utilisateur  | Refus                                     | À tester/formaliser dans le cadre niveau 3 (les transitions sont déjà contrôlées côté serveur) |
+| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | OK (14-12-26) : `expires_at` passé dans le passé via SQL, lien ouvert → page « Lien invalide », mot de passe inchangé |
+| Jeton de réinitialisation déjà utilisé               | Refusé                                   | OK (11-12-26) : lien réutilisé refusé, page « Lien invalide ou expiré »                              |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | OK (11-12-26) : même message affiché, « Si un compte correspond… »                                    |
+| Plusieurs demandes rapprochées                       | Limite appliquée                         | OK (11-12-26) : 3 demandes acceptées, la 4e bloquée avec message de limite                           |
+| Accès au journal avec un compte non administrateur    | Refus (403)                               | OK (14-12-26) : 403 avec `utilisateur@example.com`, visiteur redirigé vers `/login`, admin : 200     |
+| Changement de statut non autorisé par un utilisateur  | Refus                                     | OK (14-12-26) : **403** avec page « Accès refusé » et statut inchangé ; correction appliquée à `forbidden()` (et aux `notFound()` qui avaient le même défaut) |
+| Vérif e-mail : token expiré / invalide / usurpé       | Refus avec message clair                  | À tester (reste à faire au 14-12-26)                                                                  |
+| Compte non vérifié : accès bloqué                     | Refus + message clair                     | OK (11-12-26) : connexion refusée avec message et lien de renvoi, aucune session créée                |
+| Aucun mot de passe / jeton dans les logs et l'audit   | 0 occurrence                              | OK (14-12-26) : 0 occurrence dans `audit_log` ; le lien est volontairement dans `mail.log` (boîte simulée) |
 
 **Autres tests réalisés :** Vérification e-mail (étape 2) : inscription → compte non vérifié créé + lien de vérification loggé ; tentative de connexion avant vérification refusée avec message clair ; renvoi du lien OK ; validation du lien OK puis connexion possible ; changement d’email demandé depuis `/profile/email` → ancienne adresse conservée, `pending_email` rempli, nouveau lien envoyé, remplacement effectué seulement après confirmation.
+
+**Vérifications complémentaires du 14-12-26 :** base recréée depuis `schema.sql` + `seed.sql` (toutes les tables présentes) ; token de reset expiré refusé ; `/admin/journal` refusé à un utilisateur (403) ; changement de statut refusé à un utilisateur (403 après correction) ; route inconnue et produit inexistant → 404 ; recherche de mots de passe/jetons dans `audit_log` : aucune occurrence. Il reste à tester les variantes de jetons de vérification e-mail (expiré, invalide, adresse usurpée).
 
 ---
 
@@ -177,7 +182,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 | ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| …     | …             | …                        | …                       | …                                    |
+| 5 | OpenCode (assistant IA) | Aider à repérer ce qui était fini, à cocher les cases TODO/MD et à corriger le code du refus | Relecture du code, tests HTTP réels (jeton expiré, 403, 404, refus de statut) et requêtes SQL | Diagnostic du bug 200 au lieu de 403, correction avec `Flight::halt()` dans les contrôleurs et la route 404, précision sur le lien volontaire dans `mail.log` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -191,7 +196,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 | ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+| 14-12-26 | ~40 min | Reprise des tests de sécurité : token reset expiré, accès au journal, changement de statut, recherche de secrets ; mise à jour des cases de `todo-3.md` et de ce MD ; correction des codes 403/404 (`halt()` au lieu de `status()` + `render()`) | Tester les jetons de vérification e-mail (expiré/invalide/usurpé), documenter l'envoi simulé dans le README, commit final | Aucun |
 
 ---
 
