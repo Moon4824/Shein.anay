@@ -40,7 +40,7 @@
 | 2 | Vérification de l'adresse e-mail                  | Terminé | 11-12-26    |
 | 3 | Journal des actions sensibles                      | Terminé | 11-12-26    |
 | 4 | Historique des changements de statut des commandes | Terminé | 11-12-26    |
-| 5 | Tests de sécurité de la partie 1                 | En cours | …          |
+| 5 | Tests de sécurité de la partie 1                 | Terminé | 14-12-26    |
 | 6 | Jalon de la partie 1                               | À faire | …          |
 
 ---
@@ -155,13 +155,13 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 | Plusieurs demandes rapprochées                       | Limite appliquée                         | OK (11-12-26) : 3 demandes acceptées, la 4e bloquée avec message de limite                           |
 | Accès au journal avec un compte non administrateur    | Refus (403)                               | OK (14-12-26) : 403 avec `utilisateur@example.com`, visiteur redirigé vers `/login`, admin : 200     |
 | Changement de statut non autorisé par un utilisateur  | Refus                                     | OK (14-12-26) : **403** avec page « Accès refusé » et statut inchangé ; correction appliquée à `forbidden()` (et aux `notFound()` qui avaient le même défaut) |
-| Vérif e-mail : token expiré / invalide / usurpé       | Refus avec message clair                  | OK pour **expiré + invalide** (14-12-26, ETU 2) : refus avec message clair ; cas « adresse usurpée » non testé |
+| Vérif e-mail : token expiré / invalide / usurpé       | Refus avec message clair                  | OK (14-12-26, ETU 2) : les trois cas sont refusés avec un message clair ; un lien valide a ensuite permis de vérifier le compte |
 | Compte non vérifié : accès bloqué                     | Refus + message clair                     | OK (11-12-26) : connexion refusée avec message et lien de renvoi, aucune session créée                |
 | Aucun mot de passe / jeton dans les logs et l'audit   | 0 occurrence                              | OK (14-12-26) : 0 occurrence dans `audit_log` ; le lien est volontairement dans `mail.log` (boîte simulée) |
 
 **Autres tests réalisés :** Vérification e-mail (étape 2) : inscription → compte non vérifié créé + lien de vérification loggé ; tentative de connexion avant vérification refusée avec message clair ; renvoi du lien OK ; validation du lien OK puis connexion possible ; changement d’email demandé depuis `/profile/email` → ancienne adresse conservée, `pending_email` rempli, nouveau lien envoyé, remplacement effectué seulement après confirmation.
 
-**Vérifications complémentaires du 14-12-26 :** base recréée depuis `schema.sql` + `seed.sql` (toutes les tables présentes) ; token de reset expiré refusé ; `/admin/journal` refusé à un utilisateur (403) ; changement de statut refusé à un utilisateur (403 après correction) ; route inconnue et produit inexistant → 404 ; recherche de mots de passe/jetons dans `audit_log` : aucune occurrence. Les jetons de vérification e-mail expiré et invalide ont aussi été refusés avec un message clair (14-12-26, ETU 2). Il reste à tester le cas « adresse usurpée ».
+**Vérifications complémentaires du 14-12-26 :** base recréée depuis `schema.sql` + `seed.sql` (toutes les tables présentes) ; token de reset expiré refusé ; `/admin/journal` refusé à un utilisateur (403) ; changement de statut refusé à un utilisateur (403 après correction) ; route inconnue et produit inexistant → 404 ; recherche de mots de passe/jetons dans `audit_log` : aucune occurrence. Les jetons de vérification e-mail expiré, invalide et à adresse usurpée ont aussi été refusés avec un message clair (14-12-26, ETU 2) ; un lien valide a ensuite permis de vérifier le compte de test.
 
 ---
 
@@ -172,7 +172,7 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : ee0c20f**
 
 ---
 
@@ -196,7 +196,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 | ---- | ------ | --------- | -------------- | -------- |
-| 14-12-26 | ~40 min | Reprise des tests de sécurité : token reset expiré, accès au journal, changement de statut, recherche de secrets ; jetons de vérification expiré et invalide testés par ETU 2 ; mise à jour des cases de `todo-3.md` et de ce MD ; correction des codes 403/404 (`halt()` au lieu de `status()` + `render()`) | Tester le cas « adresse usurpée », brancher reset/vérification dans `audit_log`, remplir le dernier commit et le bilan, commit final | Aucun |
+| 14-12-26 | ~50 min | Reprise des tests de sécurité : token reset expiré, accès au journal, changement de statut, recherche de secrets ; trois cas de jetons de vérification testés par ETU 2 ; mise à jour des cases de `todo-3.md` et de ce MD ; correction des codes 403/404 (`halt()` au lieu de `status()` + `render()`) | Brancher reset/vérification dans `audit_log` (recommandé), remplir le bilan, commit final | Aucun |
 
 ---
 
@@ -205,7 +205,7 @@ Une ligne par séance de travail.
 | Membre           | Principales contributions |
 | ---------------- | ------------------------- |
 | Membre 1 (ETU 1) | Étapes 1 et 2 (mot de passe oublié, vérification e-mail) et étape 4 (historique des statuts) ; participation à l'étape 3 (journal) |
-| Membre 2 (ETU 2) | Étape 3 (journal des actions, à deux) et tests de sécurité de la partie 1, dont les jetons de vérification expiré et invalide |
+| Membre 2 (ETU 2) | Étape 3 (journal des actions, à deux) et tests de sécurité de la partie 1, dont les trois cas de jetons de vérification (expiré, invalide, adresse usurpée) |
 
 ---
 

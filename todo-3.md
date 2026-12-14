@@ -138,14 +138,14 @@ aucun mot de passe ni jeton n'a été retrouvé dans la table `audit_log`.
   - adapter `history()`/vue détail pour afficher ancien → nouveau
 - [X] Conserver le contrôle serveur des transitions (`TRANSITIONS`) et les droits.
 
-## Étape 5 — Tests de sécurité (à faire réellement et noter) — 8 tests sur 9 faits au 14-12-26
+## Étape 5 — Tests de sécurité (à faire réellement et noter) — 9 tests sur 9 faits le 14-12-26
 - [X] Reset token expiré → refus + message clair (vérifié le 14-12-26 : page « Lien invalide »)
 - [X] Reset token déjà utilisé → refus (11-12-26)
 - [X] Reset email inconnu → même message que email connu (11-12-26)
 - [X] Plusieurs demandes reset rapprochées → limite appliquée (11-12-26)
 - [X] Accès `/admin/journal` avec non-admin → 403 (vérifié le 14-12-26)
 - [X] Changement de statut non autorisé → refus (403 vérifié le 14-12-26 après correction de `forbidden()`)
-- [X] Vérif email : token expiré + invalide → refus avec message clair (14-12-26, ETU 2) ; cas « adresse usurpée » non testé
+- [X] Vérif email : token expiré + invalide + adresse usurpée → refus avec message clair (14-12-26, ETU 2)
 - [X] Compte non vérifié : accès bloqué selon règle choisie (11-12-26)
 - [X] Vérifier qu’aucun mdp/token n’apparaît dans logs/audit (14-12-26 : 0 occurrence dans `audit_log` ; le lien est volontairement présent dans `mail.log`, boîte simulée)
 
