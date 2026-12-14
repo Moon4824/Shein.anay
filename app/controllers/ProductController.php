@@ -11,27 +11,26 @@ class ProductController
 {
     private function notFound(): void
     {
-        Flight::response()->status(404);
-        render('errors/404', [
+        Flight::halt(404, Flight::view()->fetch('errors/404', [
             'title'  => 'Page introuvable',
             'crumbs' => [
                 ['label' => 'Accueil', 'url' => '/products'],
                 ['label' => 'Erreur'],
             ],
-        ]);
+        ]));
     }
 
     private function forbidden(): void
     {
-        Flight::response()->status(403);
-        render('errors/403', [
+        // halt() envoie le code 403 avec la vue puis s'arrête : un simple
+        // response()->status() suivi de render() était écrasé en 200.
+        Flight::halt(403, Flight::view()->fetch('errors/403', [
             'title'  => 'Accès refusé',
             'crumbs' => [
                 ['label' => 'Accueil', 'url' => '/products'],
                 ['label' => 'Accès refusé'],
             ],
-        ]);
-        exit;
+        ]));
     }
 
     /** GET /products */

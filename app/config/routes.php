@@ -33,14 +33,13 @@ $admin    = array_merge($user, [ AdminMiddleware::class ]);
 
 // Page 404 personnalisee (adresse inexistante).
 $app->map('notFound', function () {
-    Flight::response()->status(404);
-    render('errors/404', [
+    Flight::halt(404, Flight::view()->fetch('errors/404', [
         'title'  => 'Page introuvable',
         'crumbs' => [
             ['label' => 'Accueil', 'url' => '/products'],
             ['label' => 'Erreur'],
         ],
-    ]);
+    ]));
 });
 
 // --- Corbeille produits : déclarée avant /products/@id pour ne pas être

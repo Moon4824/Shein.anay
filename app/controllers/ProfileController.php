@@ -11,14 +11,13 @@ class ProfileController
 {
     private function notFound(): void
     {
-        Flight::response()->status(404);
-        render('errors/404', [
+        Flight::halt(404, Flight::view()->fetch('errors/404', [
             'title'  => 'Page introuvable',
             'crumbs' => [
                 ['label' => 'Accueil', 'url' => '/products'],
                 ['label' => 'Erreur'],
             ],
-        ]);
+        ]));
     }
 
     /** GET /profile */
