@@ -154,7 +154,7 @@ aucun mot de passe ni jeton n'a été retrouvé dans la table `audit_log`.
 - [X] Mettre à jour `schema.sql` et `seed.sql`.
 - [X] Ajouter les pages/liens menu nécessaires.
 - [X] Commits propres — correction, MD et base recréée commités séparément le 14-12-26.
-- [ ] Remplir `Avancement_binome_niveau3_partie1.md` (tests réels, journal, répartition, IA, dernier commit) — en cours.
+- [X] Remplir `Avancement_binome_niveau3_partie1.md` (tests réels, journal, répartition, IA, bilan) — fait le 14-12-26.
 
 ## Ordre conseillé (pratique)
 1. Étape 4 (petit ajustement/alignement car déjà partiellement fait)

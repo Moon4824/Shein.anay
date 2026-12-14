@@ -41,21 +41,21 @@
 | 3 | Journal des actions sensibles                      | Terminé | 11-12-26    |
 | 4 | Historique des changements de statut des commandes | Terminé | 11-12-26    |
 | 5 | Tests de sécurité de la partie 1                 | Terminé | 14-12-26    |
-| 6 | Jalon de la partie 1                               | À faire | …          |
+| 6 | Jalon de la partie 1                               | Terminé | 14-12-26    |
 
 ---
 
 ## Étape 1 : Mot de passe oublié
 
 | Fonction                                                   | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ----------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
-| Page de demande de réinitialisation                        | [X]  | 11-12-26 | ETU 1                                    |
+| ---------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Page de demande de réinitialisation                       | [X]  | 11-12-26 | ETU 1                                    |
 | Jeton aléatoire stocké avec une date d'expiration        | [X]  | 11-12-26 | ETU 1                                    |
-| Lien de réinitialisation envoyé (envoi réel ou simulé)  | [X]  | 11-12-26 | ETU 1                                    |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [X]  | 11-12-26 | ETU 1                                    |
 | Page de saisie du nouveau mot de passe                     | [X]  | 11-12-26 | ETU 1                                    |
-| Jeton à usage unique, invalidé après emploi               | [X]  | 11-12-26 | ETU 1                                    |
+| Jeton à usage unique, invalidé après emploi             | [X]  | 11-12-26 | ETU 1                                    |
 | Message identique que le compte existe ou non              | [X]  | 11-12-26 | ETU 1                                    |
-| Limite du nombre de demandes par adresse ou par période  | [X]  | 11-12-26 | ETU 1                                    |
+| Limite du nombre de demandes par adresse ou par période   | [X]  | 11-12-26 | ETU 1                                    |
 
 **Choix à justifier :**
 
@@ -71,14 +71,14 @@ Le lien de réinitialisation donne un accès sensible au compte, donc il ne doit
 
 ## Étape 2 : Vérification de l'adresse e-mail
 
-| Fonction                                                       | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| --------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Fonction                                                               | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
 | Champ de suivi de la vérification (par exemple `email_verified_at`) | [X]  | 11-12-26 | ETU 1                                    |
-| Lien de vérification envoyé à l'inscription                  | [X]  | 11-12-26 | ETU 1                                    |
-| Renvoi possible du lien                                        | [X]  | 11-12-26 | ETU 1                                    |
-| Accès limité tant que l'adresse n'est pas vérifiée           | [X]  | 11-12-26 | ETU 1                                    |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [X]  | 11-12-26 | ETU 1                                    |
-| Ancienne adresse conservée jusqu'à la confirmation           | [X]  | 11-12-26 | ETU 1                                    |
+| Lien de vérification envoyé à l'inscription                         | [X]  | 11-12-26 | ETU 1                                    |
+| Renvoi possible du lien                                                | [X]  | 11-12-26 | ETU 1                                    |
+| Accès limité tant que l'adresse n'est pas vérifiée                 | [X]  | 11-12-26 | ETU 1                                    |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement  | [X]  | 11-12-26 | ETU 1                                    |
+| Ancienne adresse conservée jusqu'à la confirmation                   | [X]  | 11-12-26 | ETU 1                                    |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
@@ -128,9 +128,9 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 | Fonction                                                                        | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
 | Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [X]  | 11-12-26 | ETU 1                                    |
-| Enregistrement automatique à chaque changement de statut                        | [X]  | 11-12-26 | ETU 1                                    |
-| Affichage chronologique dans le détail d'une commande                           | [X]  | 11-12-26 | ETU 1                                    |
-| Transitions de statut autorisées définies et contrôlées côté serveur            | [X]  | 11-12-26 | ETU 1                                    |
+| Enregistrement automatique à chaque changement de statut                       | [X]  | 11-12-26 | ETU 1                                    |
+| Affichage chronologique dans le détail d'une commande                          | [X]  | 11-12-26 | ETU 1                                    |
+| Transitions de statut autorisées définies et contrôlées côté serveur      | [X]  | 11-12-26 | ETU 1                                    |
 
 **Transitions autorisées (à compléter) :**
 
@@ -147,17 +147,17 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 
 ## Étape 5 : Tests de sécurité de la partie 1
 
-| Test                                                   | Résultat attendu                         | Résultat constaté                                                                                   |
-| ------------------------------------------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | OK (14-12-26) : `expires_at` passé dans le passé via SQL, lien ouvert → page « Lien invalide », mot de passe inchangé |
-| Jeton de réinitialisation déjà utilisé               | Refusé                                   | OK (11-12-26) : lien réutilisé refusé, page « Lien invalide ou expiré »                              |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | OK (11-12-26) : même message affiché, « Si un compte correspond… »                                    |
-| Plusieurs demandes rapprochées                       | Limite appliquée                         | OK (11-12-26) : 3 demandes acceptées, la 4e bloquée avec message de limite                           |
-| Accès au journal avec un compte non administrateur    | Refus (403)                               | OK (14-12-26) : 403 avec `utilisateur@example.com`, visiteur redirigé vers `/login`, admin : 200     |
+| Test                                                   | Résultat attendu                         | Résultat constaté                                                                                                                                                              |
+| ------------------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | OK (14-12-26) : `expires_at` passé dans le passé via SQL, lien ouvert → page « Lien invalide », mot de passe inchangé                                                    |
+| Jeton de réinitialisation déjà utilisé             | Refusé                                   | OK (11-12-26) : lien réutilisé refusé, page « Lien invalide ou expiré »                                                                                                    |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | OK (11-12-26) : même message affiché, « Si un compte correspond… »                                                                                                          |
+| Plusieurs demandes rapprochées                        | Limite appliquée                         | OK (11-12-26) : 3 demandes acceptées, la 4e bloquée avec message de limite                                                                                                     |
+| Accès au journal avec un compte non administrateur    | Refus (403)                               | OK (14-12-26) : 403 avec `utilisateur@example.com`, visiteur redirigé vers `/login`, admin : 200                                                                            |
 | Changement de statut non autorisé par un utilisateur  | Refus                                     | OK (14-12-26) : **403** avec page « Accès refusé » et statut inchangé ; correction appliquée à `forbidden()` (et aux `notFound()` qui avaient le même défaut) |
-| Vérif e-mail : token expiré / invalide / usurpé       | Refus avec message clair                  | OK (14-12-26, ETU 2) : les trois cas sont refusés avec un message clair ; un lien valide a ensuite permis de vérifier le compte |
-| Compte non vérifié : accès bloqué                     | Refus + message clair                     | OK (11-12-26) : connexion refusée avec message et lien de renvoi, aucune session créée                |
-| Aucun mot de passe / jeton dans les logs et l'audit   | 0 occurrence                              | OK (14-12-26) : 0 occurrence dans `audit_log` ; le lien est volontairement dans `mail.log` (boîte simulée) |
+| Vérif e-mail : token expiré / invalide / usurpé     | Refus avec message clair                  | OK (14-12-26, ETU 2) : les trois cas sont refusés avec un message clair ; un lien valide a ensuite permis de vérifier le compte                                                |
+| Compte non vérifié : accès bloqué                  | Refus + message clair                     | OK (11-12-26) : connexion refusée avec message et lien de renvoi, aucune session créée                                                                                        |
+| Aucun mot de passe / jeton dans les logs et l'audit    | 0 occurrence                              | OK (14-12-26) : 0 occurrence dans `audit_log` ; le lien est volontairement dans `mail.log` (boîte simulée)                                                                 |
 
 **Autres tests réalisés :** Vérification e-mail (étape 2) : inscription → compte non vérifié créé + lien de vérification loggé ; tentative de connexion avant vérification refusée avec message clair ; renvoi du lien OK ; validation du lien OK puis connexion possible ; changement d’email demandé depuis `/profile/email` → ancienne adresse conservée, `pending_email` rempli, nouveau lien envoyé, remplacement effectué seulement après confirmation.
 
@@ -167,12 +167,12 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [X] Dépôt Git propre, avec un historique de commits lisible
 - [X] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails) — 14-12-26
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [X] `schema.sql` et `seed.sql` à jour
+- [X] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : ee0c20f**
+**Adresse du dernier commit :`c4f7731`**
 
 ---
 
@@ -180,13 +180,14 @@ sur un vrai site il faudrait prévoir une durée de conservation et l'anonymiser
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-| ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| 5 | OpenCode (assistant IA) | Aider à repérer ce qui était fini, à cocher les cases TODO/MD et à corriger le code du refus | Relecture du code, tests HTTP réels (jeton expiré, 403, 404, refus de statut) et requêtes SQL | Diagnostic du bug 200 au lieu de 403, correction avec `Flight::halt()` dans les contrôleurs et la route 404, précision sur le lien volontaire dans `mail.log` |
+| Étape | Outil utilisé          | Demande faite (résumée)                                                                         | Vérification effectuée                                                                         | Modifications apportées au résultat                                                                                                                               |
+| ------ | ----------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5      | OpenCode (assistant IA) | Aider à repérer ce qui était fini, à cocher les cases TODO/MD et à corriger le code du refus | Relecture du code, tests HTTP réels (jeton expiré, 403, 404, refus de statut) et requêtes SQL | Diagnostic du bug 200 au lieu de 403, correction avec `Flight::halt()` dans les contrôleurs et la route 404, précision sur le lien volontaire dans `mail.log` |
+| 6      | OpenCode (assistant IA) | Aider à compléter ce MD (bilan, usage de l'IA, journal de séance) et le README | Relecture des faits : liste des commits, résultats des 9 tests, contenu du README et de la base recréée | Rédaction du bilan du binôme et des points à reprendre avec l'enseignant |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Lors de l'étape 5, une première version utilisait `Flight::response()->status(403)` puis `render('errors/403')`. La page affichait bien « Accès refusé », donc le résultat semblait correct à l'écran, mais un test avec `curl -w '%{http_code}'` renvoyait **200 au lieu de 403**. On a repéré l'erreur en vérifiant le code HTTP réel et non seulement le contenu de la page. Correction : `Flight::halt(403, Flight::view()->fetch('errors/403', ...))`, appliquée aussi aux pages 404.
 
 ---
 
@@ -194,27 +195,27 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 Une ligne par séance de travail.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-| ---- | ------ | --------- | -------------- | -------- |
-| 14-12-26 | ~50 min | Reprise des tests de sécurité : token reset expiré, accès au journal, changement de statut, recherche de secrets ; trois cas de jetons de vérification testés par ETU 2 ; mise à jour des cases de `todo-3.md` et de ce MD ; correction des codes 403/404 (`halt()` au lieu de `status()` + `render()`) | Brancher reset/vérification dans `audit_log` (recommandé), remplir le bilan, commit final | Aucun |
+| Date     | Durée  | Réalisé                                                                                                                                                                                                                                                                                                              | Reste à faire                                                                                | Blocages |
+| -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------- |
+| 14-12-26 | ~50 min | Reprise des tests de sécurité : token reset expiré, accès au journal, changement de statut, recherche de secrets ; trois cas de jetons de vérification testés par ETU 2 ; mise à jour des cases de `todo-3.md` et de ce MD ; correction des codes 403/404 (`halt()` au lieu de `status()` + `render()`) | Brancher reset/vérification dans `audit_log` (recommandé), commit final de ce MD | Aucun    |
 
 ---
 
 ## Répartition du travail pour la partie 1
 
-| Membre           | Principales contributions |
-| ---------------- | ------------------------- |
-| Membre 1 (ETU 1) | Étapes 1 et 2 (mot de passe oublié, vérification e-mail) et étape 4 (historique des statuts) ; participation à l'étape 3 (journal) |
+| Membre           | Principales contributions                                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Membre 1 (ETU 1) | Étapes 1 et 2 (mot de passe oublié, vérification e-mail) et étape 4 (historique des statuts) ; participation à l'étape 3 (journal)                           |
 | Membre 2 (ETU 2) | Étape 3 (journal des actions, à deux) et tests de sécurité de la partie 1, dont les trois cas de jetons de vérification (expiré, invalide, adresse usurpée) |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Les trois fonctions de la partie 1 sont démontrables : réinitialisation du mot de passe avec jeton haché, expirant et à usage unique, vérification de l'adresse e-mail avec conservation de l'ancienne adresse jusqu'à confirmation, et journal des actions consultable par l'administrateur. L'historique des statuts de commande est affiché dans le détail, et les 9 tests de sécurité de la partie 1 ont été réalisés. La base SQLite peut être recréée de zéro et le README documente l'installation, les comptes de démonstration et la boîte mail simulée.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Gérer le cycle de vie des jetons (expiration, usage unique, hachage) et le changement d'adresse en attente sans écraser l'ancienne adresse. Distinguer la boîte mail simulée, où le lien contient le jeton volontairement, du journal d'audit où aucun secret ne doit apparaître. Recréer la base SQLite après chaque évolution du schéma. Enfin, le piège du code HTTP : `status(403)` suivi de `render()` affichait la bonne page mais renvoyait 200, ce qui ne se voyait pas dans le navigateur.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Routes GET/POST regroupées et protégées par des middlewares (session, rôle, CSRF), données `$_GET`/`$_POST` validées côté serveur, jetons anti double envoi, requêtes SQL préparées avec `Flight::db()`, clés étrangères, index et transactions SQLite, gestion des sessions et redirections, et importance des codes de statut HTTP dans une réponse.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** La conservation de l'adresse IP en clair dans `audit_log` (durée de conservation et anonymisation à prévoir), la limite anti-abus stockée en session contournable en supprimant le cookie, le passage d'un envoi d'e-mail simulé à du SMTP réel, l'intérêt de journaliser aussi les demandes de reset et les vérifications d'e-mail, et la cohabitation des tables `orders_status` (statut courant) et `order_status_history` (ancien → nouveau).
