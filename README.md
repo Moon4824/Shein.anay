@@ -30,7 +30,7 @@ composer install
 composer db:init
 ```
 
-Cette commande crée le fichier `app/database.sqlite`. Elle ajoute les tables et quelques données pour essayer l'application.
+Cette commande crée le fichier `app/database.sqlite`. Elle ajoute les tables et quelques données pour essayer l'application, y compris les tables du niveau 3 : `audit_log` (journal), `password_reset_token`, `email_verification_token` et `order_status_history`.
 
 Si la base existe déjà, la commande refuse de la remplacer. Pour recommencer :
 
@@ -57,9 +57,45 @@ Le mot de passe est toujours `pwd123`.
 | --- | --- | --- |
 | Utilisateur | `utilisateur@example.com` | Voir les produits, passer commande, voir ses commandes |
 | Gestionnaire | `gestionnaire@example.com` | Gérer les produits et les commandes |
-| Administrateur | `admin@example.com` | Tout voir, gérer les comptes et le tableau de bord |
+| Administrateur | `admin@example.com` | Tout voir, gérer les comptes, le tableau de bord et le journal |
+
+Ces comptes sont déjà vérifiés et peuvent se connecter directement. Pour tester un compte non vérifié, créez un nouveau compte avec `/register`.
 
 Ces comptes sont faits pour les tests. Ne les utilisez pas sur un vrai site.
+
+## E-mails simulés
+
+Aucun e-mail n'est réellement envoyé (pas de SMTP). Les liens sont écrits dans `storage/logs/mail.log` et peuvent être lus dans le navigateur sur **`/dev/mailbox`** (30 derniers messages).
+
+Pour repartir d'une boîte vide :
+
+```bash
+rm -f storage/logs/mail.log
+```
+
+Les jetons de réinitialisation expirent après **10 minutes**, ceux de vérification après **60 minutes**.
+
+## Mot de passe oublié
+
+1. Cliquez sur « Mot de passe oublié ? » depuis `/login`, ou ouvrez `/forgot-password`.
+2. Saisissez une adresse e-mail. Le message affiché est **identique** que le compte existe ou non.
+3. Récupérez le lien `/reset-password?token=...` dans `/dev/mailbox` (ou dans `storage/logs/mail.log`).
+4. Choisissez un nouveau mot de passe (8 caractères minimum) et confirmez-le.
+
+Le lien expire après 10 minutes et ne peut servir qu'une seule fois. Au maximum 3 demandes sont acceptées pour une même adresse en 15 minutes.
+
+## Vérification de l'adresse e-mail
+
+1. Inscrivez-vous sur `/register` avec une nouvelle adresse : le compte est créé **non vérifié**.
+2. Récupérez le lien `/verify-email?token=...` dans `/dev/mailbox`.
+3. Tant que l'adresse n'est pas vérifiée, la connexion est refusée avec un message clair et un lien vers `/verify-email/resend` pour renvoyer le message.
+4. Ouvrez le lien de vérification, puis connectez-vous.
+
+Depuis `/profile/email`, vous pouvez demander un changement d'adresse : l'ancienne adresse reste active jusqu'à la confirmation du nouveau lien.
+
+## Historique des statuts de commande
+
+Le détail d'une commande affiche l'historique des changements **ancien statut → nouveau statut** (table `order_status_history`). Seuls les gestionnaires et administrateurs peuvent changer le statut ; les transitions autorisées sont contrôlées côté serveur.
 
 ## Journal des actions sensibles
 

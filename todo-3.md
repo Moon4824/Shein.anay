@@ -48,7 +48,7 @@
 - [X] Implémenter envoi réel ou simulé :
   - simulé : écrire dans `storage/logs/mail.log` (ou fichier dédié) le lien complet
   - réel : config SMTP + envoi mail
-- [ ] Documenter la méthode dans `README.md` — à faire à l'étape 6.
+- [X] Documenter la méthode dans `README.md` (section « E-mails simulés », 14-12-26).
 
 ## Étape 2 — Vérification de l’adresse e-mail — Terminé le 11-12-26
 ### DB / schéma
@@ -150,7 +150,7 @@ aucun mot de passe ni jeton n'a été retrouvé dans la table `audit_log`.
 - [X] Vérifier qu’aucun mdp/token n’apparaît dans logs/audit (14-12-26 : 0 occurrence dans `audit_log` ; le lien est volontairement présent dans `mail.log`, boîte simulée)
 
 ## Étape 6 — Jalon / livrables — en cours
-- [ ] Mettre à jour `README.md` (setup, comptes démo, méthode d’envoi mail simulé/réel) — manque la méthode d'envoi simulé.
+- [X] Mettre à jour `README.md` (setup, comptes démo, méthode d'envoi mail simulé) — fait le 14-12-26.
 - [X] Mettre à jour `schema.sql` et `seed.sql`.
 - [X] Ajouter les pages/liens menu nécessaires.
 - [X] Commits propres — correction, MD et base recréée commités séparément le 14-12-26.
