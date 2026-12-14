@@ -145,7 +145,7 @@ aucun mot de passe ni jeton n'a été retrouvé dans la table `audit_log`.
 - [X] Plusieurs demandes reset rapprochées → limite appliquée (11-12-26)
 - [X] Accès `/admin/journal` avec non-admin → 403 (vérifié le 14-12-26)
 - [X] Changement de statut non autorisé → refus (403 vérifié le 14-12-26 après correction de `forbidden()`)
-- [ ] Vérif email : token expiré/invalide/usurpé email → refus — reste à tester
+- [X] Vérif email : token expiré + invalide → refus avec message clair (14-12-26, ETU 2) ; cas « adresse usurpée » non testé
 - [X] Compte non vérifié : accès bloqué selon règle choisie (11-12-26)
 - [X] Vérifier qu’aucun mdp/token n’apparaît dans logs/audit (14-12-26 : 0 occurrence dans `audit_log` ; le lien est volontairement présent dans `mail.log`, boîte simulée)
 
