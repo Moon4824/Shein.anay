@@ -97,6 +97,7 @@ Un compte non vérifié **ne peut pas se connecter** (connexion bloquée avec me
 | Écran `/admin/journal` réservé à l'administrateur                 | [X]  | 11-12-26 | Les deux                                 |
 | Liste paginée avec filtre par action, utilisateur et date              | [X]  | 11-12-26 | Les deux                                 |
 | Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [X]  | 11-12-26 | Les deux                                 |
+| Reset et vérification e-mail ajoutés au journal                     | [X]  | 14-12-26 | Les deux                                 |
 
 **Liste des actions journalisées et justification de chacune :**
 
@@ -112,6 +113,11 @@ Un compte non vérifié **ne peut pas se connecter** (connexion bloquée avec me
 | `order_soft_deleted`   | Une commande mise à la corbeille affecte le suivi client et le chiffre d'affaires.                                                  |
 | `order_restored`       | Rétablit une commande : utile pour expliquer un retour dans les listes.                                                             |
 | `order_deleted`        | Suppression définitive d'une commande : irréversible, donc journalisée.                                                           |
+| `password_reset_requested` | Une demande de réinitialisation peut précéder une prise de contrôle du compte ; l'adresse est masquée et le jeton n'est jamais stocké. |
+| `password_reset_completed` | Le mot de passe a changé : l'auteur et la date doivent pouvoir être retrouvés.                                                  |
+| `email_verification_sent` | Un lien de vérification a été envoyé à l'inscription ou lors d'un renvoi ; utile pour suivre les relances.                      |
+| `email_verified`       | L'adresse est maintenant maîtrisée par le titulaire du compte : changement d'état de sécurité à tracer.                          |
+| `email_change_requested` | Une nouvelle adresse est en attente : on doit savoir qui a demandé le changement et vers quelle adresse (masquée).             |
 
 **Choix de conception :** la table s'appelle `audit_log` et stocke `user_id`
 (nul pour une adresse inconnue), `action`, `target_type`, `target_id`, un court
@@ -184,6 +190,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | ------ | ----------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 5      | OpenCode (assistant IA) | Aider à repérer ce qui était fini, à cocher les cases TODO/MD et à corriger le code du refus | Relecture du code, tests HTTP réels (jeton expiré, 403, 404, refus de statut) et requêtes SQL | Diagnostic du bug 200 au lieu de 403, correction avec `Flight::halt()` dans les contrôleurs et la route 404, précision sur le lien volontaire dans `mail.log` |
 | 6      | OpenCode (assistant IA) | Aider à compléter ce MD (bilan, usage de l'IA, journal de séance) et le README | Relecture des faits : liste des commits, résultats des 9 tests, contenu du README et de la base recréée | Rédaction du bilan du binôme et des points à reprendre avec l'enseignant |
+| 3      | OpenCode (assistant IA) | Brancher les événements reset et vérification dans `audit_log` | Tests HTTP réels (demande/reset, inscription/validation, changement d'adresse) et requêtes SQL de contrôle | Ajout de 5 actions avec libellés, e-mails masqués et aucun secret dans les détails |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -197,7 +204,7 @@ Une ligne par séance de travail.
 
 | Date     | Durée  | Réalisé                                                                                                                                                                                                                                                                                                              | Reste à faire                                                                                | Blocages |
 | -------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------- |
-| 14-12-26 | ~50 min | Reprise des tests de sécurité : token reset expiré, accès au journal, changement de statut, recherche de secrets ; trois cas de jetons de vérification testés par ETU 2 ; mise à jour des cases de `todo-3.md` et de ce MD ; correction des codes 403/404 (`halt()` au lieu de `status()` + `render()`) | Brancher reset/vérification dans `audit_log` (recommandé), commit final de ce MD | Aucun    |
+| 14-12-26 | ~50 min | Reprise des tests de sécurité : token reset expiré, accès au journal, changement de statut, recherche de secrets ; trois cas de jetons de vérification testés par ETU 2 ; mise à jour des cases de `todo-3.md` et de ce MD ; correction des codes 403/404 (`halt()` au lieu de `status()` + `render()`) | Commit final de ce MD | Aucun    |
 
 ---
 

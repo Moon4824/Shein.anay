@@ -226,6 +226,10 @@ class ProfileController
         $token = EmailVerificationModel::createForUser((int) $user['id'], $newEmail);
         $link = app_base_url() . '/verify-email?token=' . urlencode($token);
         send_email_verification_link($newEmail, $link);
+        audit_log('email_change_requested', (int) $user['id'], 'user', (int) $user['id'], [
+            'ancienne_email' => audit_mask_email((string) $user['email']),
+            'nouvelle_email' => audit_mask_email($newEmail),
+        ]);
 
         clear_old('profile_email');
         set_flash('success', 'Un lien de vérification a été envoyé à la nouvelle adresse. L’ancienne adresse reste active tant que la nouvelle n’est pas confirmée.');

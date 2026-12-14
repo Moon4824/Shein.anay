@@ -108,7 +108,7 @@
 - [X] Suppression définitive produit/commande
 - [X] Changement de rôle
 - [X] Activation / désactivation d'un compte (ajout utile)
-- [ ] (Recommandé) demande reset mdp / reset réussi / vérification email — étapes 1 et 2 codées mais ces événements ne sont pas encore branchés dans `audit_log`.
+- [X] (Recommandé) demande reset mdp / reset réussi / vérification email — branché dans `audit_log` le 14-12-26 (5 actions ajoutées, testées en HTTP et en SQL).
 
 ### Interface admin
 - [X] Route `GET /admin/journal` (middleware admin uniquement).

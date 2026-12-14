@@ -103,7 +103,9 @@ L'administrateur peut consulter le journal à l'adresse `/admin/journal` (menu
 **Administration → Journal des actions**). La page est paginée et filtrable par
 action, par utilisateur et par période.
 
-Y sont enregistrées : les connexions réussies et échouées, les changements de
+Y sont enregistrées : les connexions réussies et échouées, les demandes et les
+réussites de réinitialisation du mot de passe, l'envoi et la validation des liens
+de vérification, les demandes de changement d'adresse e-mail, les changements de
 rôle, l'activation/désactivation de comptes, ainsi que les mises à la corbeille,
 les restaurations et les suppressions définitives de produits et de commandes.
 Chaque ligne contient la date, l'auteur, l'action, la cible et un court contexte

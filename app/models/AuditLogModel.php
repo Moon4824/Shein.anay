@@ -14,9 +14,14 @@ class AuditLogModel
 {
     /** Libellés des actions journalisées : sert au filtre et à l'affichage. */
     public const ACTIONS = [
-        'login_failed'         => 'Connexion échouée',
-        'login_success'        => 'Connexion réussie',
-        'role_changed'         => 'Changement de rôle',
+        'login_failed'             => 'Connexion échouée',
+        'login_success'            => 'Connexion réussie',
+        'password_reset_requested' => 'Demande de réinitialisation du mot de passe',
+        'password_reset_completed' => 'Mot de passe réinitialisé',
+        'email_verification_sent'  => 'Lien de vérification envoyé',
+        'email_verified'           => 'Adresse e-mail vérifiée',
+        'email_change_requested'   => 'Changement d’adresse demandé',
+        'role_changed'             => 'Changement de rôle',
         'account_toggled'      => 'Activation / désactivation de compte',
         'product_soft_deleted' => 'Produit mis à la corbeille',
         'product_restored'     => 'Produit restauré',

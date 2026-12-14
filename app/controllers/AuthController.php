@@ -226,6 +226,10 @@ class AuthController
         $token = EmailVerificationModel::createForUser((int) $userId, $data['email']);
         $link = app_base_url() . '/verify-email?token=' . urlencode($token);
         send_email_verification_link($data['email'], $link);
+        audit_log('email_verification_sent', (int) $userId, 'user', (int) $userId, [
+            'email'  => audit_mask_email($data['email']),
+            'raison' => 'inscription',
+        ]);
 
         clear_old('register');
         set_flash('success', 'Compte créé. Vérifiez votre e-mail (simulation : /dev/mailbox) avant de vous connecter.');
@@ -289,6 +293,11 @@ class AuthController
         password_reset_record_request($email);
 
         $user = AuthModel::findByEmail($email);
+        $knownId = ($user !== null && (int) $user['estvalid'] === 1) ? (int) $user['id'] : 0;
+        audit_log('password_reset_requested', $knownId, 'user', $knownId > 0 ? $knownId : null, [
+            'email'  => audit_mask_email($email),
+            'compte' => $knownId > 0 ? 'connu' : 'inconnu',
+        ]);
         if ($user !== null && (int) $user['estvalid'] === 1) {
             $ip = (string) (Flight::request()->ip ?? ($_SERVER['REMOTE_ADDR'] ?? ''));
             $token = PasswordResetModel::createForUser((int) $user['id'], $ip !== '' ? $ip : null);
@@ -371,6 +380,9 @@ class AuthController
         AuthModel::updatePassword((int) $reset['user_id'], password_hash($password, PASSWORD_DEFAULT));
         PasswordResetModel::markUsed((int) $reset['id']);
         PasswordResetModel::invalidateActiveForUser((int) $reset['user_id']);
+        audit_log('password_reset_completed', (int) $reset['user_id'], 'user', (int) $reset['user_id'], [
+            'email' => audit_mask_email((string) ($reset['email'] ?? '')),
+        ]);
 
         if (isset($reset['email'])) {
             password_reset_clear_requests((string) $reset['email']);
@@ -396,12 +408,19 @@ class AuthController
         }
 
         $userId = (int) $row['user_id'];
+        $isEmailChange = !empty($row['pending_email']) && $row['email'] === $row['pending_email'];
+        $maskedEmail = audit_mask_email((string) $row['email']);
         $ok = EmailVerificationModel::confirm($row);
         if (!$ok) {
             set_flash('error', 'Lien de vérification invalide.');
             Flight::redirect('/login');
             return;
         }
+
+        audit_log('email_verified', $userId, 'user', $userId, [
+            'email' => $maskedEmail,
+            'type'  => $isEmailChange ? 'changement_adresse' : 'inscription',
+        ]);
 
         // Si l'utilisateur est connecté, mettre à jour son email en session.
         if (isset($_SESSION['user']) && (int) $_SESSION['user']['id'] === $userId) {
@@ -460,6 +479,10 @@ class AuthController
             $token = EmailVerificationModel::createForUser((int) $user['id'], (string) $user['email']);
             $link = app_base_url() . '/verify-email?token=' . urlencode($token);
             send_email_verification_link((string) $user['email'], $link);
+            audit_log('email_verification_sent', (int) $user['id'], 'user', (int) $user['id'], [
+                'email'  => audit_mask_email((string) $user['email']),
+                'raison' => 'renvoi',
+            ]);
         }
 
         clear_old('resend_verification');
