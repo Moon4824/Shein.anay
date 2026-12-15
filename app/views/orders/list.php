@@ -47,7 +47,7 @@ $ariaSort = static function (string $col) use ($sort, $dir): string {
                             <?php if (is_gestionnaire()): ?>
                                 <td><?= e($order['prenom'] . ' ' . $order['nom']) ?></td>
                             <?php endif; ?>
-                            <td><?= e(number_format((float) $order['montant'], 2, ',', ' ')) ?> €</td>
+                            <td><?= e(number_format((float) $order['montant'], 2, ',', ' ')) ?> Ar</td>
                             <td><span class="badge"><?= e((string) ($order['statut_libelle'] ?? order_status_label((string) $order['statut']))) ?></span></td>
                             <td><a href="/orders/<?= (int) $order['id'] ?>">Ouvrir</a></td>
                         </tr>

@@ -1,39 +1,147 @@
-// Anti double envoi : on désactive le bouton de soumission dès l'envoi du formulaire.
-// La désactivation est différée d'un tick pour ne pas annuler la soumission en cours.
+// Gestion perte de connexion + anti double envoi (N3 P2 étape 4).
 document.addEventListener('DOMContentLoaded', function () {
-    document.addEventListener('submit', function (event) {
-        var form = event.target.closest('form[method="post"]');
-        if (!form) {
-            return;
-        }
-        var button = form.querySelector('button[type="submit"]');
-        if (!button || button.disabled) {
-            return;
-        }
-        window.setTimeout(function () {
-            button.disabled = true;
-            button.setAttribute('aria-busy', 'true');
-            button.textContent = 'Envoi…';
-        }, 0);
-    });
+    var networkBanner = document.getElementById('network-status');
+    var offlineMessage = 'Connexion perdue. Vos saisies sont conservées. Réessayez ; si la demande a déjà été enregistrée, un message vous l\'indiquera.';
 
-    // Ajout de champs d'image dans le formulaire produit (amélioration progressive).
-    document.addEventListener('click', function (event) {
-        var button = event.target.closest('[data-add-image]');
+    function showNetworkBanner(text, state) {
+        if (!networkBanner) {
+            return;
+        }
+        networkBanner.textContent = text;
+        networkBanner.hidden = !text;
+        networkBanner.classList.toggle('is-offline', state === 'offline');
+        networkBanner.classList.toggle('is-online', state === 'online');
+    }
+
+    function updateOnlineStatus() {
+        if (navigator.onLine) {
+            // Ne pas afficher un bandeau permanent quand tout va bien au chargement.
+            if (networkBanner && networkBanner.classList.contains('is-offline')) {
+                showNetworkBanner('Connexion rétablie. Vous pouvez réessayer.', 'online');
+            }
+        } else {
+            showNetworkBanner('Hors ligne : vérifiez votre connexion internet.', 'offline');
+        }
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    function setSubmitting(form, submitting) {
+        var button = form.querySelector('button[type="submit"]');
         if (!button) {
             return;
         }
-        event.preventDefault();
-        var container = document.getElementById(button.getAttribute('data-target') || 'images');
-        if (!container) {
+        if (submitting) {
+            button.disabled = true;
+            button.setAttribute('aria-busy', 'true');
+            if (!button.dataset.originalText) {
+                button.dataset.originalText = button.textContent;
+            }
+            button.textContent = 'Envoi…';
+        } else {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            if (button.dataset.originalText) {
+                button.textContent = button.dataset.originalText;
+            }
+        }
+    }
+
+    function showFormNetworkError(form, message) {
+        var box = form.querySelector('.form-network-error');
+        if (!box) {
+            box = document.createElement('div');
+            box.className = 'form-network-error';
+            box.setAttribute('role', 'alert');
+            form.insertBefore(box, form.firstChild);
+        }
+        box.innerHTML = '';
+        var p = document.createElement('p');
+        p.textContent = message;
+        box.appendChild(p);
+
+        var retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn-primary';
+        retry.textContent = 'Réessayer';
+        retry.addEventListener('click', function () {
+            if (form.dataset.submitting === '1') {
+                return;
+            }
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+            }
+        });
+        box.appendChild(retry);
+
+        var status = document.createElement('span');
+        status.className = 'muted';
+        status.textContent = navigator.onLine ? 'Vérifiez la connexion puis réessayez.' : 'Vous êtes actuellement hors ligne.';
+        box.appendChild(status);
+    }
+
+    function clearFormNetworkError(form) {
+        var box = form.querySelector('.form-network-error');
+        if (box) {
+            box.remove();
+        }
+    }
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target.closest('form[method="post"]');
+        if (!form || form.dataset.ajaxIgnore === 'true') {
             return;
         }
-        var input = document.createElement('input');
-        input.type = 'file';
-        input.name = 'new_images[]';
-        input.accept = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
-        container.appendChild(input);
+        if (form.dataset.submitting === '1') {
+            event.preventDefault();
+            return;
+        }
+
+        // Détection hors ligne avant envoi : on conserve la saisie.
+        if (!navigator.onLine) {
+            event.preventDefault();
+            showFormNetworkError(form, offlineMessage);
+            return;
+        }
+
+        // Soumission en fetch pour détecter les erreurs réseau et permettre le retry.
+        event.preventDefault();
+        clearFormNetworkError(form);
+        form.dataset.submitting = '1';
+        setSubmitting(form, true);
+
+        fetch(form.action || window.location.href, {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin',
+            redirect: 'follow',
+            headers: { 'Accept': 'text/html' }
+        }).then(function (response) {
+            // Redirect (PRG) : on suit l'URL finale.
+            if (response.redirected) {
+                window.location.href = response.url;
+                return;
+            }
+            // Réponse 200 directe (ex. erreurs de validation rendues côté serveur) :
+            // on affiche le HTML retourné.
+            return response.text().then(function (html) {
+                document.open();
+                document.write(html);
+                document.close();
+            });
+        }).catch(function () {
+            // Erreur réseau / perte de connexion : on garde les saisies et le même token.
+            form.dataset.submitting = '0';
+            setSubmitting(form, false);
+            showNetworkBanner('Hors ligne : vérifiez votre connexion internet.', 'offline');
+            showFormNetworkError(form, offlineMessage);
+        });
     });
+
 
     // Formulaire de commande : ajout/retrait de lignes et total recalculé côté navigateur.
     // Le calcul côté serveur reste la référence (ceci n'est qu'un confort).
@@ -54,11 +162,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 var amount = price * Number(qty ? qty.value : 0);
                 var cell = row.querySelector('.line-total');
                 if (cell) {
-                    cell.textContent = amount.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+                    cell.textContent = amount.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' Ar';
                 }
                 total += amount;
             });
-            totalElement.textContent = total.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+            totalElement.textContent = total.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' Ar';
         }
 
         addButton.addEventListener('click', function () {
@@ -112,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
         function paramsFromForm() {
             var params = new URLSearchParams(new FormData(form));
             // On retire les paramètres vides pour garder une URL propre.
-            Array.from(params.keys()).forEach(function (key) {
+           Array.from(params.keys()).forEach(function (key) {
                 if ((params.get(key) || '').trim() === '') {
                     params.delete(key);
                 }
@@ -142,7 +250,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 })
                 .catch(function () {
                     if (loading) {
-                        loading.textContent = 'Impossible de charger la liste. Réessayez.';
+                        loading.textContent = navigator.onLine
+                            ? 'Impossible de charger la liste. Réessayez.'
+                            : 'Connexion perdue. Impossible de charger la liste. Vos filtres sont conservés, réessayez.';
                     }
                 })
                 .finally(function () {

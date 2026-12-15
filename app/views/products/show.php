@@ -51,7 +51,7 @@
                 </div>
                 <div>
                     <dt>Prix</dt>
-                    <dd><?= e(number_format((float) $product['prix_unit'], 2, ',', ' ')) ?> €</dd>
+                    <dd><?= e(number_format((float) $product['prix_unit'], 2, ',', ' ')) ?> Ar</dd>
                 </div>
                 <div>
                     <dt>Stock disponible</dt>
@@ -116,7 +116,7 @@
                         <tbody>
                             <?php foreach ($history as $price): ?>
                                 <tr>
-                                    <td><?= e(number_format((float) $price['PU'], 2, ',', ' ')) ?> €</td>
+                                    <td><?= e(number_format((float) $price['PU'], 2, ',', ' ')) ?> Ar</td>
                                     <td><?= $price['date_fin'] === null ? 'En cours' : e($price['date_fin']) ?></td>
                                 </tr>
                             <?php endforeach; ?>

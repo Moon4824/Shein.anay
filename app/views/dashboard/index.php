@@ -75,7 +75,7 @@
         </div>
         <div class="stat-card">
             <span class="stat-label">Chiffre d'affaires</span>
-            <strong class="stat-value"><?= e(number_format($ca, 2, ',', ' ')) ?> €</strong>
+            <strong class="stat-value"><?= e(number_format($ca, 2, ',', ' ')) ?> Ar</strong>
         </div>
         <div class="stat-card">
             <span class="stat-label">Commandes en attente</span>
@@ -84,7 +84,7 @@
         </div>
         <div class="stat-card">
             <span class="stat-label">Panier moyen</span>
-            <strong class="stat-value"><?= e(number_format($avg, 2, ',', ' ')) ?> €</strong>
+            <strong class="stat-value"><?= e(number_format($avg, 2, ',', ' ')) ?> Ar</strong>
         </div>
     </div>
 
@@ -110,7 +110,7 @@
                         <?php foreach ($evolution['labels'] as $i => $label): ?>
                             <tr>
                                 <td><?= e($label) ?></td>
-                                <td><?= e(number_format($evolution['values'][$i], 2, ',', ' ')) ?> €</td>
+                                <td><?= e(number_format($evolution['values'][$i], 2, ',', ' ')) ?> Ar</td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -133,7 +133,7 @@
                                 <td><a href="/orders/<?= (int) $order['id'] ?>">#<?= (int) $order['id'] ?></a></td>
                                 <td><?= e($order['date']) ?></td>
                                 <td><?= e($order['prenom'] . ' ' . $order['nom']) ?></td>
-                                <td><?= e(number_format((float) $order['montant'], 2, ',', ' ')) ?> €</td>
+                                <td><?= e(number_format((float) $order['montant'], 2, ',', ' ')) ?> Ar</td>
                                 <td><span class="badge"><?= e(order_status_label((string) $order['statut'])) ?></span></td>
                             </tr>
                         <?php endforeach; ?>

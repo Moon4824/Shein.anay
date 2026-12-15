@@ -43,7 +43,7 @@
                         <?php foreach ($orders as $order): ?>
                             <tr>
                                 <td>#<?= e((string) $order['id']) ?></td>
-                                <td><?= e((string) $order['montant']) ?> €</td>
+                                <td><?= e((string) $order['montant']) ?> Ar</td>
                                 <td><?= e((string) $order['date']) ?></td>
                             </tr>
                         <?php endforeach; ?>

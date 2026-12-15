@@ -36,7 +36,7 @@
                             ?>
                             <tr>
                                 <td><?= e($item['nom']) ?></td>
-                                <td><?= e(number_format($item['prix_unit'], 2, ',', ' ')) ?> €</td>
+                                <td><?= e(number_format($item['prix_unit'], 2, ',', ' ')) ?> Ar</td>
                                 <td>
                                     <form method="post" action="/cart/update/<?= (int) $item['id'] ?>" class="qty-control" aria-label="Quantité pour <?= e($item['nom']) ?>">
                                         <?= \app\security\Csrf::field() ?>
@@ -46,7 +46,7 @@
                                         <button type="submit" name="qte" value="<?= $plus ?>" class="qty-btn" aria-label="Augmenter la quantité"<?= $qty >= $stock ? ' disabled' : '' ?>>+</button>
                                     </form>
                                 </td>
-                                <td><?= e(number_format($item['total'], 2, ',', ' ')) ?> €</td>
+                                <td><?= e(number_format($item['total'], 2, ',', ' ')) ?> Ar</td>
                                 <td>
                                     <form method="post" action="/cart/remove/<?= (int) $item['id'] ?>" class="inline-form">
                                         <?= \app\security\Csrf::field() ?>
@@ -61,7 +61,7 @@
                         <tr class="cart-total-row">
                             <td colspan="3"></td>
                             <td class="cart-total-label">Total</td>
-                            <td class="cart-total-value"><?= e(number_format($total, 2, ',', ' ')) ?> €</td>
+                            <td class="cart-total-value"><?= e(number_format($total, 2, ',', ' ')) ?> Ar</td>
                         </tr>
                     </tfoot>
                 </table>

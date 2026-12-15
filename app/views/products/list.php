@@ -25,7 +25,7 @@
                     <h2 class="product-name">
                         <a href="/products/<?= (int) $product['id'] ?>"><?= e($product['nom']) ?></a>
                     </h2>
-                    <p class="product-price"><?= e($price) ?> €</p>
+                    <p class="product-price"><?= e($price) ?> Ar</p>
                     <p class="product-stock">Stock disponible : <?= (int) $product['stock'] ?></p>
 
                     <?php if (!is_gestionnaire()): ?>
