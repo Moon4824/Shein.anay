@@ -8,6 +8,7 @@ use app\controllers\CategoryController;
 use app\controllers\ClientController;
 use app\controllers\DashboardController;
 use app\controllers\OrderController;
+use app\controllers\PreferencesController;
 use app\controllers\ProductController;
 use app\controllers\ProfileController;
 use app\middlewares\AdminMiddleware;
@@ -168,6 +169,14 @@ $router->group('/profile', function (Router $router) {
     $router->post('/password', [ProfileController::class, 'updatePassword']);
     $router->get('',          [ProfileController::class, 'index']);
     $router->post('',         [ProfileController::class, 'update']);
+}, $user);
+
+// --- Préférences : tout utilisateur connecté ---
+$router->group('/preferences', function (Router $router) {
+    $router->get('', [PreferencesController::class, 'index']);
+    $router->post('', [PreferencesController::class, 'save']);
+    $router->post('/ignore', [PreferencesController::class, 'ignore']);
+    $router->post('/notifications/toggle', [PreferencesController::class, 'toggleNotifications']);
 }, $user);
 
 // --- Tableau de bord (CA) : administrateur uniquement ---

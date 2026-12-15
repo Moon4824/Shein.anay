@@ -6,6 +6,7 @@ use app\models\AuthModel;
 use app\models\EmailVerificationModel;
 use app\models\PasswordResetModel;
 use app\models\UserModel;
+use app\models\UserPreferenceModel;
 use Flight;
 
 class AuthController
@@ -126,6 +127,20 @@ class AuthController
             'email'  => $user['email'],
             'role'   => AuthModel::roleName((int) $user['role_id']), // minuscules
         ];
+
+        // Préférences : une ligne en base = langue et notifications en session.
+        // Sans ligne, on demande à l'utilisateur sur la page d'arrivée.
+        $preference = UserPreferenceModel::find((int) $user['id']);
+        if ($preference === null) {
+            $_SESSION['user']['langue'] = 'fr';
+            $_SESSION['user']['notifications'] = 1;
+            $_SESSION['need_preferences'] = true;
+        } else {
+            $_SESSION['user']['langue'] = (string) $preference['langue'];
+            $_SESSION['user']['notifications'] = (int) $preference['notifications'];
+            unset($_SESSION['need_preferences']);
+        }
+
         clear_old('login');
         audit_log('login_success', (int) $user['id'], 'user', (int) $user['id'], [
             'email' => audit_mask_email($email),

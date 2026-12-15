@@ -228,3 +228,17 @@ CREATE INDEX idx_email_verification_token_expires ON email_verification_token(ex
 -- Index utiles aux écrans de corbeille (deleted_at IS NOT NULL).
 CREATE INDEX idx_product_deleted_at ON product(deleted_at);
 CREATE INDEX idx_order_deleted_at ON "order"(deleted_at);
+
+-- =====================================================
+-- Table : user_preference (préférences de l'utilisateur)
+-- Aucune ligne n'est créée à l'inscription : elle apparaît
+-- quand l'utilisateur enregistre ses choix.
+-- =====================================================
+CREATE TABLE user_preference (
+    user_id       INTEGER PRIMARY KEY,
+    langue        TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1 CHECK (notifications IN (0, 1)),
+    FOREIGN KEY (user_id) REFERENCES user(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
