@@ -72,11 +72,12 @@ class ProductController
         $q        = trim((string) ($query['q'] ?? ''));
         $minPrice = trim((string) ($query['min_price'] ?? ''));
         $maxPrice = trim((string) ($query['max_price'] ?? ''));
+        $stockLow = (string) ($query['stock'] ?? '') === 'low';
 
-        $total    = ProductModel::count($cat, $q, $minPrice, $maxPrice);
+        $total    = ProductModel::count($cat, $q, $minPrice, $maxPrice, $stockLow);
         $pages    = max(1, (int) ceil($total / ProductModel::perPage()));
         $page     = min($page, $pages);
-        $products = ProductModel::paginate($page, $sort, $dir, $cat, $q, $minPrice, $maxPrice);
+        $products = ProductModel::paginate($page, $sort, $dir, $cat, $q, $minPrice, $maxPrice, $stockLow);
 
         return [
             'products' => $products,
@@ -89,6 +90,7 @@ class ProductController
             'q'        => $q,
             'minPrice' => $minPrice,
             'maxPrice' => $maxPrice,
+            'stockLow' => $stockLow,
         ];
     }
 
@@ -357,6 +359,7 @@ class ProductController
             'nom'          => input('nom'),
             'prix_unit'    => input('prix_unit'),
             'stock'        => input('stock'),
+            'seuil_alerte' => input('seuil_alerte'),
             'description'  => input('description'),
             'categorie_id' => input('categorie_id'),
             'images'       => [],
@@ -371,6 +374,9 @@ class ProductController
         }
         if (ctype_digit((string) $data['stock']) === false || (int) $data['stock'] < 0) {
             $errors['stock'] = 'Le stock doit être un entier positif ou nul.';
+        }
+        if (ctype_digit((string) $data['seuil_alerte']) === false || (int) $data['seuil_alerte'] < 0) {
+            $errors['seuil_alerte'] = 'Le seuil d\'alerte doit être un entier positif ou nul.';
         }
         if (CategoryModel::find((int) $data['categorie_id']) === null) {
             $errors['categorie_id'] = 'Choisissez une catégorie existante.';

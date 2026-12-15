@@ -42,17 +42,18 @@ class ProductModel
         int $cat = 0,
         string $q = '',
         string $minPrice = '',
-        string $maxPrice = ''
+        string $maxPrice = '',
+        bool $stockLow = false
     ): array {
         $orderBy   = self::SORTABLE[self::normalizeSort($sort)];
         $direction = self::normalizeDir($dir) === 'desc' ? 'DESC' : 'ASC';
         $offset    = max(0, ($page - 1) * self::perPage());
-        [$where, $params] = self::filters($cat, $q, $minPrice, $maxPrice);
+        [$where, $params] = self::filters($cat, $q, $minPrice, $maxPrice, $stockLow);
         $params['limit']  = self::perPage();
         $params['offset'] = $offset;
 
         return Flight::db()->fetchAll(
-            "SELECT p.id, p.nom, p.prix_unit, p.description, p.stock, p.categorie_id,
+            "SELECT p.id, p.nom, p.prix_unit, p.description, p.stock, p.seuil_alerte, p.categorie_id,
                     c.nom AS categorie,
                     (SELECT i.lien FROM image_produit i
                      WHERE i.product_id = p.id
@@ -76,9 +77,9 @@ class ProductModel
     }
 
     /** Nombre total de produits actifs correspondant aux filtres. */
-    public static function count(int $cat = 0, string $q = '', string $minPrice = '', string $maxPrice = ''): int
+    public static function count(int $cat = 0, string $q = '', string $minPrice = '', string $maxPrice = '', bool $stockLow = false): int
     {
-        [$where, $params] = self::filters($cat, $q, $minPrice, $maxPrice);
+        [$where, $params] = self::filters($cat, $q, $minPrice, $maxPrice, $stockLow);
 
         return (int) Flight::db()->fetchField(
             "SELECT COUNT(*)
@@ -90,7 +91,7 @@ class ProductModel
     }
 
     /** Construit le WHERE commun (préparé) pour la liste et le COUNT. */
-    private static function filters(int $cat, string $q, string $minPrice, string $maxPrice): array
+    private static function filters(int $cat, string $q, string $minPrice, string $maxPrice, bool $stockLow = false): array
     {
         $where  = 'WHERE p.deleted_at IS NULL';
         $params = [];
@@ -111,6 +112,9 @@ class ProductModel
             $where .= ' AND p.prix_unit <= :max_price';
             $params['max_price'] = (float) $maxPrice;
         }
+        if ($stockLow) {
+            $where .= ' AND p.stock <= p.seuil_alerte';
+        }
 
         return [$where, $params];
     }
@@ -118,7 +122,7 @@ class ProductModel
     /** Produit actif, ou null. $includeDeleted sert à la corbeille (étape 5). */
     public static function find(int $id, bool $includeDeleted = false): ?array
     {
-        $sql = 'SELECT id, nom, prix_unit, description, stock, categorie_id, deleted_at
+        $sql = 'SELECT id, nom, prix_unit, description, stock, seuil_alerte, categorie_id, deleted_at
                 FROM product WHERE id = :id';
         if ($includeDeleted === false) {
             $sql .= ' AND deleted_at IS NULL';
@@ -130,7 +134,7 @@ class ProductModel
     /** Produit avec le nom de sa catégorie (fiche détaillée). */
     public static function withCategory(int $id, bool $includeDeleted = false): ?array
     {
-        $sql = 'SELECT p.id, p.nom, p.prix_unit, p.description, p.stock, p.categorie_id,
+        $sql = 'SELECT p.id, p.nom, p.prix_unit, p.description, p.stock, p.seuil_alerte, p.categorie_id,
                        c.nom AS categorie, p.deleted_at
                 FROM product p
                 JOIN categorie c ON c.id = p.categorie_id
@@ -167,13 +171,14 @@ class ProductModel
         $prix = (float) $data['prix_unit'];
 
         $db->runQuery(
-            'INSERT INTO product (nom, prix_unit, description, stock, categorie_id)
-             VALUES (:nom, :prix_unit, :description, :stock, :categorie_id)',
+            'INSERT INTO product (nom, prix_unit, description, stock, seuil_alerte, categorie_id)
+             VALUES (:nom, :prix_unit, :description, :stock, :seuil_alerte, :categorie_id)',
             [
                 'nom'          => $data['nom'],
                 'prix_unit'    => $prix,
                 'description'  => $data['description'] ?? '',
                 'stock'        => (int) ($data['stock'] ?? 0),
+                'seuil_alerte' => (int) ($data['seuil_alerte'] ?? 5),
                 'categorie_id' => (int) $data['categorie_id'],
             ]
         );
@@ -200,13 +205,14 @@ class ProductModel
             $db->runQuery(
                 'UPDATE product
                  SET nom = :nom, prix_unit = :prix_unit, description = :description,
-                     stock = :stock, categorie_id = :categorie_id
+                     stock = :stock, seuil_alerte = :seuil_alerte, categorie_id = :categorie_id
                  WHERE id = :id',
                 [
                     'nom'          => $data['nom'],
                     'prix_unit'    => $new,
                     'description'  => $data['description'] ?? '',
                     'stock'        => (int) ($data['stock'] ?? 0),
+                    'seuil_alerte' => (int) ($data['seuil_alerte'] ?? 5),
                     'categorie_id' => (int) $data['categorie_id'],
                     'id'           => $id,
                 ]
