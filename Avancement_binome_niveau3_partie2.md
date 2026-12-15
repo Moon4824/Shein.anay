@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ                                       | Valeur |
-| ------------------------------------------- | ------ |
-| Membre 1 (nom, prénom)                     | …     |
-| ETU 1 (numéro étudiant du membre 1)       | …     |
-| Membre 2 (nom, prénom)                     | …     |
-| ETU 2 (numéro étudiant du membre 2)       | …     |
-| Contexte choisi (gargote, papeterie, autre) | …     |
-| Nom du projet                               | …     |
-| Adresse du dépôt Git                      | …     |
+| Champ | Valeur |
+|---|---|
+| Membre 1 (nom, prenom) | Iantra16 |
+| ETU 1 (numéro étudiant du membre 1) | ETU003970 |
+| Membre 2 (nom, prenom) | Moon4824 |
+| ETU 2 (numéro étudiant du membre 2) | ETU003967 |
+| Contexte choisi (gargote, papeterie, autre) | Vente en ligne |
+| Nom du projet | Shein.anay |
+| Adresse du dépôt Git | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,60 +22,48 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
+- [X] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [X] Vérification de l'adresse e-mail fonctionnelle
+- [X] Journal des actions sensibles consultable par l'administrateur
+- [X] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** Test “jeton reset expiré” non fait manuellement (mais expiration contrôlée en code). Le reste des fonctions partie 1 est en place.
 
 ---
 
 ## Vue d'ensemble
 
-| # | Étape                                    | Statut   | Date de fin |
-| - | ----------------------------------------- | -------- | ----------- |
-| 1 | Corbeille et restauration                 | Terminé | 15-12-26    |
-| 2 | Alertes du tableau de bord                | À faire | …          |
-| 3 | Préférences de l'utilisateur            | À faire | …          |
-| 4 | Gestion de la perte de connexion          | À faire | …          |
-| 5 | Contrôle qualité final                  | À faire | …          |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | …          |
+| # | Étape | Statut | Date de fin |
+|---|---|---|---|
+| 1 | Corbeille et restauration | Terminé | 11-12-26 |
+| 2 | Alertes du tableau de bord | À faire | … |
+| 3 | Préférences de l'utilisateur | À faire | … |
+| 4 | Gestion de la perte de connexion | À faire | … |
+| 5 | Contrôle qualité final | À faire | … |
+| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
 ---
 
 ## Étape 1 : Corbeille et restauration
 
-| Fonction                                                                    | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| --------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Écran de la corbeille (éléments dont `deleted_at` est rempli)          | [X]  | 15-12-26 | Les deux                                 |
-| Restauration d'un élément                                                 | [X]  | 15-12-26 | Les deux                                 |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [X]  | 15-12-26 | Les deux                                 |
-| Restauration et suppression définitive écrites dans le journal            | [X]  | 15-12-26 | Les deux                                 |
-| Règle appliquée aux données liées lors d'une restauration               | [X]  | 15-12-26 | Les deux                                 |
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+|---|---|---|---|
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [X] | 11-12-26 | Les deux |
+| Restauration d'un élément | [X] | 11-12-26 | Les deux |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [X] | 11-12-26 | Les deux |
+| Restauration et suppression définitive écrites dans le journal | [X] | 15-12-26 | Les deux |
+| Règle appliquée aux données liées lors d'une restauration | [X] | 11-12-26 | Les deux |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-La restauration ne concerne que l'élément parent (produit ou commande) : son
-champ `deleted_at` repasse à `NULL`. Les données liées (images, historique de
-prix, lignes de commande, historique des statuts) ne portent pas de `deleted_at`
-lors de la suppression logique : elles restent donc intactes et n'ont rien à
-restaurer. Elles sont supprimées définitivement en cascade seulement quand
-l'administrateur supprime le parent définitivement. Ce choix évite de modifier
-les SELECT existants, qui filtrent déjà sur `deleted_at` dans `product` et
-`order` uniquement. La restauration est réservée aux gestionnaires et aux
-administrateurs, comme la mise à la corbeille ; la suppression définitive reste
-réservée à l'administrateur. (Décision du 14-12-26.)
+- **Produit** : la restauration remet seulement `deleted_at = NULL` sur le produit. Les images (`image_produit`) et l’historique des prix ne sont pas supprimés lors de la suppression logique, donc ils restent liés et redeviennent visibles avec le produit.
+- **Commande** : la restauration remet seulement `deleted_at = NULL` sur la commande. Les lignes (`orderline`) et l’historique des statuts (`orders_status` / `order_status_history`) restent liés à la commande (pas supprimés en logique), donc la commande est restaurée avec ses données.
+- **Client/utilisateur** : pas de corbeille `deleted_at` pour les comptes ; on utilise `estvalid` (désactivation/réactivation). La désactivation n’efface pas les commandes du client. (Question “restaurer un client restaure-t-il ses commandes ?” : non applicable tel quel, mais une réactivation de compte ne modifie pas les commandes.)
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-Non, la corbeille n'est pas vidée automatiquement. La suppression définitive
-reste une action explicite, réservée à l'administrateur et tracée dans
-`audit_log` avec son nom. Le projet n'a pas de tâche planifiée (cron), et un
-vidage automatique pourrait effacer un élément avant une démo ou une correction,
-sans possibilité de retour arrière. Le nettoyage se fait donc manuellement
-depuis l'écran de la corbeille. (Décision du 14-12-26.)
+Pas pour le moment. Un délai automatique peut supprimer définitivement des données utiles par erreur. On préfère une suppression définitive manuelle par l’administrateur, après vérification. Si le projet évolue, un délai (ex. 30 jours) pourrait être ajouté avec avertissement clair.
 
 ---
 
