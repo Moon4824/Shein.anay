@@ -55,8 +55,19 @@
                 </div>
                 <div>
                     <dt>Stock disponible</dt>
-                    <dd><?= (int) $product['stock'] ?></dd>
+                    <dd>
+                        <?= (int) $product['stock'] ?>
+                        <?php if ((int) $product['stock'] <= (int) ($product['seuil_alerte'] ?? 5)): ?>
+                            <span class="status-badge status-danger">Stock bas</span>
+                        <?php endif; ?>
+                    </dd>
                 </div>
+                <?php if ($canEdit): ?>
+                <div>
+                    <dt>Seuil d'alerte</dt>
+                    <dd><?= (int) ($product['seuil_alerte'] ?? 5) ?></dd>
+                </div>
+                <?php endif; ?>
                 <div>
                     <dt>Description</dt>
                     <dd><?= e($product['description'] !== null && $product['description'] !== '' ? $product['description'] : '—') ?></dd>

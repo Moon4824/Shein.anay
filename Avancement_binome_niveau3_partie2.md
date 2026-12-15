@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 11-12-26 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | 15-12-26 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -71,37 +71,55 @@ Pas pour le moment. Un délai automatique peut supprimer définitivement des don
 
 | Fonction                                                             | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | -------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Alerte de stock bas, avec un seuil défini                           | [ ]  | …   | …                                       |
-| Alerte de commandes en retard                                        | [ ]  | …   | …                                       |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ]  | …   | …                                       |
-| Lien de chaque alerte vers la liste filtrée correspondante          | [ ]  | …   | …                                       |
-| Calcul des alertes réalisé côté base de données                 | [ ]  | …   | …                                       |
+| Alerte de stock bas, avec un seuil défini                           | [X]  | 15-12-26 |ETU 1|
+| Alerte de commandes en retard                                        | [X]  | 15-12-26 |ETU 1|
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [X]  | 15-12-26 |ETU 1|
+| Lien de chaque alerte vers la liste filtrée correspondante          | [X]  | 15-12-26 |ETU 1|
+| Calcul des alertes réalisé côté base de données                 | [X]  | 15-12-26 |ETU 1|
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : seuil fixe de 5 unités appliqué à chaque produit (pas de colonne dédiée dans `product`).
-- Critère d'une commande en retard : commande dont le statut courant (dernière ligne de `orders_status`) est `validated` et dont la date de livraison prévue `order.date_livraison_prevue` est antérieure à la date du jour. Cette date est saisie manuellement dans le formulaire de commande, visible par tous, avec une validation serveur `date >= aujourd'hui` ; si elle est `NULL`, aucune alerte n'est affichée. Les commandes `draft`, `delivered` et `cancelled` sont exclues. (Décision du 15-12-26.)
+- Seuil de stock bas : colonne `seuil_alerte` (INTEGER, défaut 5) ajoutée dans la table `product` (schéma + seed + formulaire produit). Chaque produit a son propre seuil ; l'alerte se déclenche quand `stock <= seuil_alerte`.
+- Critère d'une commande en retard : commande non supprimée (`deleted_at IS NULL`) dont le statut courant (dernière ligne de `orders_status`) est `draft` ou `validated`, et dont la date est antérieure ou égale à `date('now', '-3 day')` (plus de 3 jours sans livraison/annulation). Les commandes `delivered` et `cancelled` sont exclues.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
 -- Nombre de produits en stock bas (alerte du tableau de bord)
-SELECT COUNT(*) AS nb
-FROM product
-WHERE deleted_at IS NULL AND stock <= 5;
+SELECT COUNT(*)
+FROM product p
+WHERE p.deleted_at IS NULL
+  AND p.stock <= p.seuil_alerte;
 
 -- Liste correspondante (pour le lien vers la liste filtrée)
-SELECT id, nom, stock
-FROM product
-WHERE deleted_at IS NULL AND stock <= 5
-ORDER BY stock ASC, nom ASC;
+SELECT p.id, p.nom, p.stock, p.seuil_alerte, c.nom AS categorie
+FROM product p
+JOIN categorie c ON c.id = p.categorie_id
+WHERE p.deleted_at IS NULL
+  AND p.stock <= p.seuil_alerte
+ORDER BY p.stock ASC, p.nom ASC;
 ```
 
-**Liens des alertes (décision du 15-12-26) :** l'alerte stock pointe vers
-`/products?stock_max=5` et l'alerte retard vers `/orders?late=1`. Ces deux
-paramètres sont ajoutés aux filtres SQL existants, sans modifier les formulaires
-de filtre. Chaque alerte affiche un libellé explicite et une icône, jamais la
-seule couleur, avec un lien direct vers sa liste filtrée.
+**Requête SQL de l'alerte de commandes en retard (à coller) :**
+
+```sql
+-- Commandes en retard : brouillon/validée depuis plus de 3 jours
+SELECT t.id, t.date, t.montant, t.nom, t.prenom, t.statut
+FROM (
+    SELECT o.id, o."date", o.montant, u.nom, u.prenom,
+           (SELECT os.code FROM orders_status s
+            JOIN order_status os ON os.id = s.status_id
+            WHERE s.order_id = o.id ORDER BY s."date" DESC, s.id DESC LIMIT 1) AS statut
+    FROM "order" o
+    JOIN user u ON u.id = o.client_id
+    WHERE o.deleted_at IS NULL
+) t
+WHERE t.statut IN ('draft', 'validated')
+  AND date(t."date") <= date('now', '-3 day')
+ORDER BY t."date" ASC, t.id ASC;
+```
+
+**Liens des alertes :** l'alerte stock pointe vers `/products?stock=low` (filtre SQL ajouté côté produits). L'alerte commandes en retard pointe vers les listes filtrées `/orders?statut=validated` et `/orders?statut=draft`, et chaque commande listée pointe vers son détail `/orders/{id}`. Chaque alerte affiche un texte explicite et une icône (pas la couleur seule).
 
 ---
 

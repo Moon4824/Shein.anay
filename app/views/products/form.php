@@ -50,6 +50,18 @@ $existingImages = array_map(static fn ($image) => (string) $image['lien'], $imag
             </div>
 
             <div class="form-group">
+                <label for="seuil_alerte">Seuil d'alerte stock *</label>
+                <input type="number" id="seuil_alerte" name="seuil_alerte" step="1" min="0"
+                       value="<?= $product !== null && old('seuil_alerte', 'product') === '' ? e((string) ($product['seuil_alerte'] ?? 5)) : (old('seuil_alerte', 'product') !== '' ? old('seuil_alerte', 'product') : '5') ?>"
+                       aria-invalid="<?= isset($errors['seuil_alerte']) ? 'true' : 'false' ?>"
+                       placeholder="5">
+                <p class="help-text">Le tableau de bord signale le produit quand le stock est inférieur ou égal à ce seuil.</p>
+                <?php if (isset($errors['seuil_alerte'])): ?>
+                    <p class="error-text" role="alert"><?= e($errors['seuil_alerte']) ?></p>
+                <?php endif; ?>
+            </div>
+
+            <div class="form-group">
                 <label for="categorie_id">Catégorie *</label>
                 <select id="categorie_id" name="categorie_id"
                         aria-invalid="<?= isset($errors['categorie_id']) ? 'true' : 'false' ?>">

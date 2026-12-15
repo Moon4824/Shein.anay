@@ -20,10 +20,19 @@ class DashboardController
             is_gestionnaire()
         );
 
+        $lowStock      = DashboardModel::lowStockProducts(8);
+        $lowStockCount = DashboardModel::lowStockCount();
+        $lateOrders    = DashboardModel::lateOrders(8);
+        $lateOrdersCount = DashboardModel::lateOrdersCount();
+
         render('dashboard/index', $data + [
-            'title' => 'Tableau de bord',
-            'from'  => $from,
-            'to'    => $to,
+            'title'          => 'Tableau de bord',
+            'from'           => $from,
+            'to'             => $to,
+            'lowStock'       => $lowStock,
+            'lowStockCount'  => $lowStockCount,
+            'lateOrders'     => $lateOrders,
+            'lateOrdersCount'=> $lateOrdersCount,
             'crumbs' => [
                 ['label' => 'Accueil', 'url' => '/products'],
                 ['label' => 'Tableau de bord'],

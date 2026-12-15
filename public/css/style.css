@@ -902,3 +902,24 @@ form.qty-control {
   .lightbox-prev { grid-area: prev; justify-self: end; }
   .lightbox-next { grid-area: next; justify-self: start; }
 }
+
+/* Alerts dashboard (N3 P2) */
+.section-title { margin: 0 0 12px; font-size: 1.1rem; color: #0d3b66; }
+.alerts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.alert-panel { border: 1px solid #ddd; border-radius: 8px; padding: 14px; background: #fffaf0; }
+.alert-panel-warning { border-left: 5px solid #d97706; }
+.alert-panel-danger { border-left: 5px solid #b42318; }
+.alert-panel-ok { border-left: 5px solid #2f7d4f; }
+.alert-panel-header { display: flex; gap: 10px; align-items: flex-start; }
+.alert-panel-icon { font-size: 1.3rem; color: #0d3b66; line-height: 1; margin-top: 2px; }
+.alert-panel-danger .alert-panel-icon { color: #b42318; }
+.alert-panel-warning .alert-panel-icon { color: #b45309; }
+.alert-panel-ok .alert-panel-icon { color: #2f7d4f; }
+.alert-panel-title { margin: 0; font-size: 1rem; color: #0d3b66; }
+.alert-count { margin: 10px 0 6px; }
+.alert-empty { margin: 10px 0 0; color: #555; }
+.alert-list { margin: 0; padding-left: 18px; }
+.alert-list li { margin: 6px 0; }
+.alert-actions { margin: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.status-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-left: 6px; }
+.status-danger { background: #fde8e8; color: #b42318; border: 1px solid #f5c2c2; }

@@ -13,6 +13,59 @@
         <p class="muted">Période du <?= e($from) ?> au <?= e($to) ?>. Totaux calculés sur les mêmes commandes que la liste.</p>
     </div>
 
+    <div class="card">
+        <h2 class="section-title">Alertes</h2>
+        <div class="alerts-grid">
+            <div class="alert-panel <?= $lowStockCount > 0 ? 'alert-panel-warning' : 'alert-panel-ok' ?>">
+                <div class="alert-panel-header">
+                    <span class="alert-panel-icon"><?= icon('warning', 'icon') ?></span>
+                    <div>
+                        <h3 class="alert-panel-title">Stock bas</h3>
+                        <p class="muted">Produits dont le stock est inférieur ou égal au seuil d'alerte.</p>
+                    </div>
+                </div>
+                <?php if ($lowStockCount === 0): ?>
+                    <p class="alert-empty">Aucun produit en stock bas.</p>
+                <?php else: ?>
+                    <p class="alert-count"><strong><?= (int) $lowStockCount ?></strong> produit(s) concerné(s).</p>
+                    <ul class="alert-list">
+                        <?php foreach ($lowStock as $p): ?>
+                            <li>
+                                <a href="/products/<?= (int) $p['id'] ?>"><?= e($p['nom']) ?></a>
+                                <span class="muted">(stock <?= (int) $p['stock'] ?> / seuil <?= (int) $p['seuil_alerte'] ?>)</span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <p class="alert-actions"><a class="btn btn-ghost" href="/products?stock=low">Voir la liste filtrée</a></p>
+                <?php endif; ?>
+            </div>
+
+            <div class="alert-panel <?= $lateOrdersCount > 0 ? 'alert-panel-danger' : 'alert-panel-ok' ?>">
+                <div class="alert-panel-header">
+                    <span class="alert-panel-icon"><?= icon('clock', 'icon') ?></span>
+                    <div>
+                        <h3 class="alert-panel-title">Commandes en retard</h3>
+                        <p class="muted">Commandes non livrées/annulées (brouillon ou validée) datant de plus de 3 jours.</p>
+                    </div>
+                </div>
+                <?php if ($lateOrdersCount === 0): ?>
+                    <p class="alert-empty">Aucune commande en retard.</p>
+                <?php else: ?>
+                    <p class="alert-count"><strong><?= (int) $lateOrdersCount ?></strong> commande(s) en retard.</p>
+                    <ul class="alert-list">
+                        <?php foreach ($lateOrders as $o): ?>
+                            <li>
+                                <a href="/orders/<?= (int) $o['id'] ?>">Commande #<?= (int) $o['id'] ?></a>
+                                <span class="muted">(<?= e($o['prenom'] . ' ' . $o['nom']) ?>, <?= e(substr((string) $o['date'], 0, 10)) ?>, <?= e((string) $o['statut']) ?>)</span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <p class="alert-actions"><a class="btn btn-ghost" href="/orders?statut=validated">Voir commandes validées</a> <a class="btn btn-ghost" href="/orders?statut=draft">Voir brouillons</a></p>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+
     <div class="stats-grid">
         <div class="stat-card">
             <span class="stat-label">Commandes du jour</span>

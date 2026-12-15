@@ -108,4 +108,75 @@ class DashboardModel
 
         return ['labels' => $labels, 'values' => $data, 'group' => $byMonth ? 'month' : 'day'];
     }
+
+
+    /**
+     * Produits actifs en stock bas : stock <= seuil_alerte.
+     * Requête SQL côté base (pas de filtrage PHP ligne par ligne).
+     */
+    public static function lowStockProducts(int $limit = 10): array
+    {
+        return \Flight::db()->fetchAll(
+            'SELECT p.id, p.nom, p.stock, p.seuil_alerte, c.nom AS categorie
+             FROM product p
+             JOIN categorie c ON c.id = p.categorie_id
+             WHERE p.deleted_at IS NULL
+               AND p.stock <= p.seuil_alerte
+             ORDER BY p.stock ASC, p.nom ASC
+             LIMIT :limit',
+            ['limit' => $limit]
+        );
+    }
+
+    public static function lowStockCount(): int
+    {
+        return (int) \Flight::db()->fetchField(
+            'SELECT COUNT(*)
+             FROM product p
+             WHERE p.deleted_at IS NULL
+               AND p.stock <= p.seuil_alerte'
+        );
+    }
+
+    /**
+     * Commandes en retard : non supprimées, statut courant draft/validated,
+     * et date de commande antérieure à J-3 (délai de traitement dépassé).
+     */
+    public static function lateOrders(int $limit = 10): array
+    {
+        return \Flight::db()->fetchAll(
+            "SELECT t.id, t.date, t.montant, t.nom, t.prenom, t.statut
+             FROM (
+                SELECT o.id, o.\"date\", o.montant, u.nom, u.prenom,
+                       (SELECT os.code FROM orders_status s
+                        JOIN order_status os ON os.id = s.status_id
+                        WHERE s.order_id = o.id ORDER BY s.\"date\" DESC, s.id DESC LIMIT 1) AS statut
+                FROM \"order\" o
+                JOIN user u ON u.id = o.client_id
+                WHERE o.deleted_at IS NULL
+             ) t
+             WHERE t.statut IN ('draft', 'validated')
+               AND date(t.\"date\") <= date('now', '-3 day')
+             ORDER BY t.\"date\" ASC, t.id ASC
+             LIMIT :limit",
+            ['limit' => $limit]
+        );
+    }
+
+    public static function lateOrdersCount(): int
+    {
+        return (int) \Flight::db()->fetchField(
+            "SELECT COUNT(*)
+             FROM (
+                SELECT o.id, o.\"date\",
+                       (SELECT os.code FROM orders_status s
+                        JOIN order_status os ON os.id = s.status_id
+                        WHERE s.order_id = o.id ORDER BY s.\"date\" DESC, s.id DESC LIMIT 1) AS statut
+                FROM \"order\" o
+                WHERE o.deleted_at IS NULL
+             ) t
+             WHERE t.statut IN ('draft', 'validated')
+               AND date(t.\"date\") <= date('now', '-3 day')"
+        );
+    }
 }
