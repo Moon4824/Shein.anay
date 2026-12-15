@@ -175,15 +175,16 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   padding: 10px 18px;
   border: none;
-  border-radius: 6px;
+  border-radius: 9px;
   cursor: pointer;
   font-size: .9rem;
   font-weight: 600;
   font-family: inherit;
   text-decoration: none;
-  transition: transform .1s, opacity .2s, background .2s;
+  transition: transform .1s, opacity .2s, background .2s, box-shadow .2s;
   line-height: 1.2;
 }
 .btn:hover, .button:hover, button:hover { opacity: .92; }
@@ -493,6 +494,135 @@ footer, footer.site-footer {
   .page-header { flex-direction: column; align-items: flex-start; }
   .auth-card { padding: 24px; }
   th, td { padding: 10px 10px; }
+}
+
+/* ===== Tous les tableaux : vue cartes sur mobile ===== */
+@media (max-width: 700px) {
+  .table-wrapper {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .table-wrapper::after { content: none; }
+
+  table.responsive-table,
+  .table-wrapper table.responsive-table {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    overflow: visible;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  table.responsive-table thead {
+    display: none;
+  }
+
+  table.responsive-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  table.responsive-table tbody tr {
+    display: grid;
+    gap: 0;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #dfe6ed;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(13,59,102,.08);
+  }
+
+  table.responsive-table tbody tr:nth-child(even) { background: #fff; }
+  table.responsive-table tbody tr:hover { background: #fff; }
+
+  table.responsive-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(105px, 38%) minmax(0, 62%);
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #edf0f3;
+    text-align: right;
+    white-space: normal;
+  }
+
+  table.responsive-table tbody td:last-child { border-bottom: 0; }
+
+  table.responsive-table tbody td::before {
+    content: attr(data-label);
+    min-width: 0;
+    color: #667085;
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-align: left;
+  }
+
+  table.responsive-table td > * {
+    min-width: 0;
+  }
+
+  table.responsive-table td.actions,
+  table.responsive-table td .actions,
+  table.responsive-table td form.inline-form,
+  table.responsive-table td form.role-form {
+    width: 100%;
+  }
+
+  table.responsive-table td.actions,
+  table.responsive-table td .actions {
+    justify-content: flex-end;
+  }
+
+  table.responsive-table td form.inline-form,
+  table.responsive-table td form.role-form {
+    max-width: none;
+    margin: 0;
+  }
+
+  table.responsive-table td .btn,
+  table.responsive-table td button,
+  table.responsive-table td select,
+  table.responsive-table td input {
+    max-width: 100%;
+  }
+
+  table.responsive-table tfoot,
+  table.responsive-table tfoot tr {
+    display: block;
+    width: 100%;
+  }
+
+  table.responsive-table tfoot { margin-top: 12px; }
+
+  table.responsive-table tfoot td {
+    display: inline-block;
+    width: auto;
+    min-height: 44px;
+  }
+
+  table.responsive-table tfoot .cart-total-label {
+    width: 60%;
+    text-align: right;
+  }
+
+  table.responsive-table tfoot .cart-total-value {
+    width: 40%;
+    text-align: right;
+  }
+
+  table.responsive-table tfoot td:empty,
+  table.responsive-table tfoot td[colspan] { display: none; }
 }
 
 /* ===== Dashboard / KPI ===== */

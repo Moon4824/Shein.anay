@@ -532,3 +532,23 @@ document.addEventListener('DOMContentLoaded', function () {
         items[index].focus();
     });
 });
+
+// Tableaux responsive : associer les titres aux cellules sur mobile.
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('table').forEach(function (table) {
+        var headerCells = Array.from(table.querySelectorAll('thead th'));
+        if (!headerCells.length) return;
+
+        table.classList.add('responsive-table');
+
+        table.querySelectorAll('tbody tr').forEach(function (row) {
+            row.querySelectorAll(':scope > td').forEach(function (cell, index) {
+                var header = headerCells[index];
+                if (!header) return;
+
+                var label = header.textContent.replace(/\s+/g, ' ').trim();
+                if (label) cell.setAttribute('data-label', label);
+            });
+        });
+    });
+});
