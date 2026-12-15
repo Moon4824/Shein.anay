@@ -1079,7 +1079,16 @@ form.qty-control {
 .preferences-form select { width: 100%; padding: 8px; margin-top: 6px; }
 .checkbox-label { display: flex !important; align-items: center; gap: 8px; }
 .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
-.notif-toggle-form { display: inline-flex; margin: 0; }
+.notif-toggle-form {
+  display: inline-flex;
+  align-self: flex-start;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  max-width: none;
+}
 .notif-toggle {
   display: inline-flex;
   align-items: center;
