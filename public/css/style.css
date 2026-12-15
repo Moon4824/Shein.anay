@@ -923,3 +923,47 @@ form.qty-control {
 .alert-actions { margin: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
 .status-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-left: 6px; }
 .status-danger { background: #fde8e8; color: #b42318; border: 1px solid #f5c2c2; }
+
+/* Préférences utilisateur (N3 P2) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(9, 20, 36, 0.55);
+}
+.modal-backdrop[hidden] { display: none !important; }
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 22px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(9, 20, 36, 0.28);
+}
+.modal-card h2 { margin: 0 0 8px; font-size: 1.25rem; color: #0d3b66; }
+.preferences-form label { display: block; margin: 12px 0; }
+.preferences-form select { width: 100%; padding: 8px; margin-top: 6px; }
+.checkbox-label { display: flex !important; align-items: center; gap: 8px; }
+.modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.notif-toggle-form { display: inline-flex; margin: 0; }
+.notif-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: #0d3b66;
+  font-size: 1.15rem;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.notif-toggle:hover { background: #f5f7fa; }
+.notif-toggle.is-off { color: #999; }
+@media (max-width: 700px) {
+  .modal-card { padding: 16px; }
+}

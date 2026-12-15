@@ -1,6 +1,6 @@
 <main>
     <div class="page-header">
-        <h1 class="page-title">Tableau de bord</h1>
+        <h1 class="page-title"><?= e(t('Tableau de bord')) ?></h1>
     </div>
 
     <div class="card">
@@ -13,6 +13,7 @@
         <p class="muted">Période du <?= e($from) ?> au <?= e($to) ?>. Totaux calculés sur les mêmes commandes que la liste.</p>
     </div>
 
+    <?php if (($_SESSION['user']['notifications'] ?? 1) !== 0): ?>
     <div class="card">
         <h2 class="section-title">Alertes</h2>
         <div class="alerts-grid">
@@ -65,6 +66,7 @@
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <div class="stats-grid">
         <div class="stat-card">
