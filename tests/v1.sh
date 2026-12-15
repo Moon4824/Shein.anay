@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Usage :
-#   bash app/tests/v1.sh save    -> enregistre la référence de la v1
-#   bash app/tests/v1.sh check   -> compare la v1 actuelle avec la référence
+#   bash tests/v1.sh save    -> enregistre la référence de la v1
+#   bash tests/v1.sh check   -> compare la v1 actuelle avec la référence
 
 MODE="${1:-check}"
 BASE="${BASE:-http://localhost:8000/api/v1}"
@@ -24,7 +24,7 @@ else
 fi
 
 if [ "$MODE" = "check" ] && [ ! -d "$REF_DIR" ]; then
-    echo "Référence absente : lancez d'abord : bash app/tests/v1.sh save"
+    echo "Référence absente : lancez d'abord : bash tests/v1.sh save"
     exit 1
 fi
 

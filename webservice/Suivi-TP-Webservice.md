@@ -286,7 +286,7 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé                 | Demande formulée (résumé)                                                                                                             | Réponse utilisée telle quelle, adaptée ou rejetée ?                                                         | Vérification faite (test, lecture, curl)                                                                           |
 | ------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 7      | OpenCode (DeepSeek V4.1 Flash) | Détailler la Partie 7, générer les présentateurs v1/v2, le contrôleur v2, le format d'erreur v2, les routes et les scripts de test. | Adaptée : code repris, puis corrigé après les erreurs de type `Collection` et de comparaison d'horodatage. | `php -l`, `curl` sur `/api/v2/orders`, `bash app/tests/v1.sh check` et `bash app/tests/v2.sh check` (OK). |
+| 7      | OpenCode (DeepSeek V4.1 Flash) | Détailler la Partie 7, générer les présentateurs v1/v2, le contrôleur v2, le format d'erreur v2, les routes et les scripts de test. | Adaptée : code repris, puis corrigé après les erreurs de type `Collection` et de comparaison d'horodatage. | `php -l`, `curl` sur `/api/v2/orders`, `bash tests/v1.sh check` et `bash tests/v2.sh check` (OK). |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
