@@ -36,7 +36,7 @@
 
 | # | Étape                                    | Statut   | Date de fin |
 | - | ----------------------------------------- | -------- | ----------- |
-| 1 | Corbeille et restauration                 | À faire | …          |
+| 1 | Corbeille et restauration                 | Terminé | 15-12-26    |
 | 2 | Alertes du tableau de bord                | À faire | …          |
 | 3 | Préférences de l'utilisateur            | À faire | …          |
 | 4 | Gestion de la perte de connexion          | À faire | …          |
@@ -49,11 +49,11 @@
 
 | Fonction                                                                    | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | --------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Écran de la corbeille (éléments dont `deleted_at` est rempli)          | [ ]  | …   | …                                       |
-| Restauration d'un élément                                                 | [ ]  | …   | …                                       |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ]  | …   | …                                       |
-| Restauration et suppression définitive écrites dans le journal            | [ ]  | …   | …                                       |
-| Règle appliquée aux données liées lors d'une restauration               | [ ]  | …   | …                                       |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli)          | [X]  | 15-12-26 | Les deux                                 |
+| Restauration d'un élément                                                 | [X]  | 15-12-26 | Les deux                                 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [X]  | 15-12-26 | Les deux                                 |
+| Restauration et suppression définitive écrites dans le journal            | [X]  | 15-12-26 | Les deux                                 |
+| Règle appliquée aux données liées lors d'une restauration               | [X]  | 15-12-26 | Les deux                                 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -253,7 +253,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 | ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| …     | …             | …                        | …                       | …                                    |
+| 1 | OpenCode (assistant IA) | Cadrer les décisions corbeille/restauration, vérifier le code existant et proposer les libellés | Tests HTTP réels (403, suppression, restauration, suppression définitive) et requêtes SQL de contrôle | Ajout du libellé « vidage manuel » dans les deux corbeilles et des index `deleted_at` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -271,7 +271,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 | ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+| 15-12-26 | ~40 min | Brainstorming des 6 étapes, rédaction de `todo3-P2.md`, puis étape 1 : libellés des corbeilles, index `deleted_at`, tests de suppression/restauration et de droits | Étapes 2 à 6 de la partie 2 | Aucun |
 
 ---
 
