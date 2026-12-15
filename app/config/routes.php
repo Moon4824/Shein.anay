@@ -1,5 +1,6 @@
 <?php
 
+use app\api\Reponse;
 use app\controllers\AdminController;
 use app\controllers\AuditLogController;
 use app\controllers\AuthController;
@@ -37,6 +38,10 @@ $admin    = array_merge($user, [ AdminMiddleware::class ]);
 
 // Page 404 personnalisee (adresse inexistante).
 $app->map('notFound', function () {
+    if (str_starts_with(Flight::request()->url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+        return;
+    }
     Flight::halt(404, Flight::view()->fetch('errors/404', [
         'title'  => 'Page introuvable',
         'crumbs' => [

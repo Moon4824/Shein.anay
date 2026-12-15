@@ -2,8 +2,8 @@
 
 namespace app\api\v1;
 
+use app\api\Reponse;
 use app\models\OrderModel;
-use Flight;
 
 class OrderControllerV1
 {
@@ -11,12 +11,16 @@ class OrderControllerV1
     {
         // Toutes les commandes (non supprimées) : $all = true.
         $liste = OrderModel::allFor(0, true);
-        Flight::json($liste);
+        Reponse::ok($liste);
     }
 
     public static function lire(int $id): void
     {
-        // TODO : trouver la commande, répondre 200 avec l'objet
-        //        ou 404 si elle n'existe pas (voir partie 3)
+        $commande = OrderModel::withClient($id);
+        if ($commande === null) {
+            Reponse::erreur('Commande introuvable', 404);
+            return;
+        }
+        Reponse::ok($commande);
     }
 }

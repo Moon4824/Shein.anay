@@ -1,3 +1,5 @@
+
+
 # Suivi — TP Webservices REST avec versions
 
 **Binôme** : ETU00367 & ETU003970
@@ -13,10 +15,10 @@
 
 | Partie | Intitulé                        | Statut   | Temps passé (min) | Commit (hash court) |
 | ------ | -------------------------------- | -------- | ------------------ | ------------------- |
-| 0      | Préparation                     | Termine  | 5 min              | 28113f6            |
-| 1      | Isoler le modèle                | Fait     | 10 min              | 803f64f             |
-| 2      | Première route API v1           | Fait     |                    |                     |
-| 3      | Codes HTTP et erreurs JSON       | À faire |                    |                     |
+| 0      | Préparation                     | Fait     | 5 min              | 28113f6             |
+| 1      | Isoler le modèle                | Fait     | 10 min             | 803f64f             |
+| 2      | Première route API v1           | Fait     | 15 min             | df2739b             |
+| 3      | Codes HTTP et erreurs JSON       | Fait     | 15 min             |                     |
 | 4      | POST, PUT, DELETE                | À faire |                    |                     |
 | 5      | Validation et format d'erreur v1 | À faire |                    |                     |
 | 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
@@ -55,8 +57,30 @@ Content-Type: application/json
 
 ### Partie 3 — 404 JSON
 
-```
-(commande + réponse)
+Commande :
+
+```bash
+curl -i http://localhost:8000/api/v1/orders/99999
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 17:27:35 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=c7aa26dab6; expires=Wed, 15 Dec 2027 23:27:35 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"Commande introuvable"}
+
+curl -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 17:28:02 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=8ac06e23d9; expires=Wed, 15 Dec 2027 23:28:02 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
