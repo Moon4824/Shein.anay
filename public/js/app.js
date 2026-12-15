@@ -49,7 +49,21 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    var lastFailedForm = null;
+
+    function retryForm(form) {
+        if (!form || form.dataset.submitting === '1') {
+            return;
+        }
+        if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+        } else {
+            form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }
+    }
+
     function showFormNetworkError(form, message) {
+        lastFailedForm = form;
         var box = form.querySelector('.form-network-error');
         if (!box) {
             box = document.createElement('div');
@@ -58,25 +72,26 @@ document.addEventListener('DOMContentLoaded', function () {
             form.insertBefore(box, form.firstChild);
         }
         box.innerHTML = '';
+
+        var row = document.createElement('div');
+        row.className = 'form-network-error-row';
+
         var p = document.createElement('p');
+        p.className = 'form-network-error-text';
         p.textContent = message;
-        box.appendChild(p);
+        row.appendChild(p);
 
         var retry = document.createElement('button');
         retry.type = 'button';
-        retry.className = 'btn btn-primary';
-        retry.textContent = 'Réessayer';
+        retry.className = 'btn btn-primary btn-icon retry-btn';
+        retry.setAttribute('aria-label', 'Réessayer');
+        retry.title = 'Réessayer';
+        retry.innerHTML = '<svg viewBox="0 0 24 24" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
         retry.addEventListener('click', function () {
-            if (form.dataset.submitting === '1') {
-                return;
-            }
-            if (typeof form.requestSubmit === 'function') {
-                form.requestSubmit();
-            } else {
-                form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-            }
+            retryForm(form);
         });
-        box.appendChild(retry);
+        row.appendChild(retry);
+        box.appendChild(row);
 
         var status = document.createElement('span');
         status.className = 'muted';
@@ -89,7 +104,80 @@ document.addEventListener('DOMContentLoaded', function () {
         if (box) {
             box.remove();
         }
+        if (lastFailedForm === form) {
+            lastFailedForm = null;
+        }
     }
+
+    // Pull-to-refresh (mobile) : tirer vers le bas pour réessayer.
+    var ptr = document.createElement('div');
+    ptr.className = 'pull-to-refresh';
+    ptr.setAttribute('aria-hidden', 'true');
+    ptr.innerHTML = '<span class="pull-to-refresh-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="1.2em" height="1.2em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span><span class="pull-to-refresh-text">Tirer pour réessayer</span>';
+    document.body.appendChild(ptr);
+    var ptrText = ptr.querySelector('.pull-to-refresh-text');
+    var ptrStartY = 0;
+    var ptrPulling = false;
+    var ptrDistance = 0;
+    var ptrThreshold = 70;
+
+    function ptrReset() {
+        ptrDistance = 0;
+        ptr.classList.remove('is-visible', 'is-ready');
+        ptr.style.transform = '';
+        if (ptrText) {
+            ptrText.textContent = 'Tirer pour réessayer';
+        }
+    }
+
+    window.addEventListener('touchstart', function (e) {
+        if (window.scrollY > 0 || !e.touches || e.touches.length !== 1) {
+            ptrPulling = false;
+            return;
+        }
+        ptrStartY = e.touches[0].clientY;
+        ptrPulling = true;
+        ptrDistance = 0;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', function (e) {
+        if (!ptrPulling || !e.touches || e.touches.length !== 1) {
+            return;
+        }
+        var dy = e.touches[0].clientY - ptrStartY;
+        if (dy <= 0 || window.scrollY > 0) {
+            ptrReset();
+            return;
+        }
+        ptrDistance = Math.min(dy * 0.45, 100);
+        ptr.classList.add('is-visible');
+        ptr.style.transform = 'translateY(' + ptrDistance + 'px)';
+        var ready = ptrDistance >= ptrThreshold;
+        ptr.classList.toggle('is-ready', ready);
+        if (ptrText) {
+            ptrText.textContent = ready ? 'Relâcher pour réessayer' : 'Tirer pour réessayer';
+        }
+    }, { passive: true });
+
+    window.addEventListener('touchend', function () {
+        if (!ptrPulling) {
+            return;
+        }
+        var shouldRetry = ptrDistance >= ptrThreshold;
+        ptrPulling = false;
+        ptrReset();
+        if (!shouldRetry) {
+            return;
+        }
+        if (lastFailedForm) {
+            retryForm(lastFailedForm);
+        } else if (!navigator.onLine) {
+            window.location.reload();
+        } else {
+            // Pas d'échec en attente : rechargement léger.
+            window.location.reload();
+        }
+    }, { passive: true });
 
     document.addEventListener('submit', function (event) {
         var form = event.target.closest('form[method="post"]');
