@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (nom, prenom) | Iantra16 |
-| ETU 1 (numéro étudiant du membre 1) | ETU003970 |
-| Membre 2 (nom, prenom) | Moon4824 |
-| ETU 2 (numéro étudiant du membre 2) | ETU003967 |
-| Contexte choisi (gargote, papeterie, autre) | Vente en ligne |
-| Nom du projet | Shein.anay |
-| Adresse du dépôt Git | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git) |
+| Champ                                       | Valeur                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| Membre 1 (nom, prenom)                      | Iantra16                                                                        |
+| ETU 1 (numéro étudiant du membre 1)       | ETU003970                                                                       |
+| Membre 2 (nom, prenom)                      | Moon4824                                                                        |
+| ETU 2 (numéro étudiant du membre 2)       | ETU003967                                                                       |
+| Contexte choisi (gargote, papeterie, autre) | Vente en ligne                                                                  |
+| Nom du projet                               | Shein.anay                                                                      |
+| Adresse du dépôt Git                      | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -34,26 +34,26 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Corbeille et restauration | Terminé | 11-12-26 |
-| 2 | Alertes du tableau de bord | Terminé | 15-12-26 |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | Terminé | 15-12-26 |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| # | Étape                                    | Statut   | Date de fin |
+| - | ----------------------------------------- | -------- | ----------- |
+| 1 | Corbeille et restauration                 | Terminé | 11-12-26    |
+| 2 | Alertes du tableau de bord                | Terminé | 15-12-26    |
+| 3 | Préférences de l'utilisateur            | À faire | …          |
+| 4 | Gestion de la perte de connexion          | Terminé | 15-12-26    |
+| 5 | Contrôle qualité final                  | À faire | …          |
+| 6 | Jalon final du niveau 3 et démonstration | À faire | …          |
 
 ---
 
 ## Étape 1 : Corbeille et restauration
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [X] | 11-12-26 | Les deux |
-| Restauration d'un élément | [X] | 11-12-26 | Les deux |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [X] | 11-12-26 | Les deux |
-| Restauration et suppression définitive écrites dans le journal | [X] | 15-12-26 | Les deux |
-| Règle appliquée aux données liées lors d'une restauration | [X] | 11-12-26 | Les deux |
+| Fonction                                                                    | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli)          | [X]  | 11-12-26 | Les deux                                 |
+| Restauration d'un élément                                                 | [X]  | 11-12-26 | Les deux                                 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [X]  | 11-12-26 | Les deux                                 |
+| Restauration et suppression définitive écrites dans le journal            | [X]  | 15-12-26 | Les deux                                 |
+| Règle appliquée aux données liées lors d'une restauration               | [X]  | 11-12-26 | Les deux                                 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -69,13 +69,13 @@ Pas pour le moment. Un délai automatique peut supprimer définitivement des don
 
 ## Étape 2 : Alertes du tableau de bord
 
-| Fonction                                                             | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| -------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Alerte de stock bas, avec un seuil défini                           | [X]  | 15-12-26 |ETU 1|
-| Alerte de commandes en retard                                        | [X]  | 15-12-26 |ETU 1|
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [X]  | 15-12-26 |ETU 1|
-| Lien de chaque alerte vers la liste filtrée correspondante          | [X]  | 15-12-26 |ETU 1|
-| Calcul des alertes réalisé côté base de données                 | [X]  | 15-12-26 |ETU 1|
+| Fonction                                                             | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| -------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Alerte de stock bas, avec un seuil défini                           | [X]  | 15-12-26 | ETU 1                                    |
+| Alerte de commandes en retard                                        | [X]  | 15-12-26 | ETU 1                                    |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [X]  | 15-12-26 | ETU 1                                    |
+| Lien de chaque alerte vers la liste filtrée correspondante          | [X]  | 15-12-26 | ETU 1                                    |
+| Calcul des alertes réalisé côté base de données                 | [X]  | 15-12-26 | ETU 1                                    |
 
 **Définitions retenues :**
 
@@ -168,22 +168,13 @@ visible dans la navigation. (Décision du 15-12-26.)
 
 ## Étape 4 : Gestion de la perte de connexion
 
-| Fonction                                                   | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ---------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Message clair lorsqu'une requête échoue faute de réseau | [X]  | 15-12-26 | ETU 1 |
-| Saisie du formulaire conservée après l'échec            | [X]  | 15-12-26 | ETU 1 |
-| Bouton pour réessayer                                     | [X]  | 15-12-26 | ETU 1 |
-| Détection de l'état en ligne ou hors ligne               | [X]  | 15-12-26 | ETU 1 |
-| Aucun doublon créé lorsque l'utilisateur réessaie       | [X]  | 15-12-26 | ETU 1 |
-
-**Choix retenus (décisions du 15-12-26) :** le comportement s'applique à **tous
-les formulaires POST** via un traitement global dans `app.js` et un message dans
-le layout. La perte de connexion est détectée par `navigator.onLine` (événements
-`online`/`offline`) **et** par l'échec réel de la requête. Le message affiché est :
-« Connexion perdue. Vos saisies sont conservées. Réessayez ; si la demande a déjà
-été enregistrée, un message vous l'indiquera. » Le bouton « Réessayer » renvoie
-**le même formulaire avec le même `_form_token`** ; si le serveur répond « déjà
-effectuée », on affiche un message clair avec un lien vers la liste concernée.
+| Fonction                                                   | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Message clair lorsqu'une requête échoue faute de réseau | [X]  | 15-12-26 | ETU 1                                    |
+| Saisie du formulaire conservée après l'échec            | [X]  | 15-12-26 | ETU 1                                    |
+| Bouton pour réessayer                                     | [X]  | 15-12-26 | ETU 1                                    |
+| Détection de l'état en ligne ou hors ligne               | [X]  | 15-12-26 | ETU 1                                    |
+| Aucun doublon créé lorsque l'utilisateur réessaie       | [X]  | 15-12-26 | ETU 1                                    |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
@@ -254,9 +245,9 @@ navigation privée, et adresse du dernier commit remplie en toute fin (elle chan
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-| ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| 1 | OpenCode (assistant IA) | Cadrer les décisions corbeille/restauration, vérifier le code existant et proposer les libellés | Tests HTTP réels (403, suppression, restauration, suppression définitive) et requêtes SQL de contrôle | Ajout du libellé « vidage manuel » dans les deux corbeilles et des index `deleted_at` |
+| Étape | Outil utilisé          | Demande faite (résumée)                                                                          | Vérification effectuée                                                                                  | Modifications apportées au résultat                                                      |
+| ------ | ----------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 1      | OpenCode (assistant IA) | Cadrer les décisions corbeille/restauration, vérifier le code existant et proposer les libellés | Tests HTTP réels (403, suppression, restauration, suppression définitive) et requêtes SQL de contrôle | Ajout du libellé « vidage manuel » dans les deux corbeilles et des index `deleted_at` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -272,9 +263,9 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 Une ligne par séance de travail.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-| ---- | ------ | --------- | -------------- | -------- |
-| 15-12-26 | ~40 min | Brainstorming des 6 étapes, rédaction de `todo3-P2.md`, puis étape 1 : libellés des corbeilles, index `deleted_at`, tests de suppression/restauration et de droits | Étapes 2 à 6 de la partie 2 | Aucun |
+| Date     | Durée  | Réalisé                                                                                                                                                                  | Reste à faire                | Blocages |
+| -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------- |
+| 15-12-26 | ~40 min | Brainstorming des 6 étapes, rédaction de `todo3-P2.md`, puis étape 1 : libellés des corbeilles, index `deleted_at`, tests de suppression/restauration et de droits | Étapes 2 à 6 de la partie 2 | Aucun    |
 
 ---
 
