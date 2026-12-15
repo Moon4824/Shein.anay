@@ -22,7 +22,7 @@
 | 6      | Pourquoi versionner (exercice)   | Fait     | 30 min             | 9378c8e             |
 | 7      | Version 2                        | Fait     | 45 min             | a165281             |
 | 8      | Dépréciation de la v1          | Fait     | 20 min             | f71dd09             |
-| 9      | Documentation                    | Fait     | 20 min             | 266a14d             |
+| 9      | Documentation                    | Fait     | 20 min             |                     |
 | 10     | Facultatif                       | À faire |                    |                     |
 
 ---
@@ -298,8 +298,8 @@ La première version de `OrderPresenterV1::presenter()` était typée `array $or
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 | ------ | ---------------------------------- | --------------------------------------- |
-|        |                                    |                                         |
-|        |                                    |                                         |
+| ETU00367 | Parties 0, 1, 2, 4, 7 (préparation, modèle partagé, routes v1, CRUD, v2) | Parties 3, 5, 6, 8, 9 (relecture, tests curl, vérifications) |
+| ETU003970 | Parties 3, 5, 6, 8, 9 (erreurs JSON, validation, versioning, dépréciation, doc) | Parties 0, 1, 2, 4, 7 (relecture, tests curl, vérifications) |
 
 ---
 
@@ -307,25 +307,12 @@ La première version de `OrderPresenterV1::presenter()` était typée `array $or
 
 **Trois notions retenues :**
 
-1. …
-2. …
-3. …
+1. Une API REST expose les mêmes ressources que l'application web, mais en JSON, avec des routes, des verbes HTTP et des codes de statut cohérents (200/201/204/400/404).
+2. Le modèle (accès base + règles métier) doit être partagé entre le web et l'API : une seule implémentation, plusieurs couches de présentation (HTML/JSON), ce qui évite la duplication.
+3. Versionner une API (v1/v2) permet de faire évoluer le contrat sans casser les clients existants ; les changements cassants imposent une nouvelle version et une politique de dépréciation claire (Sunset/headers/doc).
 
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
-…
-
-### Partie 9 — Documentation de l'API
-
-La documentation complète a été créée dans `app/docs/API.md`.
-
-Elle contient :
-
-- les routes v1 et v2 avec les verbes HTTP ;
-- des exemples `curl` pour chaque famille de route ;
-- les codes de statut `200`, `201`, `204`, `400` et `404` ;
-- le tableau des différences entre v1 et v2 ;
-- les dates de dépréciation et de retrait de la v1 ;
-- les cinq étapes de migration d'un client v1 vers v2.
+Ajouter une authentification (token/API key) sur les routes `/api/*` et une validation plus stricte des payloads (schéma, types) avec des erreurs détaillées par champ, tout en conservant la compatibilité de la v1.
 
 ---
