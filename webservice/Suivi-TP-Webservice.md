@@ -29,7 +29,7 @@ Content-Type: application/json
 | 2      | Première route API v1           | Fait     | 15 min             | df2739b             |
 | 3      | Codes HTTP et erreurs JSON       | Fait     | 15 min             | f0fd3e1             |
 | 4      | POST, PUT, DELETE                | Fait     | 15 min             | febcbec             |
-| 5      | Validation et format d'erreur v1 | À faire |                    |                     |
+| 5      | Validation et format d'erreur v1 | Fait     |                    | f0e7e65             |
 | 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
 | 7      | Version 2                        | À faire |                    |                     |
 | 8      | Dépréciation de la v1          | À faire |                    |                     |
@@ -168,7 +168,17 @@ Content-Type: application/json
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+curl -i -X POST http://localhost:8000/api/v1/orders   -H "Content-Type: application/json" -d '{"client":"","montant":-5}'
+
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 19:24:06 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=66fa033a2d; expires=Thu, 16 Dec 2027 01:24:06 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"client_id : client existant obligatoire ; lines : au moins une ligne obligatoire"}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
