@@ -923,3 +923,12 @@ form.qty-control {
 .alert-actions { margin: 10px 0 0; display: flex; gap: 8px; flex-wrap: wrap; }
 .status-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-left: 6px; }
 .status-danger { background: #fde8e8; color: #b42318; border: 1px solid #f5c2c2; }
+
+/* Perte de connexion (N3 P2 étape 4) */
+.network-status { margin: 10px auto; max-width: 1200px; padding: 10px 14px; border-radius: 8px; border: 1px solid #d97706; background: #fff8e6; color: #7a3e00; }
+.network-status.is-offline { display: block; }
+.network-status.is-online { display: block; border-color: #2f7d4f; background: #eef8f1; color: #1f5a37; }
+.network-status[hidden] { display: none !important; }
+.form-network-error { margin: 10px 0; padding: 10px 12px; border: 1px solid #d97706; border-left: 5px solid #d97706; border-radius: 8px; background: #fff8e6; color: #5a3300; }
+.form-network-error p { margin: 0 0 8px; }
+.form-network-error .btn { margin-right: 8px; }
