@@ -28,7 +28,7 @@ Content-Type: application/json
 | 1      | Isoler le modèle                | Fait     | 10 min             | 803f64f             |
 | 2      | Première route API v1           | Fait     | 15 min             | df2739b             |
 | 3      | Codes HTTP et erreurs JSON       | Fait     | 15 min             | f0fd3e1             |
-| 4      | POST, PUT, DELETE                | Fait     | 15 min             |                     |
+| 4      | POST, PUT, DELETE                | Fait     | 15 min             | febcbec             |
 | 5      | Validation et format d'erreur v1 | À faire |                    |                     |
 | 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
 | 7      | Version 2                        | À faire |                    |                     |

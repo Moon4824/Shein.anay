@@ -77,7 +77,7 @@ CREATE TABLE commandes (
 
 ---
 
-## Partie 0 — Préparation 
+## Partie 0 — Préparation
 
 1. Créez une branche : `git checkout -b etape-1-webservice`.
 2. Posez un tag sur l'état actuel : `git tag v0`.
@@ -91,7 +91,7 @@ CREATE TABLE commandes (
 
 ---
 
-## Partie 1 — Isoler le modèle 
+## Partie 1 — Isoler le modèle
 
 Si du SQL est écrit directement dans vos routes, il faut l'extraire. Sinon, passez à la partie 2.
 
@@ -148,7 +148,7 @@ Modifiez ensuite vos routes web pour qu'elles appellent ce modèle.
 
 ---
 
-## Partie 2 — Première route API v1 : lecture 
+## Partie 2 — Première route API v1 : lecture
 
 ### Travail à faire
 
@@ -200,19 +200,19 @@ Contrôlez : statut `200`, en-tête `Content-Type: application/json`, corps JSON
 
 ---
 
-## Partie 3 — Codes HTTP et ressource introuvable 
+## Partie 3 — Codes HTTP et ressource introuvable
 
 Un webservice communique d'abord par ses **codes de statut**.
 
-| Situation | Code |
-|-----------|------|
-| Lecture réussie | 200 |
-| Création réussie | 201 |
-| Suppression réussie (sans corps) | 204 |
-| Données envoyées invalides | 400 |
-| Ressource inexistante | 404 |
-| Verbe non autorisé sur la route | 405 |
-| Erreur interne | 500 |
+| Situation                         | Code |
+| --------------------------------- | ---- |
+| Lecture réussie                  | 200  |
+| Création réussie                | 201  |
+| Suppression réussie (sans corps) | 204  |
+| Données envoyées invalides      | 400  |
+| Ressource inexistante             | 404  |
+| Verbe non autorisé sur la route  | 405  |
+| Erreur interne                    | 500  |
 
 ### Travail à faire
 
@@ -258,17 +258,17 @@ curl -i http://localhost:8000/api/v1/inconnu             # 404 + JSON
 
 ---
 
-## Partie 4 — Écriture : POST, PUT, DELETE 
+## Partie 4 — Écriture : POST, PUT, DELETE
 
 ### Travail à faire
 
 Ajoutez dans le groupe `/api/v1` :
 
-| Verbe | Route | Action | Succès | Échecs |
-|-------|-------|--------|--------|--------|
-| POST | `/commandes` | créer | 201 + en-tête `Location` | 400 |
-| PUT | `/commandes/@id` | modifier | 200 | 400, 404 |
-| DELETE | `/commandes/@id` | supprimer | 204 | 404 |
+| Verbe  | Route              | Action    | Succès                     | Échecs  |
+| ------ | ------------------ | --------- | --------------------------- | -------- |
+| POST   | `/commandes`     | créer    | 201 + en-tête `Location` | 400      |
+| PUT    | `/commandes/@id` | modifier  | 200                         | 400, 404 |
+| DELETE | `/commandes/@id` | supprimer | 204                         | 404      |
 
 Lecture du corps JSON dans le contrôleur :
 
@@ -315,7 +315,7 @@ Après chaque appel, rechargez la page web `/commandes` : les changements doiven
 
 ---
 
-## Partie 5 — Validation et format d'erreur v1 
+## Partie 5 — Validation et format d'erreur v1
 
 ### Travail à faire
 
@@ -378,28 +378,28 @@ Pour chacun, indiquez « compatible » ou « cassant » dans le fichier de suivi
 
 ### Stratégies de versionnement
 
-| Stratégie | Exemple | Avantage | Inconvénient |
-|-----------|---------|----------|--------------|
-| Dans l'URL | `/api/v2/commandes` | Visible, testable dans le navigateur | L'adresse d'une ressource change |
-| En-tête | `Accept: application/vnd.monapp.v2+json` | Adresses stables | Moins visible, plus difficile à tester |
-| Paramètre | `/commandes?version=2` | Simple à mettre en place | Mélange version et filtres |
+| Stratégie | Exemple                                    | Avantage                             | Inconvénient                           |
+| ---------- | ------------------------------------------ | ------------------------------------ | --------------------------------------- |
+| Dans l'URL | `/api/v2/commandes`                      | Visible, testable dans le navigateur | L'adresse d'une ressource change        |
+| En-tête   | `Accept: application/vnd.monapp.v2+json` | Adresses stables                     | Moins visible, plus difficile à tester |
+| Paramètre | `/commandes?version=2`                   | Simple à mettre en place            | Mélange version et filtres             |
 
 **Choix pour ce TP : la version dans l'URL.**
 
 ---
 
-## Partie 7 — Créer la version 2 
+## Partie 7 — Créer la version 2
 
 ### Cahier des changements de la v2 (imposé)
 
-| # | Changement | v1 | v2 |
-|---|------------|----|----|
-| 1 | Enveloppe de la réponse | `[ {...}, {...} ]` | `{ "data": [...], "meta": {...} }` |
-| 2 | Nom du champ date | `date_cmd` | `date_commande` |
-| 3 | Forme du montant | `15000` | `{ "valeur": 15000, "devise": "MGA" }` |
-| 4 | Pagination | aucune | `?page=1&limite=10` + `meta` |
-| 5 | Filtre | aucun | `?statut=payee` |
-| 6 | Format d'erreur | `{ "erreur": "..." }` | `{ "erreur": { "code": "VALIDATION", "message": "...", "champs": {...} } }` |
+| # | Changement               | v1                      | v2                                                                            |
+| - | ------------------------ | ----------------------- | ----------------------------------------------------------------------------- |
+| 1 | Enveloppe de la réponse | `[ {...}, {...} ]`    | `{ "data": [...], "meta": {...} }`                                          |
+| 2 | Nom du champ date        | `date_cmd`            | `date_commande`                                                             |
+| 3 | Forme du montant         | `15000`               | `{ "valeur": 15000, "devise": "MGA" }`                                      |
+| 4 | Pagination               | aucune                  | `?page=1&limite=10` + `meta`                                              |
+| 5 | Filtre                   | aucun                   | `?statut=payee`                                                             |
+| 6 | Format d'erreur          | `{ "erreur": "..." }` | `{ "erreur": { "code": "VALIDATION", "message": "...", "champs": {...} } }` |
 
 Exemple de réponse v2 pour la liste :
 
@@ -502,15 +502,15 @@ curl -s  http://localhost:8000/api/v1/commandes      # inchangé
 
 ---
 
-## Partie 8 — Annoncer le retrait de la v1 
+## Partie 8 — Annoncer le retrait de la v1
 
 Supprimer la v1 du jour au lendemain casserait les clients. La pratique courante consiste à **annoncer** le retrait par des en-têtes HTTP.
 
-| En-tête | Rôle | Exemple |
-|---------|------|---------|
-| `Deprecation` | La version est dépréciée | `Deprecation: true` |
-| `Sunset` | Date de retrait prévue | `Sunset: Wed, 30 Jun 2027 23:59:59 GMT` |
-| `Link` | Adresse de la version de remplacement | `</api/v2/commandes>; rel="successor-version"` |
+| En-tête        | Rôle                                 | Exemple                                          |
+| --------------- | ------------------------------------- | ------------------------------------------------ |
+| `Deprecation` | La version est dépréciée           | `Deprecation: true`                            |
+| `Sunset`      | Date de retrait prévue               | `Sunset: Wed, 30 Jun 2027 23:59:59 GMT`        |
+| `Link`        | Adresse de la version de remplacement | `</api/v2/commandes>; rel="successor-version"` |
 
 ### Travail à faire
 
@@ -552,7 +552,7 @@ Les en-têtes `Deprecation`, `Sunset` et `Link` doivent apparaître. Relancez en
 
 ---
 
-## Partie 9 — Documenter l'API 
+## Partie 9 — Documenter l'API
 
 Rédigez `docs/API.md` avec :
 
@@ -584,14 +584,14 @@ Rédigez `docs/API.md` avec :
 
 ### Critères de contrôle
 
-| Critère | Points de contrôle |
-|---------|--------------------|
-| Modèle partagé | Aucun SQL dans les routes ni dans les contrôleurs d'API |
-| Codes HTTP | 200, 201, 204, 400, 404 utilisés à bon escient |
-| Versions | v1 identique à son comportement d'origine, v2 conforme au cahier |
-| Dépréciation | En-têtes présents sur la v1 uniquement |
-| Documentation | Un tiers extérieur peut utiliser l'API avec `API.md` seul |
-| Historique Git | Un commit par partie, messages clairs |
+| Critère         | Points de contrôle                                               |
+| ---------------- | ----------------------------------------------------------------- |
+| Modèle partagé | Aucun SQL dans les routes ni dans les contrôleurs d'API          |
+| Codes HTTP       | 200, 201, 204, 400, 404 utilisés à bon escient                  |
+| Versions         | v1 identique à son comportement d'origine, v2 conforme au cahier |
+| Dépréciation   | En-têtes présents sur la v1 uniquement                          |
+| Documentation    | Un tiers extérieur peut utiliser l'API avec `API.md` seul      |
+| Historique Git   | Un commit par partie, messages clairs                             |
 
 ---
 
@@ -615,10 +615,10 @@ $decalage = ($page - 1) * $limite;
 
 ### Erreurs fréquentes
 
-| Symptôme | Cause probable |
-|----------|----------------|
-| Le corps reçu est vide | En-tête `Content-Type: application/json` absent dans la requête, ou lecture de `$_POST` au lieu du corps brut |
-| Réponse HTML au lieu de JSON sur une erreur | Gestionnaire `notFound` ou d'erreurs non adapté aux routes `/api` |
-| `PUT` renvoie 200 sur un identifiant inexistant | Existence non vérifiée avant la modification |
-| La v1 a changé après la v2 | Modification du format dans le modèle au lieu du présentateur |
-| Les en-têtes de dépréciation n'apparaissent pas | Middleware non passé en troisième argument du groupe |
+| Symptôme                                          | Cause probable                                                                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Le corps reçu est vide                            | En-tête `Content-Type: application/json` absent dans la requête, ou lecture de `$_POST` au lieu du corps brut |
+| Réponse HTML au lieu de JSON sur une erreur       | Gestionnaire `notFound` ou d'erreurs non adapté aux routes `/api`                                              |
+| `PUT` renvoie 200 sur un identifiant inexistant  | Existence non vérifiée avant la modification                                                                      |
+| La v1 a changé après la v2                       | Modification du format dans le modèle au lieu du présentateur                                                     |
+| Les en-têtes de dépréciation n'apparaissent pas | Middleware non passé en troisième argument du groupe                                                              |
