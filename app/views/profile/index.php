@@ -1,6 +1,6 @@
 <main>
     <div class="page-header">
-        <h1 class="page-title">Mon profil</h1>
+        <h1 class="page-title"><?= e(t('Mon profil')) ?></h1>
         <div class="page-actions">
             <a class="btn btn-ghost" href="/profile/password">Changer mon mot de passe</a>
         </div>

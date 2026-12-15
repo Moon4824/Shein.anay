@@ -1,6 +1,6 @@
 <main>
     <div class="page-header">
-        <h1 class="page-title">Mon panier</h1>
+        <h1 class="page-title"><?= e(t('Mon panier')) ?></h1>
         <?php if ($items !== []): ?>
             <div class="page-actions"><a class="btn btn-primary" href="/orders/create">Valider la commande</a></div>
         <?php endif; ?>

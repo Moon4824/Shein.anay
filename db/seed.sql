@@ -38,13 +38,13 @@ INSERT OR IGNORE INTO categorie (id, nom) VALUES
 
 -- Le produit 5 est supprimé logiquement (deleted_at) pour tester la corbeille.
 INSERT OR IGNORE INTO product
-    (id, nom, prix_unit, description, stock, categorie_id, deleted_at)
+    (id, nom, prix_unit, description, stock, seuil_alerte, categorie_id, deleted_at)
 VALUES
-    (1, 'Robe fluide', 29.90, 'Robe legere pour la saison estivale.', 12, 1, NULL),
-    (2, 'T-shirt coton', 14.50, 'T-shirt basique en coton.', 30, 2, NULL),
-    (3, 'Sac a main', 24.00, 'Sac a main compact pour tous les jours.', 8, 3, NULL),
-    (4, 'Chemise oversize', 32.00, 'Chemise ample a manches longues.', 5, 2, NULL),
-    (5, 'Jupe plisee', 27.50, 'Jupe plisee taille haute.', 7, 1, '2026-11-30 09:00:00');
+    (1, 'Robe fluide', 29.90, 'Robe legere pour la saison estivale.', 12, 5, 1, NULL),
+    (2, 'T-shirt coton', 14.50, 'T-shirt basique en coton.', 30, 5, 2, NULL),
+    (3, 'Sac a main', 24.00, 'Sac a main compact pour tous les jours.', 8, 5, 3, NULL),
+    (4, 'Chemise oversize', 32.00, 'Chemise ample a manches longues.', 5, 5, 2, NULL),
+    (5, 'Jupe plisee', 27.50, 'Jupe plisee taille haute.', 7, 5, 1, '2026-11-30 09:00:00');
 
 -- Images locales servies par le serveur web depuis public/assets/images/products/.
 INSERT OR IGNORE INTO image_produit (id, product_id, lien, rang) VALUES

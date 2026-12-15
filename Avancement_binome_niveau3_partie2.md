@@ -34,14 +34,14 @@
 
 ## Vue d'ensemble
 
-| # | Étape                                    | Statut   | Date de fin |
-| - | ----------------------------------------- | -------- | ----------- |
-| 1 | Corbeille et restauration                 | Terminé | 11-12-26    |
-| 2 | Alertes du tableau de bord                | Terminé | 15-12-26    |
-| 3 | Préférences de l'utilisateur            | À faire | …          |
-| 4 | Gestion de la perte de connexion          | Terminé | 15-12-26    |
-| 5 | Contrôle qualité final                  | À faire | …          |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | …          |
+| # | Étape | Statut | Date de fin |
+|---|---|---|---|
+| 1 | Corbeille et restauration | Terminé | 11-12-26 |
+| 2 | Alertes du tableau de bord | Terminé | 15-12-26 |
+| 3 | Préférences de l'utilisateur | Terminé | 15-12-26 |
+| 4 | Gestion de la perte de connexion | Terminé | 15-12-26 |
+| 5 | Contrôle qualité final | À faire | … |
+| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
 ---
 
@@ -125,13 +125,13 @@ ORDER BY t."date" ASC, t.id ASC;
 
 ## Étape 3 : Préférences de l'utilisateur
 
-| Fonction                                                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| --------------------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma            | [ ]  | …   | …                                       |
-| Choix de la langue (au moins deux langues pour les libellés principaux)                | [ ]  | …   | …                                       |
-| Activation et désactivation des notifications                                          | [ ]  | …   | …                                       |
-| Préférences enregistrées côté serveur                                              | [ ]  | …   | …                                       |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ]  | …   | …                                       |
+| Fonction                                                                                | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma            | [X]  | 15-12-26 | Les deux                                 |
+| Choix de la langue (au moins deux langues pour les libellés principaux)                | [X]  | 15-12-26 | Les deux                                 |
+| Activation et désactivation des notifications                                          | [X]  | 15-12-26 | Les deux                                 |
+| Préférences enregistrées côté serveur                                              | [X]  | 15-12-26 | Les deux                                 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [X]  | 15-12-26 | Les deux                                 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
@@ -245,9 +245,10 @@ navigation privée, et adresse du dernier commit remplie en toute fin (elle chan
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé          | Demande faite (résumée)                                                                          | Vérification effectuée                                                                                  | Modifications apportées au résultat                                                      |
-| ------ | ----------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 1      | OpenCode (assistant IA) | Cadrer les décisions corbeille/restauration, vérifier le code existant et proposer les libellés | Tests HTTP réels (403, suppression, restauration, suppression définitive) et requêtes SQL de contrôle | Ajout du libellé « vidage manuel » dans les deux corbeilles et des index `deleted_at` |
+| Étape | Outil utilisé          | Demande faite (résumée)                                                                          | Vérification effectuée                                                                                                                       | Modifications apportées au résultat                                                                                           |
+| ------ | ----------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | OpenCode (assistant IA) | Cadrer les décisions corbeille/restauration, vérifier le code existant et proposer les libellés | Tests HTTP réels (403, suppression, restauration, suppression définitive) et requêtes SQL de contrôle                                      | Ajout du libellé « vidage manuel » dans les deux corbeilles et des index `deleted_at`                                      |
+| 3      | OpenCode (assistant IA) | Cadrer les préférences, proposer la structure de table, la modale et l'icône de bascule         | Tests HTTP réels : modale au 1er login, langue conservée, « Ignorer » reposé au login suivant, bascule notifications et alertes masquées | Ajout de `user_preference`, `fr.php`/`en.php`, `t()`, `PreferencesController`, modale et icône dans les deux headers |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -263,9 +264,10 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 Une ligne par séance de travail.
 
-| Date     | Durée  | Réalisé                                                                                                                                                                  | Reste à faire                | Blocages |
-| -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------- |
-| 15-12-26 | ~40 min | Brainstorming des 6 étapes, rédaction de `todo3-P2.md`, puis étape 1 : libellés des corbeilles, index `deleted_at`, tests de suppression/restauration et de droits | Étapes 2 à 6 de la partie 2 | Aucun    |
+| Date     | Durée  | Réalisé                                                                                                                                                                                                          | Reste à faire                | Blocages |
+| -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | -------- |
+| 15-12-26 | ~40 min | Brainstorming des 6 étapes, rédaction de `todo3-P2.md`, puis étape 1 : libellés des corbeilles, index `deleted_at`, tests de suppression/restauration et de droits                                         | Étapes 2 à 6 de la partie 2 | Aucun    |
+| 15-12-26 | ~1 h    | Étape 3 : table `user_preference`, fichiers de langue, helper `t()`, contrôleur et routes `/preferences`, modale après connexion, icône de bascule, masquage des alertes ; tests lingua et notifications | Étapes 4 à 6 de la partie 2 | Aucun    |
 
 ---
 

@@ -1,6 +1,6 @@
 <main>
     <div class="page-header">
-        <h1 class="page-title">Clients</h1>
+        <h1 class="page-title"><?= e(t('Clients')) ?></h1>
         <div class="page-actions">
             <a class="btn btn-primary" href="/clients/create">+ Nouveau client</a>
         </div>

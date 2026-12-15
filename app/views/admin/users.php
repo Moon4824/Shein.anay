@@ -1,7 +1,7 @@
 <main>
     <div class="page-header">
         <div>
-            <h1 class="page-title"><?= e($title ?? 'Comptes et rôles') ?></h1>
+            <h1 class="page-title"><?= e(t($title ?? 'Comptes et rôles')) ?></h1>
             <p class="muted">Gérez les comptes, les rôles et l’accès à l’application.</p>
         </div>
     </div>

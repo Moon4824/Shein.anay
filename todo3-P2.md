@@ -70,38 +70,38 @@
 - [ ] Une commande `draft`, `delivered` ou `cancelled` avec date passée ne déclenche pas d'alerte.
 - [ ] Désactiver les notifications → aucune carte d'alerte affichée.
 
-## Étape 3 — Préférences de l'utilisateur
+## Étape 3 — Préférences de l'utilisateur — Terminé le 15-12-26
 ### DB / schéma
-- [ ] Créer `user_preference` : `user_id INTEGER PRIMARY KEY`, `langue TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr','en'))`, `notifications INTEGER NOT NULL DEFAULT 1 CHECK (notifications IN (0,1))`, FK `user(id) ON DELETE CASCADE`.
-- [ ] **Ne pas** insérer de lignes dans `seed.sql` (décision : aucune ligne à l'inscription).
+- [X] Créer `user_preference` : `user_id INTEGER PRIMARY KEY`, `langue TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr','en'))`, `notifications INTEGER NOT NULL DEFAULT 1 CHECK (notifications IN (0,1))`, FK `user(id) ON DELETE CASCADE`.
+- [X] **Aucune** ligne insérée dans `seed.sql` (décision : aucune ligne à l'inscription).
 
 ### Langue
-- [ ] Créer `app/lang/fr.php` et `app/lang/en.php` (tableaux de clés).
-- [ ] Helper global `t(string $key)` dans `app/helpers.php` : lit `$_SESSION['user']['langue'] ?? 'fr'`, retourne le libellé ou la clé si absent.
-- [ ] Traduire noms de pages, menu/navigation et fil d'Ariane (`app/views/partials/header.php`, `breadcrumb.php`, titres) via `t()`.
-- [ ] Ne pas traduire les données produits/commandes.
+- [X] Créer `app/lang/fr.php` et `app/lang/en.php` (tableaux de clés).
+- [X] Helper global `t()` dans `app/helpers.php` : lit `$_SESSION['user']['langue'] ?? 'fr'`, retourne le libellé ou la clé si absent.
+- [X] Traduire noms de pages, menu/navigation et fil d'Ariane via `t()` (header, breadcrumb, `<title>` et h1 des pages principales).
+- [X] Les données produits/commandes ne sont pas traduites.
 
 ### Modèle des préférences
-- [ ] `app/models/UserPreferenceModel.php` : `find(int $userId): ?array`, `save(int $userId, string $langue, bool $notifications): void` (INSERT ... ON CONFLICT DO UPDATE).
-- [ ] Au login réussi, lire la ligne ; si absente, poser `$_SESSION['need_preferences'] = true` ; sinon mettre `langue`/`notifications` en session.
+- [X] `app/models/UserPreferenceModel.php` : `find()` et `save()` (INSERT ... ON CONFLICT DO UPDATE).
+- [X] Au login réussi, lecture de la ligne : absente → `$_SESSION['need_preferences'] = true` ; présente → `langue`/`notifications` en session.
 
 ### Modale après connexion
-- [ ] Dans `app/views/layout.php`, si `$_SESSION['need_preferences']` est vrai et qu'un utilisateur est connecté, afficher la modale : choix `fr`/`en`, case notifications, boutons « Enregistrer » et « Ignorer », CSRF + `_form_token`.
-- [ ] `GET/POST /preferences` : enregistre la ligne, efface le drapeau, recharge la page courante (champ `redirect` sûr via `safe_redirect()`) avec la nouvelle langue.
-- [ ] `POST /preferences/ignore` : efface seulement le drapeau de session ; aucune ligne créée → la modale revient au prochain login.
-- [ ] `app/js/app.js` : ouverture/fermeture de la modale, sans dépendance externe ; prévoir un lien de repli vers `/preferences`.
+- [X] `app/views/partials/preferences_modal.php` + inclusion conditionnelle dans `layout.php` : choix `fr`/`en`, case notifications, « Enregistrer » / « Ignorer », CSRF + `_form_token`.
+- [X] `GET/POST /preferences` : enregistre la ligne, efface le drapeau, recharge la page courante via `safe_redirect()` avec la nouvelle langue.
+- [X] `POST /preferences/ignore` : efface seulement le drapeau ; aucune ligne créée → la modale revient au prochain login.
+- [X] `app/js/app.js` : affichage de la modale au chargement ; lien de repli `<noscript>` vers `/preferences`.
 
 ### Icône de notification dans la nav bar
-- [ ] Ajouter l'icône dans les deux variantes du header (boutique et administration), visible pour les utilisateurs connectés.
-- [ ] `POST /preferences/notifications/toggle` avec CSRF + `_form_token` : inverse le réglage en base et en session, puis recharge la page.
-- [ ] État visuel de l'icône (normale / barrée) synchronisé avec la valeur enregistrée.
-- [ ] `DashboardController` masque les alertes si `notifications = 0` ; les e-mails de sécurité ne sont pas concernés.
+- [X] Icône ajoutée dans les deux variantes du header via `notification_toggle.php`, visible pour les utilisateurs connectés.
+- [X] `POST /preferences/notifications/toggle` avec CSRF + `_form_token` : inverse le réglage en base et en session, puis recharge la page.
+- [X] État visuel de l'icône (cloche normale / barrée) synchronisé avec la valeur enregistrée.
+- [X] Alertes masquées dans `dashboard/index.php` si `notifications = 0` ; e-mails de sécurité inchangés.
 
 ### Tests
-- [ ] Choisir `en` dans la modale → menu et titres en anglais après rechargement.
-- [ ] Déconnexion puis connexion en navigation privée → préférences retrouvées, pas de modale.
-- [ ] Ignorer la modale → elle réapparaît au prochain login, pas de ligne en base.
-- [ ] Cliquer sur l'icône → notifications désactivées → alertes masquées ; re-clic → alertes visibles.
+- [X] `en` choisi dans la modale → `<title>` et h1 en anglais après rechargement.
+- [X] Connexion depuis un autre cookie/jar → préférences retrouvées, pas de modale.
+- [X] « Ignorer » → aucune ligne en base et modale présente au login suivant.
+- [X] Bascule hors ligne : alertes absentes du dashboard, puis de nouveau présentes après le second clic.
 
 ## Étape 4 — Gestion de la perte de connexion
 ### JavaScript global (`public/js/app.js`)

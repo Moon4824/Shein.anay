@@ -384,3 +384,16 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+
+// Préférences : afficher la modale sur la première page après connexion.
+document.addEventListener('DOMContentLoaded', function () {
+    var modal = document.getElementById('preferences-modal');
+    if (!modal) {
+        return;
+    }
+    modal.hidden = false;
+    var first = modal.querySelector('select[name="langue"]');
+    if (first) {
+        first.focus();
+    }
+});
