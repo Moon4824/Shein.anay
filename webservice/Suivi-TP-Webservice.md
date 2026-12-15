@@ -1,7 +1,3 @@
-* [ ] 
-
-{"id":4}
-
 # Suivi — TP Webservices REST avec versions
 
 **Binôme** : ETU00367 & ETU003970
@@ -22,11 +18,11 @@
 | 2      | Première route API v1           | Fait     | 15 min             | df2739b             |
 | 3      | Codes HTTP et erreurs JSON       | Fait     | 15 min             | f0fd3e1             |
 | 4      | POST, PUT, DELETE                | Fait     | 15 min             | febcbec             |
-| 5      | Validation et format d'erreur v1 | Fait     |                    | f0e7e65             |
-| 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
-| 7      | Version 2                        | Fait     | 45 min             | (à compléter après commit) |
-| 8      | Dépréciation de la v1          | À faire |                    |                     |
-| 9      | Documentation                    | À faire |                    |                     |
+| 5      | Validation et format d'erreur v1 | Fait     | 30 min             | f0e7e65             |
+| 6      | Pourquoi versionner (exercice)   | Fait     | 30 min             | 9378c8e             |
+| 7      | Version 2                        | Fait     | 45 min             | a165281             |
+| 8      | Dépréciation de la v1          | Fait     | 20 min             | f71dd09             |
+| 9      | Documentation                    | Fait     | 20 min             | 266a14d             |
 | 10     | Facultatif                       | À faire |                    |                     |
 
 ---
@@ -199,21 +195,37 @@ Content-Type: application/json
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+curl -i http://localhost:8000/api/v1/orders | head -n 12000/api/v1/orders | head -n 12
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   645    0   645    0     0  96658      0 --:--:-- --:--:-- --:--:--  104k
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 21:12:12 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=04de47c799; expires=Thu, 16 Dec 2027 03:12:12 GMT; Max-Age=31557600; path=/; HttpOnly
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2/orders>; rel="successor-version"
+Content-Type: application/json
+
+[{"id":2,"0":2,"client_id":1,"1":1,"montant":83.5,"2":83.5,"date":"2026-12-05 15:45:00","3":"2026-12-05 15:45:00","nom":"Martin","4":"Martin","prenom":"Alice","5":"Alice","email":"utilisateur@example.com","6":"utilisateur@example.com","statut":"delivered","7":"delivered","statut_libelle":"Livr\u00e9e","8":"Livr\u00e9e"},{"id":1,"0":1,"client_id":1,"1":1,"montant":44.4,"2":44.4,"date":"2026-12-01 10:30:00","3":"2026-12-01 10:30:00","nom":"Martin","4":"Martin","prenom":"Alice","5":"Alice","email":"utilisateur@example.com","6":"utilisateur@example.com","statut":"validated","7":"validated","statut_libelle":"Valid\u00e9e","8":"Valid\u00e9e"}]
 ```
 
 ---
 
 ## 3. Exercice de la partie 6 : classement des changements
 
-| # | Changement                                          | Compatible ou cassant | Justification (1 phrase)                                     |
-| - | --------------------------------------------------- | --------------------- | ------------------------------------------------------------ |
-| 1 | Ajouter le champ `email`                          | compatible            | (car on n'ajoute juste un champ ) Le client existant ignore les champs supplémentaires et continue de lire les anciens champs.                             |
-| 2 | Renommer `date_cmd` en `date_commande`          | cassant               | (car on l'utilise deja )  Le client existant lit date_cmd, qui n'existe plus après renommage (champ absent).                                     |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | cassant               | (car on utilise formatNumber pour afficher montant)  Le client attend un nombre (montant) et ne peut plus l'utiliser directement si la valeur devient un objet.          |
-| 4 | Ajouter le paramètre facultatif `?statut=`       | compatible            | (car c'est facultatif )   	Le paramètre est facultatif : les appels existants sans ?statut= gardent le même comportement.                                     |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }`  | cassant               | (car le client attend des tableaux )   Le client attend un tableau en racine ; avec un objet { "data": [...] }, son parcours/lecture échoue.                        |
+| # | Changement                                          | Compatible ou cassant | Justification (1 phrase)                                                                                                                                          |
+| - | --------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 | Ajouter le champ `email`                          | compatible            | (car on n'ajoute juste un champ ) Le client existant ignore les champs supplémentaires et continue de lire les anciens champs.                                   |
+| 2 | Renommer `date_cmd` en `date_commande`          | cassant               | (car on l'utilise deja )  Le client existant lit date_cmd, qui n'existe plus après renommage (champ absent).                                                     |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | cassant               | (car on utilise formatNumber pour afficher montant)  Le client attend un nombre (montant) et ne peut plus l'utiliser directement si la valeur devient un objet.   |
+| 4 | Ajouter le paramètre facultatif `?statut=`       | compatible            | (car c'est facultatif )   	Le paramètre est facultatif : les appels existants sans ?statut= gardent le même comportement.                                       |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }`  | cassant               | (car le client attend des tableaux )   Le client attend un tableau en racine ; avec un objet { "data": [...] }, son parcours/lecture échoue.                     |
 | 6 | Renvoyer 404 au lieu d'une liste vide               | cassant               | (car le client peut comprendre que la liste vide signifie 200 )Le client traite 200 + liste vide comme un cas normal ; un 404 sera interprété comme une erreur. |
+
 ---
 
 ## 4. Questions de réflexion
@@ -247,12 +259,12 @@ Le **filtre facultatif `?statut=`** et la **pagination facultative** (`?page=&li
 
 | Appel testé               | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 | -------------------------- | ------------------------------------------------- | ---------------------------- |
-| Liste                      | oui                                               | —                            |
-| Un élément               | oui                                               | —                            |
-| Élément inexistant (404) | oui                                               | —                            |
-| Création                  | oui                                               | —                            |
-| Validation (400)           | oui                                               | —                            |
-| Suppression                | oui                                               | —                            |
+| Liste                      | oui                                               | —                           |
+| Un élément               | oui                                               | —                           |
+| Élément inexistant (404) | oui                                               | —                           |
+| Création                  | oui                                               | —                           |
+| Validation (400)           | oui                                               | —                           |
+| Suppression                | oui                                               | —                           |
 
 > `app/tests/v1.sh` couvre en réalité 12 appels (liste, un élément, 404, route inconnue, création, modification, modification inexistante, validation, corps JSON invalide, suppression, lecture après suppression, suppression inexistante). Les scripts `v1.sh check` et `v2.sh check` passent tous les deux après la création de la v2.
 
@@ -260,11 +272,11 @@ Le **filtre facultatif `?statut=`** et la **pagination facultative** (`?page=&li
 
 ## 6. Difficultés rencontrées
 
-| Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
-| ------ | ----------- | ----------------------------------------------- |
-| 7 | Le test `diff` de non-régression échouait à cause du champ `date` (horodatage différent à chaque création) et de sa clé numérique en double dans la réponse v1. | Neutraliser toutes les valeurs `AAAA-MM-JJ HH:MM:SS` avec `sed` avant de comparer, et restaurer `app/database.sqlite` à la fin du script pour que les `id` soient reproductibles. |
-| 7 | `TypeError` dans `OrderPresenterV1::presenter()` : `OrderModel::allFor()` renvoie des objets `flight\util\Collection`, alors que `withClient()` renvoie un tableau. | Accepter `array|Collection` dans les présentateurs v1 et v2, et convertir la `Collection` avec `getData()` dans `OrderPresenterV2`. |
-| 7 | Les essais `curl` manuels ont laissé une commande de test (`id=5`) en base. | Supprimer la commande et ses lignes/statuts, remettre les séquences SQLite à leur valeur d'origine, puis refaire la référence v1. |
+| Partie | Difficulté                                                                                                                                                                   | Solution trouvée (ou question restée ouverte)                                                                                                                                            |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7      | Le test `diff` de non-régression échouait à cause du champ `date` (horodatage différent à chaque création) et de sa clé numérique en double dans la réponse v1.  | Neutraliser toutes les valeurs `AAAA-MM-JJ HH:MM:SS` avec `sed` avant de comparer, et restaurer `app/database.sqlite` à la fin du script pour que les `id` soient reproductibles. |
+| 7      | `TypeError` dans `OrderPresenterV1::presenter()` : `OrderModel::allFor()` renvoie des objets `flight\util\Collection`, alors que `withClient()` renvoie un tableau. | Accepter `array                                                                                                                                                                            |
+| 7      | Les essais `curl` manuels ont laissé une commande de test (`id=5`) en base.                                                                                              | Supprimer la commande et ses lignes/statuts, remettre les séquences SQLite à leur valeur d'origine, puis refaire la référence v1.                                                      |
 
 ---
 
@@ -272,9 +284,9 @@ Le **filtre facultatif `?statut=`** et la **pagination facultative** (`?page=&li
 
 L'IA est autorisée. Notez chaque usage significatif.
 
-| Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
-| ------ | -------------- | ---------------------------- | ------------------------------------------------------- | ----------------------------------------- |
-| 7 | OpenCode (DeepSeek V4.1 Flash) | Détailler la Partie 7, générer les présentateurs v1/v2, le contrôleur v2, le format d'erreur v2, les routes et les scripts de test. | Adaptée : code repris, puis corrigé après les erreurs de type `Collection` et de comparaison d'horodatage. | `php -l`, `curl` sur `/api/v2/orders`, `bash app/tests/v1.sh check` et `bash app/tests/v2.sh check` (OK). |
+| Partie | Outil utilisé                 | Demande formulée (résumé)                                                                                                             | Réponse utilisée telle quelle, adaptée ou rejetée ?                                                         | Vérification faite (test, lecture, curl)                                                                           |
+| ------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 7      | OpenCode (DeepSeek V4.1 Flash) | Détailler la Partie 7, générer les présentateurs v1/v2, le contrôleur v2, le format d'erreur v2, les routes et les scripts de test. | Adaptée : code repris, puis corrigé après les erreurs de type `Collection` et de comparaison d'horodatage. | `php -l`, `curl` sur `/api/v2/orders`, `bash app/tests/v1.sh check` et `bash app/tests/v2.sh check` (OK). |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
@@ -302,3 +314,18 @@ La première version de `OrderPresenterV1::presenter()` était typée `array $or
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
 …
+
+### Partie 9 — Documentation de l'API
+
+La documentation complète a été créée dans `app/docs/API.md`.
+
+Elle contient :
+
+- les routes v1 et v2 avec les verbes HTTP ;
+- des exemples `curl` pour chaque famille de route ;
+- les codes de statut `200`, `201`, `204`, `400` et `404` ;
+- le tableau des différences entre v1 et v2 ;
+- les dates de dépréciation et de retrait de la v1 ;
+- les cinq étapes de migration d'un client v1 vers v2.
+
+---

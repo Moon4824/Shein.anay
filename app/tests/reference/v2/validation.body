@@ -1,0 +1,1 @@
+{"erreur":{"code":"VALIDATION","message":"Donn\u00e9es invalides","champs":{"client_id":"client existant obligatoire","lines":"au moins une ligne obligatoire"}}}

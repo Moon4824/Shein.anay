@@ -1,0 +1,1 @@
+{"data":{"id":1,"client_id":1,"nom":"Martin","prenom":"Alice","email":"utilisateur@example.com","montant":{"valeur":44.4,"devise":"MGA"},"statut":"validated","statut_libelle":"Valid\u00e9e","date_commande":"<TIMESTAMP>"}}
