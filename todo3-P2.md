@@ -18,23 +18,23 @@
 - [X] Contrôle qualité : pas de tests automatisés maintenant ; README = « aucune fonction prévue non terminée » (tests auto notés) ; pas de faiblesse bloquante, choix assumés documentés.
 - [X] Jalon : note de recherche dans `docs/note_de_recherche.md` (sources réellement utilisées) ; démo dans l'ordre des 8 cases du MD.
 
-## Étape 1 — Corbeille et restauration
+## Étape 1 — Corbeille et restauration — Terminé le 15-12-26
 ### État actuel à vérifier
-- [ ] `product.deleted_at` et `order.deleted_at` existent déjà ; corbeilles `/products/trash` et `/orders/trash` en place (à vérifier : liste des seuls éléments supprimés).
-- [ ] Restauration `POST /products/@id/restore` et `POST /orders/@id/restore` déjà présents — vérifier le contrôle de rôle (gestionnaire/admin) et le refus 403 pour un client.
-- [ ] Suppression définitive `POST /products/@id/delete-permanent` et `POST /orders/@id/delete-permanent` déjà réservée à l'admin — vérifier la cascade sur les tables liées.
+- [X] `product.deleted_at` et `order.deleted_at` existent déjà ; corbeilles `/products/trash` et `/orders/trash` en place (liste des seuls éléments supprimés).
+- [X] Restauration `POST /products/@id/restore` et `POST /orders/@id/restore` déjà présents — contrôle de rôle vérifié (gestionnaire/admin), refus 403 pour un client.
+- [X] Suppression définitive `POST /products/@id/delete-permanent` et `POST /orders/@id/delete-permanent` déjà réservée à l'admin — cascade vérifiée pour les tables liées.
 
 ### À adapter / compléter
-- [ ] Confirmer que la restauration ne fait que `UPDATE ... SET deleted_at = NULL` sur le parent ; ne pas ajouter de `deleted_at` sur les tables liées.
-- [ ] Confirmer que `restore` et `deletePermanent` écrivent dans `audit_log` (`product_restored`, `product_deleted`, `order_restored`, `order_deleted`) avec l'auteur.
-- [ ] Ajouter un libellé dans la corbeille rappelant que le vidage est manuel et que la suppression définitive est irréversible (décision « pas de vidage auto »).
-- [ ] (Optionnel) Index sur `deleted_at` pour leslistes corbeille si les volumes le justifient.
+- [X] Confirmé : la restauration ne fait que `UPDATE ... SET deleted_at = NULL` sur le parent ; aucun `deleted_at` ajouté sur les tables liées.
+- [X] Confirmé : `restore` et `deletePermanent` écrivent dans `audit_log` (`product_restored`, `product_deleted`, `order_restored`, `order_deleted`) avec l'auteur.
+- [X] Libellé ajouté dans les deux corbeilles : vidage manuel, suppression définitive réservée à l'admin et irréversible.
+- [X] Index `idx_product_deleted_at` et `idx_order_deleted_at` ajoutés au schéma et à la base.
 
 ### Tests
-- [ ] Supprimer un produit → présent dans `/products/trash` → restaurer → absent de la corbeille et présent dans la liste normale ; vérifier que ses images et son historique de prix sont intacts.
-- [ ] Même parcours pour une commande ; vérifier lignes et historique des statuts intacts.
-- [ ] Refus 403 pour un client qui tente de restaurer ; 403 pour un gestionnaire qui tente une suppression définitive.
-- [ ] Vérifier les lignes correspondantes dans `/admin/journal`.
+- [X] Produit supprimé → présent dans `/products/trash` → restauré → absent de la corbeille et présent dans la liste normale ; données liées inchangées.
+- [X] Même parcours pour la commande #1 : lignes (2) et historique des statuts (2) inchangés avant/après restauration.
+- [X] Refus 403 pour un client sur `/products/trash` et sur la restauration ; refus 403 pour un gestionnaire sur la suppression définitive.
+- [X] Lignes `product_soft_deleted`, `product_restored`, `order_soft_deleted`, `order_restored` et `product_deleted` présentes dans `/admin/journal`.
 
 ## Étape 2 — Alertes du tableau de bord
 ### DB / schéma
