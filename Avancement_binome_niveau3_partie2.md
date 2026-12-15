@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Champ                                       | Valeur |
+| ------------------------------------------- | ------ |
+| Membre 1 (nom, prénom)                     | …     |
+| ETU 1 (numéro étudiant du membre 1)       | …     |
+| Membre 2 (nom, prénom)                     | …     |
+| ETU 2 (numéro étudiant du membre 2)       | …     |
+| Contexte choisi (gargote, papeterie, autre) | …     |
+| Nom du projet                               | …     |
+| Adresse du dépôt Git                      | …     |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -34,93 +34,166 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| # | Étape                                    | Statut   | Date de fin |
+| - | ----------------------------------------- | -------- | ----------- |
+| 1 | Corbeille et restauration                 | À faire | …          |
+| 2 | Alertes du tableau de bord                | À faire | …          |
+| 3 | Préférences de l'utilisateur            | À faire | …          |
+| 4 | Gestion de la perte de connexion          | À faire | …          |
+| 5 | Contrôle qualité final                  | À faire | …          |
+| 6 | Jalon final du niveau 3 et démonstration | À faire | …          |
 
 ---
 
 ## Étape 1 : Corbeille et restauration
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Fonction                                                                    | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli)          | [ ]  | …   | …                                       |
+| Restauration d'un élément                                                 | [ ]  | …   | …                                       |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ]  | …   | …                                       |
+| Restauration et suppression définitive écrites dans le journal            | [ ]  | …   | …                                       |
+| Règle appliquée aux données liées lors d'une restauration               | [ ]  | …   | …                                       |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+La restauration ne concerne que l'élément parent (produit ou commande) : son
+champ `deleted_at` repasse à `NULL`. Les données liées (images, historique de
+prix, lignes de commande, historique des statuts) ne portent pas de `deleted_at`
+lors de la suppression logique : elles restent donc intactes et n'ont rien à
+restaurer. Elles sont supprimées définitivement en cascade seulement quand
+l'administrateur supprime le parent définitivement. Ce choix évite de modifier
+les SELECT existants, qui filtrent déjà sur `deleted_at` dans `product` et
+`order` uniquement. La restauration est réservée aux gestionnaires et aux
+administrateurs, comme la mise à la corbeille ; la suppression définitive reste
+réservée à l'administrateur. (Décision du 14-12-26.)
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non, la corbeille n'est pas vidée automatiquement. La suppression définitive
+reste une action explicite, réservée à l'administrateur et tracée dans
+`audit_log` avec son nom. Le projet n'a pas de tâche planifiée (cron), et un
+vidage automatique pourrait effacer un élément avant une démo ou une correction,
+sans possibilité de retour arrière. Le nettoyage se fait donc manuellement
+depuis l'écran de la corbeille. (Décision du 14-12-26.)
 
 ---
 
 ## Étape 2 : Alertes du tableau de bord
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Fonction                                                             | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| -------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
+| Alerte de stock bas, avec un seuil défini                           | [ ]  | …   | …                                       |
+| Alerte de commandes en retard                                        | [ ]  | …   | …                                       |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ]  | …   | …                                       |
+| Lien de chaque alerte vers la liste filtrée correspondante          | [ ]  | …   | …                                       |
+| Calcul des alertes réalisé côté base de données                 | [ ]  | …   | …                                       |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : seuil fixe de 5 unités appliqué à chaque produit (pas de colonne dédiée dans `product`).
+- Critère d'une commande en retard : commande dont le statut courant (dernière ligne de `orders_status`) est `validated` et dont la date de livraison prévue `order.date_livraison_prevue` est antérieure à la date du jour. Cette date est saisie manuellement dans le formulaire de commande, visible par tous, avec une validation serveur `date >= aujourd'hui` ; si elle est `NULL`, aucune alerte n'est affichée. Les commandes `draft`, `delivered` et `cancelled` sont exclues. (Décision du 15-12-26.)
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+-- Nombre de produits en stock bas (alerte du tableau de bord)
+SELECT COUNT(*) AS nb
+FROM product
+WHERE deleted_at IS NULL AND stock <= 5;
+
+-- Liste correspondante (pour le lien vers la liste filtrée)
+SELECT id, nom, stock
+FROM product
+WHERE deleted_at IS NULL AND stock <= 5
+ORDER BY stock ASC, nom ASC;
 ```
+
+**Liens des alertes (décision du 15-12-26) :** l'alerte stock pointe vers
+`/products?stock_max=5` et l'alerte retard vers `/orders?late=1`. Ces deux
+paramètres sont ajoutés aux filtres SQL existants, sans modifier les formulaires
+de filtre. Chaque alerte affiche un libellé explicite et une icône, jamais la
+seule couleur, avec un lien direct vers sa liste filtrée.
 
 ---
 
 ## Étape 3 : Préférences de l'utilisateur
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Fonction                                                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma            | [ ]  | …   | …                                       |
+| Choix de la langue (au moins deux langues pour les libellés principaux)                | [ ]  | …   | …                                       |
+| Activation et désactivation des notifications                                          | [ ]  | …   | …                                       |
+| Préférences enregistrées côté serveur                                              | [ ]  | …   | …                                       |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ]  | …   | …                                       |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Fichiers `app/lang/fr.php` et `app/lang/en.php` (tableaux clé → libellé) et helper
+`t('cle')`. La langue est lue dans la session, avec `fr` par défaut. Sont traduits
+les libellés principaux : noms des pages, menu/navigation et fil d'Ariane. Les
+données produits et commandes restent telles quelles. Justification : aucune
+dépendance, facile à étendre, et le changement de langue est immédiatement
+visible dans la navigation. (Décision du 15-12-26.)
+
+**Choix complémentaires (décisions du 15-12-26) :**
+
+- Table `user_preference(user_id, langue, notifications)` : une ligne par
+  utilisateur, uniquement les deux réglages exigés, avec `fr` et notifications
+  activées comme valeurs par défaut.
+- Aucune ligne n'est créée à l'inscription. Après connexion, un drapeau en
+  session affiche une modale sur la page d'arrivée : choix de la langue, case
+  notifications, boutons « Enregistrer » et « Ignorer ». « Ignorer » ferme la
+  modale pour la session seulement ; la demande revient au prochain login tant
+  qu'aucune ligne n'existe. « Enregistrer » crée la ligne et recharge la page
+  avec la nouvelle langue.
+- Une icône de notification est présente dans la barre de navigation : un clic
+  bascule directement le réglage (formulaire POST protégé par CSRF) et l'état
+  visuel de l'icône suit la valeur enregistrée. La modale, l'icône et les alertes
+  utilisent donc le même réglage, sans duplication.
+- Au login, les préférences sont relues depuis la base puis placées en session :
+  elles sont retrouvées après déconnexion et connexion depuis un autre
+  navigateur.
+- Notifications désactivées : les alertes du tableau de bord (stock bas,
+  commandes en retard) ne sont plus affichées pour cet utilisateur. Les e-mails
+  de sécurité (réinitialisation, vérification) ne sont pas concernés.
 
 ---
 
 ## Étape 4 : Gestion de la perte de connexion
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Fonction                                                   | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
+| Message clair lorsqu'une requête échoue faute de réseau | [ ]  | …   | …                                       |
+| Saisie du formulaire conservée après l'échec            | [ ]  | …   | …                                       |
+| Bouton pour réessayer                                     | [ ]  | …   | …                                       |
+| Détection de l'état en ligne ou hors ligne               | [ ]  | …   | …                                       |
+| Aucun doublon créé lorsque l'utilisateur réessaie       | [ ]  | …   | …                                       |
+
+**Choix retenus (décisions du 15-12-26) :** le comportement s'applique à **tous
+les formulaires POST** via un traitement global dans `app.js` et un message dans
+le layout. La perte de connexion est détectée par `navigator.onLine` (événements
+`online`/`offline`) **et** par l'échec réel de la requête. Le message affiché est :
+« Connexion perdue. Vos saisies sont conservées. Réessayez ; si la demande a déjà
+été enregistrée, un message vous l'indiquera. » Le bouton « Réessayer » renvoie
+**le même formulaire avec le même `_form_token`** ; si le serveur répond « déjà
+effectuée », on affiche un message clair avec un lien vers la liste concernée.
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Méthode retenue : ouvrir les outils du navigateur, onglet Network, passer en
+`Offline`, soumettre un formulaire (par exemple la création d'un produit), puis
+vérifier le message affiché, la conservation des champs saisis et la présence du
+bouton « Réessayer ». Remettre le réseau en ligne, cliquer sur « Réessayer »,
+puis contrôler dans la base qu'aucune ligne supplémentaire n'a été créée.
+Résultat à relever au moment des tests : non encore exécuté à la date de la
+décision (15-12-26).
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+Un nouvel essai peut créer un doublon si la première requête a bien été traitée par le serveur mais que la réponse ne revient jamais au navigateur : l'utilisateur croit à un échec et renvoie le formulaire.
+Pour l'éviter, chaque formulaire d'action porte un jeton `_form_token` à usage unique, consommé dès le POST : un second envoi avec le même jeton est refusé, donc aucune ligne supplémentaire n'est créée.
+Le bouton « Réessayer » renvoie donc le même formulaire avec le même jeton ; si le serveur répond « déjà effectuée », on affiche un message clair et un lien vers la liste au lieu de recommencer.
 
 ---
 
@@ -131,9 +204,16 @@
 - [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
 - [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+- [ ] (Optionnel) Tests automatisés sur les parcours critiques — **non faits pour l'instant** (décision du 15-12-26)
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Contenu prévu dans le README (décision du 15-12-26) :** aucune fonctionnalité
+prévue non terminée ; seuls les tests automatisés, marqués optionnels dans
+l'énoncé, ne sont pas réalisés.
+
+**Faiblesses connues du projet, expliquées honnêtement :** aucune faiblesse
+bloquante identifiée par le binôme. Les choix assumés (limite anti-abus en
+session, IP conservée en clair dans le journal, envoi d'e-mail simulé, corbeille
+vidée manuellement) sont expliqués aux étapes correspondantes.
 
 ---
 
@@ -143,6 +223,14 @@
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
+
+**Choix du jalon final (décisions du 15-12-26) :** la note de recherche sera un
+fichier `docs/note_de_recherche.md` ne citant que les sources réellement
+utilisées (PHP, SQLite, FlightPHP, MDN pour `navigator.onLine`). Le scénario de
+démonstration suit l'ordre des 8 cases ci-dessous : alerte de stock montrée en
+passant un produit à 3 via le formulaire, persistance de la langue vérifiée en
+navigation privée, et adresse du dernier commit remplie en toute fin (elle change
+à chaque commit).
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
@@ -164,8 +252,8 @@
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
+| …     | …             | …                        | …                       | …                                    |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -182,17 +270,17 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ---- | ------ | --------- | -------------- | -------- |
+| …   | …     | …        | …             | …       |
 
 ---
 
 ## Répartition du travail pour la partie 2
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre           | Principales contributions |
+| ---------------- | ------------------------- |
+| Membre 1 (ETU 1) | …                        |
+| Membre 2 (ETU 2) | …                        |
 
 ---
 
