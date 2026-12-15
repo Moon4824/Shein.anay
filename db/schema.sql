@@ -224,3 +224,7 @@ CREATE TABLE email_verification_token (
 
 CREATE INDEX idx_email_verification_token_user ON email_verification_token(user_id);
 CREATE INDEX idx_email_verification_token_expires ON email_verification_token(expires_at);
+
+-- Index utiles aux écrans de corbeille (deleted_at IS NOT NULL).
+CREATE INDEX idx_product_deleted_at ON product(deleted_at);
+CREATE INDEX idx_order_deleted_at ON "order"(deleted_at);
