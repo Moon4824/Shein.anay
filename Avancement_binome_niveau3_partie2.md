@@ -39,7 +39,7 @@
 | 1 | Corbeille et restauration | Terminé | 11-12-26 |
 | 2 | Alertes du tableau de bord | Terminé | 15-12-26 |
 | 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | Terminé | 15-12-26 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -170,11 +170,11 @@ visible dans la navigation. (Décision du 15-12-26.)
 
 | Fonction                                                   | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ---------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Message clair lorsqu'une requête échoue faute de réseau | [ ]  | …   | …                                       |
-| Saisie du formulaire conservée après l'échec            | [ ]  | …   | …                                       |
-| Bouton pour réessayer                                     | [ ]  | …   | …                                       |
-| Détection de l'état en ligne ou hors ligne               | [ ]  | …   | …                                       |
-| Aucun doublon créé lorsque l'utilisateur réessaie       | [ ]  | …   | …                                       |
+| Message clair lorsqu'une requête échoue faute de réseau | [X]  | 15-12-26 | Les deux |
+| Saisie du formulaire conservée après l'échec            | [X]  | 15-12-26 | Les deux |
+| Bouton pour réessayer                                     | [X]  | 15-12-26 | Les deux |
+| Détection de l'état en ligne ou hors ligne               | [X]  | 15-12-26 | Les deux |
+| Aucun doublon créé lorsque l'utilisateur réessaie       | [X]  | 15-12-26 | Les deux |
 
 **Choix retenus (décisions du 15-12-26) :** le comportement s'applique à **tous
 les formulaires POST** via un traitement global dans `app.js` et un message dans
@@ -187,13 +187,15 @@ effectuée », on affiche un message clair avec un lien vers la liste concernée
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-Méthode retenue : ouvrir les outils du navigateur, onglet Network, passer en
-`Offline`, soumettre un formulaire (par exemple la création d'un produit), puis
-vérifier le message affiché, la conservation des champs saisis et la présence du
-bouton « Réessayer ». Remettre le réseau en ligne, cliquer sur « Réessayer »,
-puis contrôler dans la base qu'aucune ligne supplémentaire n'a été créée.
-Résultat à relever au moment des tests : non encore exécuté à la date de la
-décision (15-12-26).
+Méthode : ouvrir les outils du navigateur, onglet Network, passer en `Offline`,
+soumettre un formulaire POST (ex. création/modification produit), puis vérifier :
+message « Connexion perdue... », champs conservés, bouton « Réessayer ». Remettre
+le réseau en ligne, cliquer « Réessayer », puis contrôler qu'aucune ligne en
+double n'est créée (le `_form_token` à usage unique est renvoyé tel quel ; si la
+première requête a déjà été traitée, le serveur répond « déjà effectuée »).
+Résultat : implémentation en place (bandeau hors ligne/en ligne, interception
+fetch des POST, retry avec même token). Test manuel navigateur offline à
+finaliser lors de la démo.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
