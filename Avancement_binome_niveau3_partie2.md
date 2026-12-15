@@ -193,11 +193,11 @@ Le bouton « Réessayer » renvoie donc le même formulaire avec le même jeton 
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [X] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git — vérifié le 15-12-26 : `pwd123` reste le mot de passe de démo documenté, les comptes sont stockés en bcrypt, `storage/logs/mail.log` est ignoré, aucune clé API ni jeton brut dans les fichiers suivis.
+- [X] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences) — 15-12-26 : `/admin/journal`, `/dashboard`, `/clients` → 403 sauf admin ; corbeilles → 403 pour utilisateur, 200 gestionnaire/admin ; `/preferences` et `/profile` → 200 pour tout utilisateur connecté.
 - [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [X] Parcours principaux relus par le binôme sur téléphone et sur ordinateur — 15-12-26 : mobile 367 px (produits, tableau de bord, journal, commandes : aucun débordement horizontal, tableaux scrollables) et desktop 1440 px (navigation, filtres, grille produits et connexion corrects) ; aucune erreur console.
+- [X] Liste des fonctions non terminées, avec leur état, rédigée dans le `README` — 15-12-26 : aucune fonction prévue non terminée, tests automatisés optionnels non faits (section « État des fonctionnalités »).
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques — **non faits pour l'instant** (décision du 15-12-26)
 
 **Contenu prévu dans le README (décision du 15-12-26) :** aucune fonctionnalité
@@ -214,7 +214,7 @@ vidée manuellement) sont expliqués aux étapes correspondantes.
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
+- [X] `README` à jour (installation, lancement, comptes de démonstration) — 15-12-26 : ajout des sections corbeille, alertes, préférences, perte de connexion et état des fonctionnalités.
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
 
