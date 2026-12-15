@@ -127,11 +127,11 @@ ORDER BY t."date" ASC, t.id ASC;
 
 | Fonction                                                                                | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | --------------------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma            | [X]  | 15-12-26 | Les deux                                 |
-| Choix de la langue (au moins deux langues pour les libellés principaux)                | [X]  | 15-12-26 | Les deux                                 |
-| Activation et désactivation des notifications                                          | [X]  | 15-12-26 | Les deux                                 |
-| Préférences enregistrées côté serveur                                              | [X]  | 15-12-26 | Les deux                                 |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [X]  | 15-12-26 | Les deux                                 |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma            | [X]  | 15-12-26 | ETU 2                                |
+| Choix de la langue (au moins deux langues pour les libellés principaux)                | [X]  | 15-12-26 | ETU 2                                |
+| Activation et désactivation des notifications                                          | [X]  | 15-12-26 | ETU 2                                |
+| Préférences enregistrées côté serveur                                              | [X]  | 15-12-26 | ETU 2                                |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [X]  | 15-12-26 | ETU 2                                |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
