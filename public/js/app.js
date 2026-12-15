@@ -485,3 +485,50 @@ document.addEventListener('DOMContentLoaded', function () {
         first.focus();
     }
 });
+
+// Menu profil responsive : ouverture, fermeture extérieure et clavier.
+document.addEventListener('DOMContentLoaded', function () {
+    var menu = document.querySelector('.user-menu');
+    if (!menu) return;
+    var trigger = menu.querySelector('.user-menu-trigger');
+    var panel = menu.querySelector('.user-menu-panel');
+    if (!trigger || !panel) return;
+
+    function closeMenu(returnFocus) {
+        trigger.setAttribute('aria-expanded', 'false');
+        panel.hidden = true;
+        if (returnFocus) trigger.focus();
+    }
+
+    function openMenu() {
+        trigger.setAttribute('aria-expanded', 'true');
+        panel.hidden = false;
+        var first = panel.querySelector('a[href], button:not([disabled])');
+        if (first) first.focus();
+    }
+
+    trigger.addEventListener('click', function () {
+        if (trigger.getAttribute('aria-expanded') === 'true') closeMenu(false);
+        else openMenu();
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!menu.contains(event.target)) closeMenu(false);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') closeMenu(true);
+    });
+
+    menu.addEventListener('keydown', function (event) {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        var items = Array.from(panel.querySelectorAll('a[href], button:not([disabled])'));
+        if (!items.length) return;
+        event.preventDefault();
+        var index = items.indexOf(document.activeElement);
+        index = event.key === 'ArrowDown'
+            ? (index + 1) % items.length
+            : (index <= 0 ? items.length - 1 : index - 1);
+        items[index].focus();
+    });
+});
