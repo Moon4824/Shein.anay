@@ -1,11 +1,4 @@
-HTTP/1.1 201 Created
-Host: localhost:8000
-Date: Tue, 15 Dec 2026 17:40:50 GMT
-Connection: close
-X-Powered-By: PHP/8.3.6
-Set-Cookie: tracy-session=92363e2e8c; expires=Wed, 15 Dec 2027 23:40:50 GMT; Max-Age=31557600; path=/; HttpOnly
-Location: /api/v1/orders/4
-Content-Type: application/json
+* [ ] 
 
 {"id":4}
 
@@ -31,7 +24,7 @@ Content-Type: application/json
 | 4      | POST, PUT, DELETE                | Fait     | 15 min             | febcbec             |
 | 5      | Validation et format d'erreur v1 | Fait     |                    | f0e7e65             |
 | 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
-| 7      | Version 2                        | À faire |                    |                     |
+| 7      | Version 2                        | Fait     | 45 min             | (à compléter après commit) |
 | 8      | Dépréciation de la v1          | À faire |                    |                     |
 | 9      | Documentation                    | À faire |                    |                     |
 | 10     | Facultatif                       | À faire |                    |                     |
@@ -122,7 +115,7 @@ curl -i -X POST http://localhost:8000/api/v1/orders \
   -H "Content-Type: application/json" -d 'not json'
 ```
 
-Résultats : 
+Résultats :
 
 ```
 HTTP/1.1 201 Created
@@ -183,8 +176,24 @@ Content-Type: application/json
 
 ### Partie 7 — Liste v2 avec pagination et filtre
 
+Commande :
+
+```bash
+curl -i "http://localhost:8000/api/v2/orders?page=1&limite=5&statut=validated"
 ```
-(commande + réponse)
+
+Réponse (extrait) :
+
+```
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 20:54:20 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=85c58a15b1; expires=Thu, 16 Dec 2027 02:54:20 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"data":[{"id":1,"client_id":1,"nom":"Martin","prenom":"Alice","email":"utilisateur@example.com","montant":{"valeur":44.4,"devise":"MGA"},"statut":"validated","statut_libelle":"Valid\u00e9e","date_commande":"2026-12-01 10:30:00"}],"meta":{"page":1,"limite":5,"total":1}}
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
@@ -222,15 +231,15 @@ Réponse :
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+Parce que les deux contrôleurs appellent les mêmes méthodes du modèle `OrderModel` (`paginate`, `count`, `withClient`, `valider`, `create`, `updateLines`, `softDelete`). Tout le SQL reste dans `OrderModel` ; seule la sortie change, via les présentateurs `OrderPresenterV1` et `OrderPresenterV2`. La v1 et la v2 partagent donc exactement les mêmes requêtes et les mêmes règles métier.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+Il suffit de modifier `OrderModel::valider()` dans **un seul fichier** (`app/models/OrderModel.php`). Comme le formulaire web, l'API v1 et l'API v2 appellent tous cette même méthode, la nouvelle règle s'applique automatiquement partout.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Le **filtre facultatif `?statut=`** et la **pagination facultative** (`?page=&limite=`) : sans ces paramètres, la réponse v1 serait restée identique (mêmes données, même format). On ne l'a pas fait pour respecter la règle du TP : à partir du moment où la v2 existe, la v1 est figée (non-régression) et toute évolution de contrat passe par une nouvelle version.
 
 ---
 
@@ -238,12 +247,14 @@ Réponse :
 
 | Appel testé               | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 | -------------------------- | ------------------------------------------------- | ---------------------------- |
-| Liste                      |                                                   |                              |
-| Un élément               |                                                   |                              |
-| Élément inexistant (404) |                                                   |                              |
-| Création                  |                                                   |                              |
-| Validation (400)           |                                                   |                              |
-| Suppression                |                                                   |                              |
+| Liste                      | oui                                               | —                            |
+| Un élément               | oui                                               | —                            |
+| Élément inexistant (404) | oui                                               | —                            |
+| Création                  | oui                                               | —                            |
+| Validation (400)           | oui                                               | —                            |
+| Suppression                | oui                                               | —                            |
+
+> `app/tests/v1.sh` couvre en réalité 12 appels (liste, un élément, 404, route inconnue, création, modification, modification inexistante, validation, corps JSON invalide, suppression, lecture après suppression, suppression inexistante). Les scripts `v1.sh check` et `v2.sh check` passent tous les deux après la création de la v2.
 
 ---
 
@@ -251,9 +262,9 @@ Réponse :
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 | ------ | ----------- | ----------------------------------------------- |
-|        |             |                                                 |
-|        |             |                                                 |
-|        |             |                                                 |
+| 7 | Le test `diff` de non-régression échouait à cause du champ `date` (horodatage différent à chaque création) et de sa clé numérique en double dans la réponse v1. | Neutraliser toutes les valeurs `AAAA-MM-JJ HH:MM:SS` avec `sed` avant de comparer, et restaurer `app/database.sqlite` à la fin du script pour que les `id` soient reproductibles. |
+| 7 | `TypeError` dans `OrderPresenterV1::presenter()` : `OrderModel::allFor()` renvoie des objets `flight\util\Collection`, alors que `withClient()` renvoie un tableau. | Accepter `array|Collection` dans les présentateurs v1 et v2, et convertir la `Collection` avec `getData()` dans `OrderPresenterV2`. |
+| 7 | Les essais `curl` manuels ont laissé une commande de test (`id=5`) en base. | Supprimer la commande et ses lignes/statuts, remettre les séquences SQLite à leur valeur d'origine, puis refaire la référence v1. |
 
 ---
 
@@ -263,13 +274,11 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 | ------ | -------------- | ---------------------------- | ------------------------------------------------------- | ----------------------------------------- |
-|        |                |                              |                                                         |                                           |
-|        |                |                              |                                                         |                                           |
-|        |                |                              |                                                         |                                           |
+| 7 | OpenCode (DeepSeek V4.1 Flash) | Détailler la Partie 7, générer les présentateurs v1/v2, le contrôleur v2, le format d'erreur v2, les routes et les scripts de test. | Adaptée : code repris, puis corrigé après les erreurs de type `Collection` et de comparaison d'horodatage. | `php -l`, `curl` sur `/api/v2/orders`, `bash app/tests/v1.sh check` et `bash app/tests/v2.sh check` (OK). |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+La première version de `OrderPresenterV1::presenter()` était typée `array $order`, alors que `OrderModel::allFor()` renvoie des objets `flight\util\Collection` (seul `withClient()` renvoie un tableau). La liste v1 plantait donc en `500` (`TypeError`). L'erreur a été corrigée en acceptant `array|Collection` dans les deux présentateurs et en convertissant la `Collection` avec `getData()` dans le présentateur v2.
 
 ---
 

@@ -38,6 +38,10 @@ $admin    = array_merge($user, [ AdminMiddleware::class ]);
 
 // Page 404 personnalisee (adresse inexistante).
 $app->map('notFound', function () {
+    if (str_starts_with(Flight::request()->url, '/api/v2')) {
+        Reponse::erreurV2('ROUTE_INTROUVABLE', 'Route introuvable', [], 404);
+        return;
+    }
     if (str_starts_with(Flight::request()->url, '/api')) {
         Reponse::erreur('Route introuvable', 404);
         return;

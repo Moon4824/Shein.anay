@@ -11,7 +11,10 @@ class OrderControllerV1
     public static function lister(): void
     {
         // Toutes les commandes (non supprimées) : $all = true.
+        // $liste = OrderModel::allFor(0, true);
+        // Reponse::ok($liste);
         $liste = OrderModel::allFor(0, true);
+        $liste = array_map([OrderPresenterV1::class, 'presenter'], $liste);
         Reponse::ok($liste);
     }
 
@@ -22,7 +25,8 @@ class OrderControllerV1
             Reponse::erreur('Commande introuvable', 404);
             return;
         }
-        Reponse::ok($commande);
+        // Reponse::ok($commande);
+        Reponse::ok(OrderPresenterV1::presenter($commande));
     }
 
     public static function creer(): void
@@ -80,7 +84,8 @@ class OrderControllerV1
         }
 
         $commande = OrderModel::withClient($id);
-        Reponse::ok($commande);
+        // Reponse::ok($commande);
+        Reponse::ok(OrderPresenterV1::presenter($commande));
     }
 
     public static function supprimer(int $id): void
