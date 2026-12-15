@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (nom, prenom) | Iantra16 |
-| ETU 1 (numéro étudiant du membre 1) | ETU003970 |
-| Membre 2 (nom, prenom) | Moon4824 |
-| ETU 2 (numéro étudiant du membre 2) | ETU003967 |
-| Contexte choisi (gargote, papeterie, autre) | Vente en ligne |
-| Nom du projet | Shein.anay |
-| Adresse du dépôt Git | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git) |
+| Champ                                       | Valeur                                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| Membre 1 (nom, prenom)                      | Iantra16                                                                        |
+| ETU 1 (numéro étudiant du membre 1)       | ETU003970                                                                       |
+| Membre 2 (nom, prenom)                      | Moon4824                                                                        |
+| ETU 2 (numéro étudiant du membre 2)       | ETU003967                                                                       |
+| Contexte choisi (gargote, papeterie, autre) | Vente en ligne                                                                  |
+| Nom du projet                               | Shein.anay                                                                      |
+| Adresse du dépôt Git                      | [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git) |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -34,26 +34,26 @@
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Corbeille et restauration | Terminé | 11-12-26 |
-| 2 | Alertes du tableau de bord | Terminé | 15-12-26 |
-| 3 | Préférences de l'utilisateur | Terminé | 15-12-26 |
-| 4 | Gestion de la perte de connexion | À faire | … |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| # | Étape                                    | Statut   | Date de fin |
+| - | ----------------------------------------- | -------- | ----------- |
+| 1 | Corbeille et restauration                 | Terminé | 11-12-26    |
+| 2 | Alertes du tableau de bord                | Terminé | 15-12-26    |
+| 3 | Préférences de l'utilisateur            | Terminé | 15-12-26    |
+| 4 | Gestion de la perte de connexion          | À faire | …          |
+| 5 | Contrôle qualité final                  | À faire | …          |
+| 6 | Jalon final du niveau 3 et démonstration | À faire | …          |
 
 ---
 
 ## Étape 1 : Corbeille et restauration
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [X] | 11-12-26 | Les deux |
-| Restauration d'un élément | [X] | 11-12-26 | Les deux |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [X] | 11-12-26 | Les deux |
-| Restauration et suppression définitive écrites dans le journal | [X] | 15-12-26 | Les deux |
-| Règle appliquée aux données liées lors d'une restauration | [X] | 11-12-26 | Les deux |
+| Fonction                                                                    | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli)          | [X]  | 11-12-26 | Les deux                                 |
+| Restauration d'un élément                                                 | [X]  | 11-12-26 | Les deux                                 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [X]  | 11-12-26 | Les deux                                 |
+| Restauration et suppression définitive écrites dans le journal            | [X]  | 15-12-26 | Les deux                                 |
+| Règle appliquée aux données liées lors d'une restauration               | [X]  | 11-12-26 | Les deux                                 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -69,13 +69,13 @@ Pas pour le moment. Un délai automatique peut supprimer définitivement des don
 
 ## Étape 2 : Alertes du tableau de bord
 
-| Fonction                                                             | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| -------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Alerte de stock bas, avec un seuil défini                           | [X]  | 15-12-26 | Les deux |
-| Alerte de commandes en retard                                        | [X]  | 15-12-26 | Les deux |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [X]  | 15-12-26 | Les deux |
-| Lien de chaque alerte vers la liste filtrée correspondante          | [X]  | 15-12-26 | Les deux |
-| Calcul des alertes réalisé côté base de données                 | [X]  | 15-12-26 | Les deux |
+| Fonction                                                             | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| -------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
+| Alerte de stock bas, avec un seuil défini                           | [X]  | 15-12-26 | Les deux                                 |
+| Alerte de commandes en retard                                        | [X]  | 15-12-26 | Les deux                                 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [X]  | 15-12-26 | Les deux                                 |
+| Lien de chaque alerte vers la liste filtrée correspondante          | [X]  | 15-12-26 | Les deux                                 |
+| Calcul des alertes réalisé côté base de données                 | [X]  | 15-12-26 | Les deux                                 |
 
 **Définitions retenues :**
 
@@ -125,8 +125,8 @@ ORDER BY t."date" ASC, t.id ASC;
 
 ## Étape 3 : Préférences de l'utilisateur
 
-| Fonction                                                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| --------------------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
+| Fonction                                                                                | Fait | Date     | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------------------------- | ---- | -------- | ---------------------------------------- |
 | Table des préférences (par exemple `UserPreference`) ajoutée au schéma            | [X]  | 15-12-26 | Les deux                                 |
 | Choix de la langue (au moins deux langues pour les libellés principaux)                | [X]  | 15-12-26 | Les deux                                 |
 | Activation et désactivation des notifications                                          | [X]  | 15-12-26 | Les deux                                 |
@@ -257,10 +257,10 @@ navigation privée, et adresse du dernier commit remplie en toute fin (elle chan
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-| ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| 1 | OpenCode (assistant IA) | Cadrer les décisions corbeille/restauration, vérifier le code existant et proposer les libellés | Tests HTTP réels (403, suppression, restauration, suppression définitive) et requêtes SQL de contrôle | Ajout du libellé « vidage manuel » dans les deux corbeilles et des index `deleted_at` |
-| 3 | OpenCode (assistant IA) | Cadrer les préférences, proposer la structure de table, la modale et l'icône de bascule | Tests HTTP réels : modale au 1er login, langue conservée, « Ignorer » reposé au login suivant, bascule notifications et alertes masquées | Ajout de `user_preference`, `fr.php`/`en.php`, `t()`, `PreferencesController`, modale et icône dans les deux headers |
+| Étape | Outil utilisé          | Demande faite (résumée)                                                                          | Vérification effectuée                                                                                                                       | Modifications apportées au résultat                                                                                           |
+| ------ | ----------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | OpenCode (assistant IA) | Cadrer les décisions corbeille/restauration, vérifier le code existant et proposer les libellés | Tests HTTP réels (403, suppression, restauration, suppression définitive) et requêtes SQL de contrôle                                      | Ajout du libellé « vidage manuel » dans les deux corbeilles et des index `deleted_at`                                      |
+| 3      | OpenCode (assistant IA) | Cadrer les préférences, proposer la structure de table, la modale et l'icône de bascule         | Tests HTTP réels : modale au 1er login, langue conservée, « Ignorer » reposé au login suivant, bascule notifications et alertes masquées | Ajout de `user_preference`, `fr.php`/`en.php`, `t()`, `PreferencesController`, modale et icône dans les deux headers |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -276,10 +276,10 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 Une ligne par séance de travail.
 
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-| ---- | ------ | --------- | -------------- | -------- |
-| 15-12-26 | ~40 min | Brainstorming des 6 étapes, rédaction de `todo3-P2.md`, puis étape 1 : libellés des corbeilles, index `deleted_at`, tests de suppression/restauration et de droits | Étapes 2 à 6 de la partie 2 | Aucun |
-| 15-12-26 | ~1 h | Étape 3 : table `user_preference`, fichiers de langue, helper `t()`, contrôleur et routes `/preferences`, modale après connexion, icône de bascule, masquage des alertes ; tests lingua et notifications | Étapes 4 à 6 de la partie 2 | Aucun |
+| Date     | Durée  | Réalisé                                                                                                                                                                                                          | Reste à faire                | Blocages |
+| -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | -------- |
+| 15-12-26 | ~40 min | Brainstorming des 6 étapes, rédaction de `todo3-P2.md`, puis étape 1 : libellés des corbeilles, index `deleted_at`, tests de suppression/restauration et de droits                                         | Étapes 2 à 6 de la partie 2 | Aucun    |
+| 15-12-26 | ~1 h    | Étape 3 : table `user_preference`, fichiers de langue, helper `t()`, contrôleur et routes `/preferences`, modale après connexion, icône de bascule, masquage des alertes ; tests lingua et notifications | Étapes 4 à 6 de la partie 2 | Aucun    |
 
 ---
 
