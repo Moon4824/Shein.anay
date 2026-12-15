@@ -423,6 +423,50 @@ class OrderModel
         }
     }
 
+    /**
+     * Validation métier commune au formulaire web et à l'API.
+     * Retourne [] si tout est valide, sinon champ => message.
+     */
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+
+        $clientId = filter_var($data['client_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($clientId === false || $clientId <= 0 || UserModel::find($clientId) === null) {
+            $erreurs['client_id'] = 'client existant obligatoire';
+        }
+
+        $lines = $data['lines'] ?? null;
+        if (!is_array($lines) || $lines === []) {
+            $erreurs['lines'] = 'au moins une ligne obligatoire';
+            return $erreurs;
+        }
+
+        foreach ($lines as $i => $line) {
+            $messages = [];
+
+            $productId = is_array($line)
+                ? filter_var($line['product_id'] ?? null, FILTER_VALIDATE_INT)
+                : false;
+            if ($productId === false || $productId <= 0 || ProductModel::find($productId) === null) {
+                $messages[] = 'produit invalide';
+            }
+
+            $qte = is_array($line) ? filter_var($line['qte'] ?? null, FILTER_VALIDATE_INT) : false;
+            if ($qte === false || $qte <= 0) {
+                $messages[] = 'quantité entière positive obligatoire';
+            }
+
+            if ($messages !== []) {
+                $erreurs['lines.' . $i] = implode(', ', $messages);
+            }
+        }
+
+        return $erreurs;
+    }
+
+
+
     /** Vrai si la commande est encore modifiable par cet utilisateur. */
     public static function canModify(int $id, int $userId, bool $manager): bool
     {

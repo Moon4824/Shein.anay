@@ -167,23 +167,19 @@ class OrderController
         }
 
         $clientId = (int) $_SESSION['user']['id'];
-        $errors = [];
         if (is_gestionnaire()) {
-            $posted = (int) input('client_id');
-            if ($posted <= 0 || UserModel::find($posted) === null) {
-                $errors['client_id'] = 'Choisissez un client existant.';
-            } else {
-                $clientId = $posted;
-            }
+            $clientId = (int) input('client_id');
         }
 
         $lines = $this->parseLines();
         if ($lines === []) {
             $lines = $this->cartLines();
         }
-        if ($lines === []) {
-            $errors['lines'] = 'La commande doit contenir au moins une ligne.';
-        }
+
+        $errors = $this->formErrors(OrderModel::valider([
+            'client_id' => $clientId,
+            'lines'     => $lines,
+        ]));
 
         if ($errors !== []) {
             $this->renderForm($lines, $clientId, $errors);
@@ -218,6 +214,16 @@ class OrderController
         }
 
         $lines = $this->parseLines();
+        $errors = $this->formErrors(OrderModel::valider([
+            'client_id' => (int) $order['client_id'],
+            'lines'     => $lines,
+        ]));
+        if ($errors !== []) {
+            set_flash('error', implode(' ', $errors));
+            Flight::redirect('/orders/' . $id);
+            return;
+        }
+
         $error = OrderModel::updateLines($id, $lines);
         if ($error !== '') {
             set_flash('error', $error);
@@ -424,6 +430,22 @@ class OrderController
             $lines[] = ['product_id' => $item['id'], 'qte' => $item['qte']];
         }
         return $lines;
+    }
+
+    /**
+     * Met en forme les erreurs du modèle pour le formulaire HTML.
+     * Les erreurs de ligne (lines.0, lines.1…) sont regroupées sous "lines".
+     */
+    private function formErrors(array $erreurs): array
+    {
+        $formatted = [];
+        foreach ($erreurs as $champ => $message) {
+            $cle = str_starts_with($champ, 'lines.') ? 'lines' : $champ;
+            $texte = ucfirst($message) . '.';
+            $formatted[$cle] = isset($formatted[$cle]) ? $formatted[$cle] . ' ' . $texte : $texte;
+        }
+
+        return $formatted;
     }
 
     private function renderForm(

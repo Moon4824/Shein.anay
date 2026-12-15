@@ -33,12 +33,14 @@ class OrderControllerV1
             return;
         }
 
-        $clientId = (int) ($data['client_id'] ?? 0);
-        $lines = $data['lines'] ?? null;
-        if ($clientId <= 0 || !is_array($lines)) {
-            Reponse::erreur('client_id et lines sont obligatoires', 400);
+        $erreurs = OrderModel::valider($data);
+        if ($erreurs !== []) {
+            Reponse::erreur(self::messageErreurs($erreurs), 400);
             return;
         }
+
+        $clientId = (int) $data['client_id'];
+        $lines = $data['lines'];
 
         [$erreur, $orderId] = OrderModel::create($clientId, $lines, $clientId);
         if ($erreur !== '' || $orderId <= 0) {
@@ -64,13 +66,14 @@ class OrderControllerV1
             return;
         }
 
-        $lines = $data['lines'] ?? null;
-        if (!is_array($lines)) {
-            Reponse::erreur('lines est obligatoire', 400);
+        $data['client_id'] = (int) $commande['client_id'];
+        $erreurs = OrderModel::valider($data);
+        if ($erreurs !== []) {
+            Reponse::erreur(self::messageErreurs($erreurs), 400);
             return;
         }
 
-        $erreur = OrderModel::updateLines($id, $lines);
+        $erreur = OrderModel::updateLines($id, $data['lines']);
         if ($erreur !== '') {
             Reponse::erreur($erreur, 400);
             return;
@@ -92,5 +95,19 @@ class OrderControllerV1
         Flight::response()->clearBody();
         Flight::response()->status(204);
         Flight::response()->send();
+    }
+
+    /**
+     * Format d'erreur v1 : un seul message texte.
+     * Exemple : "client_id : client existant obligatoire".
+     */
+    private static function messageErreurs(array $erreurs): string
+    {
+        $messages = [];
+        foreach ($erreurs as $champ => $message) {
+            $messages[] = $champ . ' : ' . $message;
+        }
+
+        return implode(' ; ', $messages);
     }
 }
