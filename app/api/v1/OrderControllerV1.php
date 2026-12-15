@@ -4,6 +4,7 @@ namespace app\api\v1;
 
 use app\api\Reponse;
 use app\models\OrderModel;
+use Flight;
 
 class OrderControllerV1
 {
@@ -22,5 +23,74 @@ class OrderControllerV1
             return;
         }
         Reponse::ok($commande);
+    }
+
+    public static function creer(): void
+    {
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
+
+        $clientId = (int) ($data['client_id'] ?? 0);
+        $lines = $data['lines'] ?? null;
+        if ($clientId <= 0 || !is_array($lines)) {
+            Reponse::erreur('client_id et lines sont obligatoires', 400);
+            return;
+        }
+
+        [$erreur, $orderId] = OrderModel::create($clientId, $lines, $clientId);
+        if ($erreur !== '' || $orderId <= 0) {
+            Reponse::erreur($erreur !== '' ? $erreur : 'Création impossible', 400);
+            return;
+        }
+
+        Flight::response()->header('Location', '/api/v1/orders/' . $orderId);
+        Reponse::ok(['id' => $orderId], 201);
+    }
+
+    public static function modifier(int $id): void
+    {
+        $commande = OrderModel::withClient($id);
+        if ($commande === null) {
+            Reponse::erreur('Commande introuvable', 404);
+            return;
+        }
+
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
+
+        $lines = $data['lines'] ?? null;
+        if (!is_array($lines)) {
+            Reponse::erreur('lines est obligatoire', 400);
+            return;
+        }
+
+        $erreur = OrderModel::updateLines($id, $lines);
+        if ($erreur !== '') {
+            Reponse::erreur($erreur, 400);
+            return;
+        }
+
+        $commande = OrderModel::withClient($id);
+        Reponse::ok($commande);
+    }
+
+    public static function supprimer(int $id): void
+    {
+        $commande = OrderModel::withClient($id);
+        if ($commande === null) {
+            Reponse::erreur('Commande introuvable', 404);
+            return;
+        }
+
+        OrderModel::softDelete($id);
+        Flight::response()->clearBody();
+        Flight::response()->status(204);
+        Flight::response()->send();
     }
 }

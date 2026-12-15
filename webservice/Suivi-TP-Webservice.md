@@ -1,4 +1,13 @@
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 17:40:50 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=92363e2e8c; expires=Wed, 15 Dec 2027 23:40:50 GMT; Max-Age=31557600; path=/; HttpOnly
+Location: /api/v1/orders/4
+Content-Type: application/json
 
+{"id":4}
 
 # Suivi — TP Webservices REST avec versions
 
@@ -18,8 +27,8 @@
 | 0      | Préparation                     | Fait     | 5 min              | 28113f6             |
 | 1      | Isoler le modèle                | Fait     | 10 min             | 803f64f             |
 | 2      | Première route API v1           | Fait     | 15 min             | df2739b             |
-| 3      | Codes HTTP et erreurs JSON       | Fait     | 15 min             |                     |
-| 4      | POST, PUT, DELETE                | À faire |                    |                     |
+| 3      | Codes HTTP et erreurs JSON       | Fait     | 15 min             | f0fd3e1             |
+| 4      | POST, PUT, DELETE                | Fait     | 15 min             |                     |
 | 5      | Validation et format d'erreur v1 | À faire |                    |                     |
 | 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
 | 7      | Version 2                        | À faire |                    |                     |
@@ -57,10 +66,16 @@ Content-Type: application/json
 
 ### Partie 3 — 404 JSON
 
-Commande :
+Commandes :
 
 ```bash
 curl -i http://localhost:8000/api/v1/orders/99999
+curl -i http://localhost:8000/api/v1/inconnu
+```
+
+Réponses (extraits) :
+
+```
 HTTP/1.1 404 Not Found
 Host: localhost:8000
 Date: Tue, 15 Dec 2026 17:27:35 GMT
@@ -70,13 +85,14 @@ Set-Cookie: tracy-session=c7aa26dab6; expires=Wed, 15 Dec 2027 23:27:35 GMT; Max
 Content-Type: application/json
 
 {"erreur":"Commande introuvable"}
+```
 
-curl -i http://localhost:8000/api/v1/inconnu
+```
 HTTP/1.1 404 Not Found
 Host: localhost:8000
 Date: Tue, 15 Dec 2026 17:28:02 GMT
 Connection: close
-X-Powered-By: PHP/8.3.6
+X-Powered-By: PHP/8.3.6 
 Set-Cookie: tracy-session=8ac06e23d9; expires=Wed, 15 Dec 2027 23:28:02 GMT; Max-Age=31557600; path=/; HttpOnly
 Content-Type: application/json
 
@@ -85,8 +101,68 @@ Content-Type: application/json
 
 ### Partie 4 — POST / PUT / DELETE
 
+Commandes (adaptées à la ressource `orders` du projet) :
+
+```bash
+# Création (201 + Location)
+curl -i -X POST http://localhost:8000/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -d '{"client_id":1,"lines":[{"product_id":1,"qte":1}]}'
+
+# Modification (200)
+curl -i -X PUT http://localhost:8000/api/v1/orders/4 \
+  -H "Content-Type: application/json" \
+  -d '{"lines":[{"product_id":2,"qte":1}]}'
+
+# Suppression (204)
+curl -i -X DELETE http://localhost:8000/api/v1/orders/4
+
+# Corps JSON invalide (400)
+curl -i -X POST http://localhost:8000/api/v1/orders \
+  -H "Content-Type: application/json" -d 'not json'
 ```
-(commandes + codes de statut obtenus)
+
+Résultats : 
+
+```
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 17:40:50 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=92363e2e8c; expires=Wed, 15 Dec 2027 23:40:50 GMT; Max-Age=31557600; path=/; HttpOnly
+Location: /api/v1/orders/4
+Content-Type: application/json
+
+{"id":4}
+
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 17:41:33 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=125bbc2731; expires=Wed, 15 Dec 2027 23:41:33 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"id":4,"0":4,"client_id":1,"1":1,"montant":14.5,"2":14.5,"date":"2026-12-15 17:40:50","3":"2026-12-15 17:40:50","deleted_at":null,"4":null,"nom":"Martin","5":"Martin","prenom":"Alice","6":"Alice","email":"utilisateur@example.com","7":"utilisateur@example.com","statut":"draft","8":"draft","statut_libelle":"Brouillon","9":"Brouillon"}
+
+HTTP/1.1 204 No Content
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 17:42:24 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=146b963242; expires=Wed, 15 Dec 2027 23:42:24 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-type: text/html; charset=UTF-8
+
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 17:42:50 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=0bfa7737f7; expires=Wed, 15 Dec 2027 23:42:50 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+{"erreur":"Corps JSON invalide"}
 ```
 
 ### Partie 5 — Validation (400)
