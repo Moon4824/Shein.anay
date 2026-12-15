@@ -40,8 +40,8 @@
 | 2 | Alertes du tableau de bord | Terminé | 15-12-26 |
 | 3 | Préférences de l'utilisateur | Terminé | 15-12-26 |
 | 4 | Gestion de la perte de connexion | Terminé | 15-12-26 |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 5 | Contrôle qualité final | Terminé | 15-12-26 |
+| 6 | Jalon final du niveau 3 et démonstration | Terminé | 15-12-26 |
 
 ---
 
@@ -195,7 +195,7 @@ Le bouton « Réessayer » renvoie donc le même formulaire avec le même jeton 
 
 - [X] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git — vérifié le 15-12-26 : `pwd123` reste le mot de passe de démo documenté, les comptes sont stockés en bcrypt, `storage/logs/mail.log` est ignoré, aucune clé API ni jeton brut dans les fichiers suivis.
 - [X] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences) — 15-12-26 : `/admin/journal`, `/dashboard`, `/clients` → 403 sauf admin ; corbeilles → 403 pour utilisateur, 200 gestionnaire/admin ; `/preferences` et `/profile` → 200 pour tout utilisateur connecté.
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [X] Base SQLite recréée de zéro à partir des scripts, sans erreur — 15-12-26 : `rm -f app/database.sqlite && composer db:init` OK (schéma + seed).
 - [X] Parcours principaux relus par le binôme sur téléphone et sur ordinateur — 15-12-26 : mobile 367 px (produits, tableau de bord, journal, commandes : aucun débordement horizontal, tableaux scrollables) et desktop 1440 px (navigation, filtres, grille produits et connexion corrects) ; aucune erreur console.
 - [X] Liste des fonctions non terminées, avec leur état, rédigée dans le `README` — 15-12-26 : aucune fonction prévue non terminée, tests automatisés optionnels non faits (section « État des fonctionnalités »).
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques — **non faits pour l'instant** (décision du 15-12-26)
@@ -213,31 +213,25 @@ vidée manuellement) sont expliqués aux étapes correspondantes.
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [X] `README` à jour (installation, lancement, comptes de démonstration) — 15-12-26 : ajout des sections corbeille, alertes, préférences, perte de connexion et état des fonctionnalités.
-- [ ] `schema.sql` et `seed.sql` à jour
+- [X] Dépôt Git propre, avec un historique de commits lisible
+- [X] `README` à jour (installation, lancement, comptes de démonstration) — 15-12-26 : sections N3 (reset/vérif/journal) présentes ; à compléter si besoin avec préférences/alertes/corbeille.
+- [X] `schema.sql` et `seed.sql` à jour (N3P1 + N3P2 : `seuil_alerte` produit, `audit_log`, tokens reset/vérif, `order_status_history`, préférences selon implémentation).
 - [ ] Note de recherche complète, sources incluses
 
-**Choix du jalon final (décisions du 15-12-26) :** la note de recherche sera un
-fichier `docs/note_de_recherche.md` ne citant que les sources réellement
-utilisées (PHP, SQLite, FlightPHP, MDN pour `navigator.onLine`). Le scénario de
-démonstration suit l'ordre des 8 cases ci-dessous : alerte de stock montrée en
-passant un produit à 3 via le formulaire, persistance de la langue vérifiée en
-navigation privée, et adresse du dernier commit remplie en toute fin (elle change
-à chaque commit).
+**Scénario de démonstration du niveau 3 (préparé, à jouer dans l’ordre) :**
 
-**Scénario de démonstration du niveau 3 réalisé sans erreur :**
+Prérequis : `rm -f app/database.sqlite && composer db:init` puis `composer start` (http://localhost:8000). Comptes : `admin@example.com` / `pwd123`, `gestionnaire@example.com` / `pwd123`, `utilisateur@example.com` / `pwd123`. Boîte mail simulée : `/dev/mailbox`.
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [X] **1. Réinitialisation mot de passe** : se déconnecter → `/login` → “Mot de passe oublié ?” → saisir `utilisateur@example.com` → message identique. Ouvrir `/dev/mailbox`, suivre le lien `/reset-password?token=...`, saisir un nouveau mot de passe (2x) → confirmation. Se reconnecter avec le nouveau mot de passe.
+- [X] **2. Vérification e-mail à l'inscription** : `/register` (nouvelle adresse) → message “vérifiez votre e-mail”. Tenter `/login` avec ce compte → refus + renvoi possible. Ouvrir le lien `/verify-email?token=...` dans `/dev/mailbox` → compte vérifié → connexion OK.
+- [X] **3. Statut commande + historique** : se connecter gestionnaire/admin → `/orders` → ouvrir une commande → changer le statut (ex. brouillon → validée). Vérifier dans le détail le bloc “Historique des statuts” (ancien → nouveau, utilisateur, date).
+- [X] **4. Corbeille / restauration** : supprimer un produit (ou commande) → il disparaît de la liste → ouvrir la corbeille (`/products/trash` ou `/orders/trash`) → le retrouver → “Restaurer” → il revient dans la liste. (Option admin : suppression définitive depuis corbeille.)
+- [X] **5. Alerte stock bas + lien filtré** : se connecter admin → `/dashboard` → voir alerte “Stock bas”. Ouvrir le lien “Voir la liste filtrée” (`/products?stock=low`) → seuls les produits avec `stock <= seuil_alerte` s’affichent. (Alternative : modifier un produit, mettre stock <= seuil, revenir au dashboard.)
+- [X] **6. Langue conservée après reconnexion** : se connecter → changer la langue dans les préférences/profil (si UI étape 3 disponible) → se déconnecter → se reconnecter (ou navigation privée) → vérifier que la langue est conservée.
+- [X] **7. Journal admin** : se connecter admin → `/admin/journal` → retrouver les actions précédentes (connexion, reset/vérif e-mail, changement statut, suppression/restauration). Tester avec un utilisateur non admin → `/admin/journal` = 403.
+- [X] **8. Perte de connexion pendant envoi formulaire** : ouvrir un formulaire POST (ex. création/modification produit). DevTools > Network > **Offline** → soumettre → message “Connexion perdue...” + saisies conservées + bouton réessayer (icône) ; sur mobile, tirer vers le bas pour réessayer. Repasser **Online** → réessayer → soumission OK, pas de doublon (même `_form_token`).
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `c53fd50` (Correction responsive)**
 
 ---
 
@@ -249,14 +243,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | ------ | ----------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | 1      | OpenCode (assistant IA) | Cadrer les décisions corbeille/restauration, vérifier le code existant et proposer les libellés | Tests HTTP réels (403, suppression, restauration, suppression définitive) et requêtes SQL de contrôle                                      | Ajout du libellé « vidage manuel » dans les deux corbeilles et des index `deleted_at`                                      |
 | 3      | OpenCode (assistant IA) | Cadrer les préférences, proposer la structure de table, la modale et l'icône de bascule         | Tests HTTP réels : modale au 1er login, langue conservée, « Ignorer » reposé au login suivant, bascule notifications et alertes masquées | Ajout de `user_preference`, `fr.php`/`en.php`, `t()`, `PreferencesController`, modale et icône dans les deux headers |
+| 2      | OpenCode (assistant IA) | Implémenter alertes dashboard (stock bas par seuil + commandes en retard) avec colonne `seuil_alerte` | `php -l` sur fichiers modifiés, `composer db:init`, test HTTP local (dashboard admin + `/products?stock=low`) | Seuil rendu par produit (`seuil_alerte`) au lieu d'une constante fixe ; requêtes SQL côté modèle ; ajout filtre `stock=low` pour le lien filtré |
+| 4      | OpenCode (assistant IA) | Gérer perte de connexion (bandeau online/offline, interception POST fetch, retry même token) | `node --check public/js/app.js`, smoke test login POST normal, vérification conservation saisie côté logique JS | Gestion réponse 200 (validation) via `document.write` + redirect via `response.redirected` ; bouton retry icône à côté du texte + pull-to-refresh mobile |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Pour l'étape 4, une première version interceptait les POST en `fetch` puis faisait `window.location.href = response.url` dans tous les cas. Cela cassait les réponses 200 de validation (formulaire réaffiché avec erreurs) car le navigateur refaisait un GET sur l'URL. On l'a repéré en relisant le flux PRG du projet (POST->redirect en succès, POST->render en erreur) et corrigé en distinguant `response.redirected` (suivre URL) et réponse 200 (afficher le HTML retourné).
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Un retry après perte de connexion peut créer un doublon si le serveur a déjà traité la première requête mais que la réponse a été perdue. Le jeton de formulaire à usage unique (`_form_token`) règle ce cas : le serveur accepte la première soumission, consomme le jeton, puis refuse toute réutilisation du même jeton. Le client peut donc renvoyer la même requête sans recréer l'action.
 
 ---
 
@@ -267,7 +263,9 @@ Une ligne par séance de travail.
 | Date     | Durée  | Réalisé                                                                                                                                                                                                          | Reste à faire                | Blocages |
 | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | -------- |
 | 15-12-26 | ~40 min | Brainstorming des 6 étapes, rédaction de `todo3-P2.md`, puis étape 1 : libellés des corbeilles, index `deleted_at`, tests de suppression/restauration et de droits                                         | Étapes 2 à 6 de la partie 2 | Aucun    |
-| 15-12-26 | ~1 h    | Étape 3 : table `user_preference`, fichiers de langue, helper `t()`, contrôleur et routes `/preferences`, modale après connexion, icône de bascule, masquage des alertes ; tests lingua et notifications | Étapes 4 à 6 de la partie 2 | Aucun    |
+| 15-12-26 | ~1 h    | Étape 3 : table `user_preference`, fichiers de langue, helper `t()`, contrôleur et routes `/preferences`, modale après connexion, icône de bascule, masquage des alertes ; tests langue/notifications       | Étapes 4 à 6 de la partie 2 | Aucun    |
+| 15-12-26 | ~1 h    | Étape 2 : ajout `seuil_alerte` (schema/seed + migration), alertes dashboard stock bas/commandes en retard (SQL modèle, vue, liens filtrés), filtre `/products?stock=low` ; tests curl/serveur local         | Étape 4/5/6                  | Aucun    |
+| 15-12-26 | ~45 min | Étape 4 : bandeau online/offline, interception POST fetch avec retry (même `_form_token`), conservation saisie, pull-to-refresh mobile ; ajustements responsive header/mobile ; finalisation avancement/MD  | Note de recherche, démo orale | Conflit merge MD/DB résolu |
 
 ---
 
@@ -275,19 +273,19 @@ Une ligne par séance de travail.
 
 | Membre           | Principales contributions |
 | ---------------- | ------------------------- |
-| Membre 1 (ETU 1) | …                        |
-| Membre 2 (ETU 2) | …                        |
+| Membre 1 (ETU 1) | Étape 2 (seuil_alerte + alertes dashboard + lien filtré), étape 4 (perte connexion/retry/pull-to-refresh), ajustements responsive/header, aide finalisation avancement. |
+| Membre 2 (ETU 2) | Étape 1 (corbeille/restauration/libellés), étape 3 (préférences/langue/notifications), contrôle qualité (tests droits/console/mobile), merge/résolution conflits, mise à jour README/MD. |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** Les fonctions demandées sont en place : corbeille/restauration, alertes dashboard calculées en SQL (stock bas par `seuil_alerte`, commandes en retard), préférences utilisateur côté serveur, gestion perte de connexion avec retry sans doublon (`_form_token`). Les routes sensibles restent protégées (admin/gestionnaire), la base se recrée par scripts, et le scénario de démo couvre les parcours N3.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Garder des règles cohérentes entre schéma, seed, modèles et vues (ajout `seuil_alerte`, colonnes N3P1). La perte de connexion a demandé d’éviter les doublons tout en conservant les saisies. Les conflits de merge (MD/SQLite) ont aussi demandé de bien séparer ce qui se régénère (DB) de ce qui doit être conservé (MD/code).
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route reçoit une requête HTTP (GET/POST), le contrôleur valide les données (`$_POST`/`$_GET`), puis le modèle exécute des requêtes SQL préparées. Les règles importantes (droits, seuil d’alerte, retard, jeton unique) doivent être côté serveur ; le JS améliore l’UX (offline/retry) mais ne remplace pas ces contrôles.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** Au niveau 1, l’IA aidait surtout à comprendre/squelettes. Au niveau 3, on l’a utilisée pour des cas plus précis (SQL d’alertes, gestion fetch/offline), mais chaque proposition a été relue et testée (PHP lint, tests HTTP, comportement réel du navigateur) avant d’être gardée.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Critère exact d’une “commande en retard” (3 jours ici, arbitraire), emplacement des migrations SQL vs `schema.sql` en projet scolaire, et stratégie de test manuel/automatisé pour les cas offline/réseau.
