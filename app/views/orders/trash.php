@@ -4,6 +4,13 @@
         <div class="page-actions"><a class="btn btn-ghost" href="/orders">← Retour aux commandes</a></div>
     </div>
 
+    <div class="card">
+        <p class="help-text" role="note">
+            <?= icon('lock') ?>
+            La corbeille n'est pas vidée automatiquement. La suppression définitive est réservée à l'administrateur et irréversible.
+        </p>
+    </div>
+
     <?php if ($orders === []): ?>
         <div class="empty-state" role="status">
             <span class="icon" aria-hidden="true">🗑</span>
