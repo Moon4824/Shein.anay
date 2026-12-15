@@ -21,6 +21,9 @@ use app\middlewares\SessionGuard;
 use flight\Engine;
 use flight\net\Router;
 
+// API v1 : routes versionnées (groupe /api/v1).
+require_once __DIR__ . '/../api/routes.php';
+
 /** @var Router $router */
 /** @var Engine $app */
 

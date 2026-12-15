@@ -1,8 +1,8 @@
 # Suivi — TP Webservices REST avec versions
 
-**Binôme** : ………………………………………………
-**Classe / promotion** : ………………………………………………
-**Dépôt Git** : ………………………………………………
+**Binôme** : ETU00367 & ETU003970
+**Classe / promotion** :S5 P18B
+**Dépôt Git** : [github.com/Moon4824/Shein.anay.git](https://github.com/Moon4824/Shein.anay.git)
 
 > Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
 > Statuts possibles : `À faire` · `En cours` · `Fait` · `Bloqué`
@@ -11,19 +11,19 @@
 
 ## 1. Avancement
 
-| Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
-|--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
-| 1 | Isoler le modèle | À faire | | |
-| 2 | Première route API v1 | À faire | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
-| 10 | Facultatif | À faire | | |
+| Partie | Intitulé                        | Statut   | Temps passé (min) | Commit (hash court) |
+| ------ | -------------------------------- | -------- | ------------------ | ------------------- |
+| 0      | Préparation                     | Termine  | 5 min              | 28113f6            |
+| 1      | Isoler le modèle                | Fait     | 10 min              | 803f64f             |
+| 2      | Première route API v1           | Fait     |                    |                     |
+| 3      | Codes HTTP et erreurs JSON       | À faire |                    |                     |
+| 4      | POST, PUT, DELETE                | À faire |                    |                     |
+| 5      | Validation et format d'erreur v1 | À faire |                    |                     |
+| 6      | Pourquoi versionner (exercice)   | À faire |                    |                     |
+| 7      | Version 2                        | À faire |                    |                     |
+| 8      | Dépréciation de la v1          | À faire |                    |                     |
+| 9      | Documentation                    | À faire |                    |                     |
+| 10     | Facultatif                       | À faire |                    |                     |
 
 ---
 
@@ -31,10 +31,26 @@
 
 Collez, pour chaque partie terminée, la commande `curl` utilisée et les premières lignes de la réponse (code de statut compris).
 
-### Partie 2 — `GET /api/v1/commandes`
+### Partie 2 — `GET /api/v1/orders`
+
+Commande :
+
+```bash
+curl -i http://localhost:8000/api/v1/orders
+```
+
+Réponse (extrait) :
 
 ```
-(commande + réponse)
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 17:04:24 GMT
+Connection: close
+X-Powered-By: PHP/8.3.6
+Set-Cookie: tracy-session=4ed7181e41; expires=Wed, 15 Dec 2027 23:04:24 GMT; Max-Age=31557600; path=/; HttpOnly
+Content-Type: application/json
+
+[{"id":2,"0":2,"client_id":1,"1":1,"montant":83.5,"2":83.5,"date":"2026-12-05 15:45:00","3":"2026-12-05 15:45:00","nom":"Martin","4":"Martin","prenom":"Alice","5":"Alice","email":"utilisateur@example.com","6":"utilisateur@example.com","statut":"delivered","7":"delivered","statut_libelle":"Livr\u00e9e","8":"Livr\u00e9e"},{"id":1,"0":1,"client_id":1,"1":1,"montant":44.4,"2":44.4,"date":"2026-12-01 10:30:00","3":"2026-12-01 10:30:00","nom":"Martin","4":"Martin","prenom":"Alice","5":"Alice","email":"utilisateur@example.com","6":"utilisateur@example.com","statut":"validated","7":"validated","statut_libelle":"Valid\u00e9e","8":"Valid\u00e9e"}]
 ```
 
 ### Partie 3 — 404 JSON
@@ -71,14 +87,14 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ## 3. Exercice de la partie 6 : classement des changements
 
-| # | Changement | Compatible ou cassant | Justification (1 phrase) |
-|---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| # | Changement                                          | Compatible ou cassant | Justification (1 phrase) |
+| - | --------------------------------------------------- | --------------------- | ------------------------ |
+| 1 | Ajouter le champ `email`                          |                       |                          |
+| 2 | Renommer `date_cmd` en `date_commande`          |                       |                          |
+| 3 | Passer `montant` à un objet `{valeur, devise}` |                       |                          |
+| 4 | Ajouter le paramètre facultatif `?statut=`       |                       |                          |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }`  |                       |                          |
+| 6 | Renvoyer 404 au lieu d'une liste vide               |                       |                          |
 
 ---
 
@@ -86,7 +102,14 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Quand la table (les commandes) est vide, `OrderModel::allFor(0, true)` retourne un tableau PHP vide `[]` ; `Flight::json([])` renvoie `[]` avec l'en-tête `Content-Type: application/json`. Donc oui : c'est du JSON valide (un tableau vide, sans erreur).
+
+**Partie 2 — Comparez la page `/orders` (web) et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?**
+
+Réponse :
+
+- Identiques : date, montant (valeur) et statut (libellé) de chaque commande.
+- Différentes : la réponse JSON contient en plus `id`, `client_id`, `nom`, `prenom`, `email` (du client) et le statut sous forme de code + libellé ; le montant est numérique (`44.4`) dans le JSON alors que la page affiche « 44,40 Ar » ; la page est paginée (10 par page) alors que l'API v1 renvoie toutes les commandes d'un coup ; la page `/orders` nécessite une session, l'API v1 `/api/v1/orders` est accessible sans authentification.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
@@ -104,24 +127,24 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ## 5. Test de non-régression de la v1
 
-| Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
-|-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Appel testé               | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
+| -------------------------- | ------------------------------------------------- | ---------------------------- |
+| Liste                      |                                                   |                              |
+| Un élément               |                                                   |                              |
+| Élément inexistant (404) |                                                   |                              |
+| Création                  |                                                   |                              |
+| Validation (400)           |                                                   |                              |
+| Suppression                |                                                   |                              |
 
 ---
 
 ## 6. Difficultés rencontrées
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
-|--------|------------|-----------------------------------------------|
-| | | |
-| | | |
-| | | |
+| ------ | ----------- | ----------------------------------------------- |
+|        |             |                                                 |
+|        |             |                                                 |
+|        |             |                                                 |
 
 ---
 
@@ -130,10 +153,10 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
-|--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| ------ | -------------- | ---------------------------- | ------------------------------------------------------- | ----------------------------------------- |
+|        |                |                              |                                                         |                                           |
+|        |                |                              |                                                         |                                           |
+|        |                |                              |                                                         |                                           |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
@@ -144,9 +167,9 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 ## 8. Répartition du travail dans le binôme
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
-|--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| ------ | ---------------------------------- | --------------------------------------- |
+|        |                                    |                                         |
+|        |                                    |                                         |
 
 ---
 
@@ -161,5 +184,3 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 **Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
 
 …
-
-
