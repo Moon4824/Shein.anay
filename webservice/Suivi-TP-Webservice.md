@@ -197,15 +197,14 @@ Content-Type: application/json
 
 ## 3. Exercice de la partie 6 : classement des changements
 
-| # | Changement                                          | Compatible ou cassant | Justification (1 phrase) |
-| - | --------------------------------------------------- | --------------------- | ------------------------ |
-| 1 | Ajouter le champ `email`                          |                       |                          |
-| 2 | Renommer `date_cmd` en `date_commande`          |                       |                          |
-| 3 | Passer `montant` à un objet `{valeur, devise}` |                       |                          |
-| 4 | Ajouter le paramètre facultatif `?statut=`       |                       |                          |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }`  |                       |                          |
-| 6 | Renvoyer 404 au lieu d'une liste vide               |                       |                          |
-
+| # | Changement                                          | Compatible ou cassant | Justification (1 phrase)                                     |
+| - | --------------------------------------------------- | --------------------- | ------------------------------------------------------------ |
+| 1 | Ajouter le champ `email`                          | compatible            | (car on n'ajoute juste un champ ) Le client existant ignore les champs supplémentaires et continue de lire les anciens champs.                             |
+| 2 | Renommer `date_cmd` en `date_commande`          | cassant               | (car on l'utilise deja )  Le client existant lit date_cmd, qui n'existe plus après renommage (champ absent).                                     |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | cassant               | (car on utilise formatNumber pour afficher montant)  Le client attend un nombre (montant) et ne peut plus l'utiliser directement si la valeur devient un objet.          |
+| 4 | Ajouter le paramètre facultatif `?statut=`       | compatible            | (car c'est facultatif )   	Le paramètre est facultatif : les appels existants sans ?statut= gardent le même comportement.                                     |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }`  | cassant               | (car le client attend des tableaux )   Le client attend un tableau en racine ; avec un objet { "data": [...] }, son parcours/lecture échoue.                        |
+| 6 | Renvoyer 404 au lieu d'une liste vide               | cassant               | (car le client peut comprendre que la liste vide signifie 200 )Le client traite 200 + liste vide comme un cas normal ; un 404 sera interprété comme une erreur. |
 ---
 
 ## 4. Questions de réflexion
