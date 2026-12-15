@@ -1,6 +1,6 @@
 <main>
     <div class="page-header">
-        <h1 class="page-title">Catégories</h1>
+        <h1 class="page-title"><?= e(t('Catégories')) ?></h1>
         <div class="page-actions">
             <a class="btn btn-primary" href="/categories/create">+ Nouvelle catégorie</a>
         </div>

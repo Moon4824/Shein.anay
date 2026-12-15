@@ -1,6 +1,6 @@
 <main>
     <div class="page-header">
-        <h1 class="page-title">Commandes</h1>
+        <h1 class="page-title"><?= e(t('Commandes')) ?></h1>
         <div class="page-actions">
             <?php if (is_utilisateur() && !is_gestionnaire()): ?>
                 <a class="btn btn-primary" href="/orders/create">Nouvelle commande</a>

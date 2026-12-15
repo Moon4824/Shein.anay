@@ -1,7 +1,7 @@
 <main>
     <div class="page-header">
         <div>
-            <h1 class="page-title"><?= e($title ?? 'Journal des actions sensibles') ?></h1>
+            <h1 class="page-title"><?= e(t($title ?? 'Journal des actions sensibles')) ?></h1>
             <p class="muted"><?= (int) $total ?> entrée(s) — du plus récent au plus ancien.</p>
         </div>
         <div class="page-actions">

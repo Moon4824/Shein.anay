@@ -5,9 +5,9 @@
             <?php foreach ($crumbs as $i => $crumb): ?>
                 <li>
                     <?php if ($i !== $lastIndex && !empty($crumb['url'])): ?>
-                        <a href="<?= e($crumb['url']) ?>"><?= e($crumb['label']) ?></a>
+                        <a href="<?= e($crumb['url']) ?>"><?= e(t($crumb['label'])) ?></a>
                     <?php else: ?>
-                        <span aria-current="page"><?= e($crumb['label']) ?></span>
+                        <span aria-current="page"><?= e(t($crumb['label'])) ?></span>
                     <?php endif; ?>
                 </li>
             <?php endforeach; ?>

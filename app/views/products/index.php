@@ -1,6 +1,6 @@
 <main>
     <div class="page-header">
-        <h1 class="page-title">Produits</h1>
+        <h1 class="page-title"><?= e(t('Produits')) ?></h1>
         <div class="page-actions">
             <?php if (is_gestionnaire()): ?>
                 <a class="btn btn-primary" href="/products/create">+ Nouveau produit</a>

@@ -6,6 +6,28 @@ function e(mixed $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/**
+ * Traduit un libellé principal avec la langue de la session (fr par défaut).
+ * Les clés sont les libellés français : les contrôleurs n'ont pas à changer.
+ * Si la clé est absente, on renvoie le libellé tel quel.
+ */
+function t(string $label): string
+{
+    static $texts = [];
+
+    $lang = (string) ($_SESSION['user']['langue'] ?? 'fr');
+    if (!in_array($lang, ['fr', 'en'], true)) {
+        $lang = 'fr';
+    }
+    if (!array_key_exists($lang, $texts)) {
+        $file = __DIR__ . '/lang/' . $lang . '.php';
+        $loaded = is_file($file) ? require $file : [];
+        $texts[$lang] = is_array($loaded) ? $loaded : [];
+    }
+
+    return (string) ($texts[$lang][$label] ?? $label);
+}
+
 /** Message flash affiché une seule fois, au prochain rendu. */
 function set_flash(string $type, string $message): void
 {
@@ -239,6 +261,8 @@ function icon(string $name, string $class = 'icon'): string
         'error'   => '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
         'warning' => '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v4"/><path d="M12 16h.01"/></svg>',
         'clock'   => '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+        'bell'    => '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>',
+        'bell_off' => '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/><path d="M3 3l18 18"/></svg>',
     ];
 
     $svg = $icons[$name] ?? $icons['image'];
