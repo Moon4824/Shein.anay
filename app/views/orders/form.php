@@ -31,7 +31,7 @@
                 $html .= '<option value="' . (int) $product['id'] . '" data-price="'
                     . e((float) $product['prix_unit']) . '">'
                     . e($product['nom']) . ' — ' . e(number_format((float) $product['prix_unit'], 2, ',', ' '))
-                    . ' € (stock ' . (int) $product['stock'] . ')</option>';
+                    . ' Ar (stock ' . (int) $product['stock'] . ')</option>';
             }
             return $html;
         }; ?>
@@ -77,7 +77,7 @@
                                         <select name="lines[<?= (int) $i ?>][product_id]" class="line-product" required>
                                             <?php foreach ($products as $product): ?>
                                                 <option value="<?= (int) $product['id'] ?>" data-price="<?= e((float) $product['prix_unit']) ?>"<?= (int) $product['id'] === (int) $line['product_id'] ? ' selected' : '' ?>>
-                                                    <?= e($product['nom']) ?> — <?= e(number_format((float) $product['prix_unit'], 2, ',', ' ')) ?> € (stock <?= (int) $product['stock'] ?>)
+                                                    <?= e($product['nom']) ?> — <?= e(number_format((float) $product['prix_unit'], 2, ',', ' ')) ?> Ar (stock <?= (int) $product['stock'] ?>)
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>
@@ -92,7 +92,7 @@
                                                value="<?= (int) $line['qte'] ?>" required>
                                     <?php endif; ?>
                                 </td>
-                                <td class="line-total"><?= e(number_format($lineTotal, 2, ',', ' ')) ?> €</td>
+                                <td class="line-total"><?= e(number_format($lineTotal, 2, ',', ' ')) ?> Ar</td>
                                 <?php if (!$readOnly): ?>
                                     <td><button type="button" class="btn btn-danger remove-line">Retirer</button></td>
                                 <?php endif; ?>
@@ -104,7 +104,7 @@
                             <tr class="cart-total-row">
                                 <td colspan="1"></td>
                                 <td class="cart-total-label">Total</td>
-                                <td class="cart-total-value"><?= e(number_format($orderTotal, 2, ',', ' ')) ?> €</td>
+                                <td class="cart-total-value"><?= e(number_format($orderTotal, 2, ',', ' ')) ?> Ar</td>
                             </tr>
                         </tfoot>
                     <?php endif; ?>
@@ -116,13 +116,13 @@
                     <tr class="order-line">
                         <td><select name="lines[__I__][product_id]" class="line-product" required><?= $productOptions() ?></select></td>
                         <td><input type="number" name="lines[__I__][qte]" class="line-qty" min="1" value="1" required></td>
-                        <td class="line-total">0,00 €</td>
+                        <td class="line-total">0,00 Ar</td>
                         <td><button type="button" class="btn btn-danger remove-line">Retirer</button></td>
                     </tr>
                 </template>
 
                 <button type="button" class="btn btn-ghost" id="add-line">+ Ajouter une ligne</button>
-                <p class="cart-total">Total de la commande : <strong id="order-total">0,00 €</strong></p>
+                <p class="cart-total">Total de la commande : <strong id="order-total">0,00 Ar</strong></p>
             <?php endif; ?>
         </div>
 

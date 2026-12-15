@@ -28,7 +28,7 @@ $existingImages = array_map(static fn ($image) => (string) $image['lien'], $imag
             </div>
 
             <div class="form-group">
-                <label for="prix_unit">Prix unitaire (€) *</label>
+                <label for="prix_unit">Prix unitaire (Ar) *</label>
                 <input type="number" id="prix_unit" name="prix_unit" step="0.01" min="0"
                        value="<?= $product !== null && old('prix_unit', 'product') === '' ? e((string) $product['prix_unit']) : old('prix_unit', 'product') ?>"
                        aria-invalid="<?= isset($errors['prix_unit']) ? 'true' : 'false' ?>"
@@ -84,7 +84,7 @@ $existingImages = array_map(static fn ($image) => (string) $image['lien'], $imag
             </div>
 
             <div class="form-group">
-                <label>Images du produit</label>
+                <label for="new_images">Images du produit</label>
 
                 <?php if ($existingImages !== []): ?>
                     <div class="existing-images">
@@ -100,12 +100,9 @@ $existingImages = array_map(static fn ($image) => (string) $image['lien'], $imag
                 <?php endif; ?>
 
                 <div id="images" class="stack">
-                    <input type="file" name="new_images[]" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    <input type="file" id="new_images" name="new_images[]" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                 </div>
-                <div class="form-actions" style="margin-top:8px;">
-                    <button type="button" class="btn btn-ghost" data-add-image data-target="images">+ Ajouter une image</button>
-                </div>
-                <p class="help-text">Formats acceptés : JPG, PNG, WEBP (max 5 Mo). Les fichiers sont enregistrés dans <code>/assets/images/products/</code>.</p>
+                <p class="help-text">Vous pouvez sélectionner plusieurs images en une fois (JPG, PNG, WEBP, max 5 Mo chacune).</p>
                 <?php if (isset($errors['images'])): ?>
                     <p class="error-text" role="alert"><?= e($errors['images']) ?></p>
                 <?php endif; ?>

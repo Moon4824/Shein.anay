@@ -142,23 +142,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Ajout de champs d'image dans le formulaire produit (amélioration progressive).
-    document.addEventListener('click', function (event) {
-        var button = event.target.closest('[data-add-image]');
-        if (!button) {
-            return;
-        }
-        event.preventDefault();
-        var container = document.getElementById(button.getAttribute('data-target') || 'images');
-        if (!container) {
-            return;
-        }
-        var input = document.createElement('input');
-        input.type = 'file';
-        input.name = 'new_images[]';
-        input.accept = '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp';
-        container.appendChild(input);
-    });
 
     // Formulaire de commande : ajout/retrait de lignes et total recalculé côté navigateur.
     // Le calcul côté serveur reste la référence (ceci n'est qu'un confort).
@@ -179,11 +162,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 var amount = price * Number(qty ? qty.value : 0);
                 var cell = row.querySelector('.line-total');
                 if (cell) {
-                    cell.textContent = amount.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+                    cell.textContent = amount.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' Ar';
                 }
                 total += amount;
             });
-            totalElement.textContent = total.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €';
+            totalElement.textContent = total.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' Ar';
         }
 
         addButton.addEventListener('click', function () {
@@ -237,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
         function paramsFromForm() {
             var params = new URLSearchParams(new FormData(form));
             // On retire les paramètres vides pour garder une URL propre.
-            Array.from(params.keys()).forEach(function (key) {
+           Array.from(params.keys()).forEach(function (key) {
                 if ((params.get(key) || '').trim() === '') {
                     params.delete(key);
                 }

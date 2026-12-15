@@ -25,14 +25,14 @@
                             <tr>
                                 <td><?= e($line['nom']) ?></td>
                                 <td><?= (int) $line['qte'] ?></td>
-                                <td><?= e(number_format((float) $line['prix'], 2, ',', ' ')) ?> €</td>
-                                <td><?= e(number_format((float) $line['total_ligne'], 2, ',', ' ')) ?> €</td>
+                                <td><?= e(number_format((float) $line['prix'], 2, ',', ' ')) ?> Ar</td>
+                                <td><?= e(number_format((float) $line['total_ligne'], 2, ',', ' ')) ?> Ar</td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
-            <p class="cart-total">Total calculé : <strong><?= e(number_format($total, 2, ',', ' ')) ?> €</strong></p>
+            <p class="cart-total">Total calculé : <strong><?= e(number_format($total, 2, ',', ' ')) ?> Ar</strong></p>
         </div>
 
         <div class="card">
@@ -50,7 +50,7 @@
                     </dd>
                 </div>
                 <div><dt>Statut courant</dt><dd><span class="badge"><?= e((string) ($order['statut_libelle'] ?? order_status_label((string) $order['statut']))) ?></span></dd></div>
-                <div><dt>Total</dt><dd><strong><?= e(number_format($total, 2, ',', ' ')) ?> €</strong></dd></div>
+                <div><dt>Total</dt><dd><strong><?= e(number_format($total, 2, ',', ' ')) ?> Ar</strong></dd></div>
             </dl>
 
             <?php $next = match ($order['statut']) {

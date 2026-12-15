@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
             labels: data.labels,
             datasets: [{
-                label: "Chiffre d'affaires (€)",
+                label: "Chiffre d'affaires (Ar)",
                 data: data.values,
                 borderColor: '#0d3b66',
                 backgroundColor: 'rgba(13, 59, 102, 0.12)',
@@ -35,12 +35,12 @@ document.addEventListener('DOMContentLoaded', function () {
             maintainAspectRatio: false,
             interaction: { intersect: false, mode: 'index' },
             scales: {
-                y: { beginAtZero: true, title: { display: true, text: '€' } },
+                y: { beginAtZero: true, title: { display: true, text: 'Ar' } },
                 x: { title: { display: true, text: data.group === 'month' ? 'Mois' : 'Jour' } }
             },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: function (ctx) { return ctx.parsed.y + ' €'; } } }
+                tooltip: { callbacks: { label: function (ctx) { return ctx.parsed.y + ' Ar'; } } }
             }
         }
     });

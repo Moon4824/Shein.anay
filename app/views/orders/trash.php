@@ -26,7 +26,7 @@
                             <tr>
                                 <td>#<?= (int) $order['id'] ?></td>
                                 <td><?= e($order['prenom'] . ' ' . $order['nom']) ?></td>
-                                <td><?= e(number_format((float) $order['montant'], 2, ',', ' ')) ?> €</td>
+                                <td><?= e(number_format((float) $order['montant'], 2, ',', ' ')) ?> Ar</td>
                                 <td><span class="badge"><?= e($order['statut']) ?></span></td>
                                 <td><?= e($order['deleted_at']) ?></td>
                                 <td>
