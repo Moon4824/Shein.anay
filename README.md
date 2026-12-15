@@ -115,3 +115,37 @@ Chaque ligne contient la date, l'auteur, l'action, la cible et un court contexte
 sensibles sont filtrées avant l'insertion. Pour essayer : connectez-vous en tant
 qu'administrateur, provoquez un échec de connexion, changez un rôle, puis
 ouvrez le journal.
+
+## Corbeille et restauration
+
+Les produits et les commandes supprimés restent dans `/products/trash` et
+`/orders/trash`. Un gestionnaire ou un administrateur peut les restaurer ;
+l'administrateur seul peut les supprimer définitivement. La corbeille n'est pas
+vidée automatiquement et chaque suppression définitive est journalisée.
+
+## Alertes du tableau de bord
+
+Le tableau de bord affiche deux alertes avec un libellé et une icône :
+**stock bas** (produit dont `stock <= seuil_alerte`, seuil par défaut 5) et
+**commandes en retard** (statut `validated` dont la date de livraison prévue est
+dépassée). Chaque alerte mène à une liste filtrée. Les alertes peuvent être
+masquées par utilisateur via les préférences.
+
+## Préférences utilisateur
+
+À la première connexion, une modale propose le choix de la langue (`fr` / `en`)
+et l'activation des notifications. Les réglages sont enregistrés côté serveur
+et retrouvés depuis un autre navigateur. Une icône dans la barre de navigation
+permet d'activer ou désactiver les notifications à tout moment.
+
+## Perte de connexion
+
+Si une requête échoue faute de réseau, un message clair s'affiche, les saisies du
+formulaire sont conservées et un bouton « Réessayer » renvoie le même formulaire
+avec le même jeton anti-doublon : aucune ligne dupliquée n'est créée.
+
+## État des fonctionnalités
+
+Aucune fonctionnalité prévue dans le cahier des charges n'est non terminée.
+Seuls les **tests automatisés**, marqués optionnels, ne sont pas réalisés pour
+l'instant ; les parcours critiques ont été vérifiés manuellement.
