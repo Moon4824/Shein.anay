@@ -284,8 +284,8 @@ Le **filtre facultatif `?statut=`** et la **pagination facultative** (`?page=&li
 
 L'IA est autorisée. Notez chaque usage significatif.
 
-| Partie | Outil utilisé                 | Demande formulée (résumé)                                                                                                             | Réponse utilisée telle quelle, adaptée ou rejetée ?                                                         | Vérification faite (test, lecture, curl)                                                                           |
-| ------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Partie | Outil utilisé                 | Demande formulée (résumé)                                                                                                             | Réponse utilisée telle quelle, adaptée ou rejetée ?                                                         | Vérification faite (test, lecture, curl)                                                                   |
+| ------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | 7      | OpenCode (DeepSeek V4.1 Flash) | Détailler la Partie 7, générer les présentateurs v1/v2, le contrôleur v2, le format d'erreur v2, les routes et les scripts de test. | Adaptée : code repris, puis corrigé après les erreurs de type `Collection` et de comparaison d'horodatage. | `php -l`, `curl` sur `/api/v2/orders`, `bash tests/v1.sh check` et `bash tests/v2.sh check` (OK). |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
@@ -296,9 +296,9 @@ La première version de `OrderPresenterV1::presenter()` était typée `array $or
 
 ## 8. Répartition du travail dans le binôme
 
-| Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
-| ------ | ---------------------------------- | --------------------------------------- |
-| ETU00367 | Parties 0, 1, 2, 4, 7 (préparation, modèle partagé, routes v1, CRUD, v2) | Parties 3, 5, 6, 8, 9 (relecture, tests curl, vérifications) |
+| Membre    | Parties principalement réalisées                                                | Parties relues ou testées pour l'autre                       |
+| --------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| ETU003967 | Parties 0, 1, 2, 4, 7 (préparation, modèle partagé, routes v1, CRUD, v2)       | Parties 3, 5, 6, 8, 9 (relecture, tests curl, vérifications) |
 | ETU003970 | Parties 3, 5, 6, 8, 9 (erreurs JSON, validation, versioning, dépréciation, doc) | Parties 0, 1, 2, 4, 7 (relecture, tests curl, vérifications) |
 
 ---
